@@ -1,0 +1,10 @@
+.env
+.openrouter.env
+*.pem
+*.key
+volumes/
+.work/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

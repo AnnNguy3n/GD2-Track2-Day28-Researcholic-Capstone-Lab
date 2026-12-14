@@ -1,0 +1,42 @@
+# Danh sách service, phiên bản, cổng
+
+Phiên bản đã kiểm chứng. Dùng đúng tag (hoặc cao hơn nếu bạn tự kiểm chứng và ghi vào báo cáo). Apple Silicon: tất cả image dưới đây có bản arm64 trừ khi ghi chú; nếu một image chỉ có amd64, dùng `platform: linux/amd64` và ghi vào báo cáo.
+
+| Service | Image / nguồn | Cổng host (127.0.0.1) | Giới hạn RAM gợi ý | Healthcheck |
+|---|---|---|---|---|
+| postgres | `pgvector/pgvector:pg16`, bật `wal_level=logical` | không publish | 1 GiB | `pg_isready` |
+| kafka | `apache/kafka:3.9.1` (KRaft, 1 node) | không | 1.2 GiB | list topics |
+| connect | `quay.io/debezium/connect:3.2.0.Final` | 28115 | 1.3 GiB | `GET /connectors` |
+| register-cdc | cùng image connect, chạy 1 lần | | | thoát mã 0 |
+| airflow + scheduler | `apache/airflow:2.11.1-python3.11`, LocalExecutor, metadata trong Postgres db `airflow` | 28102 | 1.8 GiB mỗi cái | `/health` |
+| pipeline | tự build (Python 3.12: DuckDB, deltalake, pyarrow, fastembed, FastAPI) | 28116 | 2 GiB | `/health` |
+| minio | image S3-compatible bất kỳ ghim phiên bản (bucket `lake`, `artifacts`, `langfuse`) | 28103 / 28104 | 0.8 GiB | live |
+| qdrant | `qdrant/qdrant:v1.20.3` (bật API key) | 28107 | 1 GiB | (image không có curl: dùng healthcheck bên ngoài) |
+| litellm | `ghcr.io/berriai/litellm:v1.111.0` (DB `litellm`) | 28108 | 2 GiB | `/health/liveliness` |
+| mcp-data / mcp-knowledge / mcp-actions | tự build (Python, MCP SDK, streamable HTTP) | 28112 / 28113 / 28114 | 384 MiB | `/health` |
+| research-agent | tự build (a2a-sdk) | 28111 | 384 MiB | `/health` |
+| sandbox-runner | tự build (FastAPI + Docker SDK) | không | 384 MiB | `/health` |
+| agent-api | tự build (FastAPI, LangChain `create_agent`, LangGraph checkpoint Postgres) | 28101 | 512 MiB | `/health` |
+| clickhouse | `clickhouse/clickhouse-server:25.8.33.6-alpine` | không | 3 GiB (có thể giảm) | ping |
+| redis | `redis:7.2.11-alpine` (có mật khẩu) | không | 256 MiB | ping |
+| langfuse-web / worker | `langfuse/langfuse:3.227.1`, `langfuse/langfuse-worker:3.227.1` | 28109 / không | 3 GiB / 1.5 GiB | `/api/public/health` |
+| prometheus | `prom/prometheus:v3.5.0` | 28106 | 512 MiB | |
+| grafana | `grafana/grafana:12.1.1` | 28105 | 512 MiB | `/api/health` |
+
+Tổng thực đo ~8.7 GiB sau 6 giờ chạy. Docker Desktop cấp **>= 12 GiB RAM, 6 CPU**; laptop 16 GiB là mức tối thiểu thực tế.
+
+## Cơ sở dữ liệu và vai trò Postgres
+
+DB: `capstone` (CRM/ERP/serving), `airflow`, `litellm`, `langfuse`, `agent`. Vai trò tối thiểu quyền: `cdc` (REPLICATION + SELECT nguồn), `ingest` (ghi `serving.*`), `agent_app` (đọc CRM/ERP/serving, **chỉ INSERT** `erp.credit_requests`), `airflow`, `litellm`, `langfuse`, `agent_state`. Script khởi tạo chỉ chạy khi volume rỗng: đổi schema = migration hoặc xóa volume.
+
+## Mạng
+
+`core-net` (db, kafka, minio), `agents-net`, `obs-net`, `sandbox-net` (nội bộ, chỉ sandbox-runner). Chỉ publish cổng ở bảng trên, **bind 127.0.0.1**.
+
+## Mô hình ngôn ngữ
+
+Một alias duy nhất `haiku` trong LiteLLM -> OpenRouter `anthropic/claude-haiku-5.5`. Khóa do giảng viên cấp cho nhóm (hạn mức chi phí), đặt trong `.openrouter.env` (quyền 600, gitignored). Mỗi service dùng **virtual key riêng** của LiteLLM có ngân sách (agent-api 1.0 USD, research-agent 0.5 USD là mức tham khảo). Chi phí mỗi lần chạy bộ test chấp nhận ~0.02–0.06 USD.
+
+## Makefile bắt buộc (tên mục tiêu)
+
+`make up` (idempotent, khởi động theo thứ tự phụ thuộc, chờ sẵn sàng), `make test` (bộ chấp nhận), `make verify` (kiểm từng chặng), `make stop`, `make status`. Gọi lại `make up` trên hệ đang chạy không được làm hỏng gì.
