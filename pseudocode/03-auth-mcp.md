@@ -14,7 +14,7 @@ mỗi tool(args, ctx):
     thực thi; trả dict/list có cấu trúc ; mọi lời gọi đếm metric theo tool
 
 LiteLLM:
-    model_list: alias `haiku` -> OpenRouter (khóa lấy từ biến môi trường, không ghi vào YAML)
+    model_list: alias `llm` -> nhà cung cấp do nhóm chọn (khóa và tên model lấy từ biến môi trường, không ghi vào YAML)
     general: master_key, database (Postgres db litellm)
     callbacks: prometheus + langfuse (OTel)
     mcp_servers: 3 server phía sau MỘT endpoint /mcp ; header x-mcp-<server>-authorization chuyển tiếp JWT người dùng

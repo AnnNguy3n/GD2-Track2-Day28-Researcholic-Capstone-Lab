@@ -3,8 +3,8 @@
 Mỗi chặng kết thúc bằng **bằng chứng** (log/đầu ra thật) lưu trong `evidence/` (văn bản hoặc ảnh, không chứa bí mật). Làm tuần tự; chặng sau cần chặng trước.
 
 ## CP1 · Core
-Postgres+pgvector (wal_level=logical, vai trò, schema), MinIO (3 bucket), Qdrant (có API key), LiteLLM (alias `haiku`, virtual key có ngân sách).
-Tự kiểm: `pg_isready`; `\dx` có `vector`; Qdrant từ chối khi thiếu `api-key`; LiteLLM `/health/liveliness` OK, key sai -> 401, một lệnh chat qua alias `haiku` trả lời được và ghi spend; `/metrics/` có chuỗi `litellm_*`.
+Postgres+pgvector (wal_level=logical, vai trò, schema), MinIO (3 bucket), Qdrant (có API key), LiteLLM (alias `llm`, virtual key có ngân sách).
+Tự kiểm: `pg_isready`; `\dx` có `vector`; Qdrant từ chối khi thiếu `api-key`; LiteLLM `/health/liveliness` OK, key sai -> 401, một lệnh chat qua alias `llm` trả lời được và ghi spend; `/metrics/` có chuỗi `litellm_*`.
 Bằng chứng: `evidence/cp1-core.txt`.
 
 ## CP2 · Dữ liệu và CDC

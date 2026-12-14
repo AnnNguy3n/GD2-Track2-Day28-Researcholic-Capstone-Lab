@@ -21,7 +21,7 @@
 ## Luồng một lượt hỏi
 
 ```
-Người dùng --JWT--> agent-api --(LangChain agent)--> LiteLLM(haiku) <-> OpenRouter
+Người dùng --JWT--> agent-api --(LangChain agent)--> LiteLLM(alias llm) <-> nhà cung cấp mô hình
                          |                \
                          |                 +-- tool call --> LiteLLM /mcp --> mcp-data | mcp-knowledge | mcp-actions
                          |                                      (JWT người dùng được chuyển tiếp, MỖI MCP server kiểm lại)

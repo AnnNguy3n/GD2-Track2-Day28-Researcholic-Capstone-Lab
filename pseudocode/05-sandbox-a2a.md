@@ -18,7 +18,7 @@ research-agent (A2A):
         token = issue("research-agent", role="research", ttl=120)
         hits = mcp_knowledge.search_documents(question, top_k=4)
         task.working("Tìm thấy N tài liệu")
-        câu_trả_lời = LLM(haiku, temperature 0, chỉ dùng hits, <=5 câu, trích [DOC-...])
+        câu_trả_lời = LLM(alias llm, temperature 0, chỉ dùng hits, <=5 câu, trích [DOC-...])
         task.artifact("answer", câu_trả_lời) ; task.artifact("sources", danh sách doc_id) ; task.complete()
         bất kỳ lỗi -> task.failed(thông điệp ngắn)
     middleware: /health, /metrics, agent card công khai; mọi POST cần bearer A2A_TOKEN

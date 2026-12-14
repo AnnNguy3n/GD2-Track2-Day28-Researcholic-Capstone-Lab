@@ -35,7 +35,7 @@ DB: `capstone` (CRM/ERP/serving), `airflow`, `litellm`, `langfuse`, `agent`. Vai
 
 ## Mô hình ngôn ngữ
 
-Một alias duy nhất `haiku` trong LiteLLM -> OpenRouter `anthropic/claude-haiku-5.5`. Khóa do giảng viên cấp cho nhóm (hạn mức chi phí), đặt trong `.openrouter.env` (quyền 600, gitignored). Mỗi service dùng **virtual key riêng** của LiteLLM có ngân sách (agent-api 1.0 USD, research-agent 0.5 USD là mức tham khảo). Chi phí mỗi lần chạy bộ test chấp nhận ~0.02–0.06 USD.
+Một alias duy nhất `llm` trong LiteLLM, trỏ tới **mô hình của nhóm tự chọn** (OpenRouter, OpenAI, Anthropic... mọi nhà cung cấp LiteLLM hỗ trợ). **Giảng viên không cấp API key**: nhóm tự mua/đăng ký và tự chịu chi phí. Yêu cầu mô hình: hỗ trợ **tool/function calling**, hiểu tiếng Việt tốt, context >= 32k. Gợi ý: hạng nhỏ-rẻ như Claude Haiku, GPT-4o-mini hoặc tương đương (hệ tham chiếu dùng Claude Haiku). Mô hình quá yếu sẽ rớt các case 4, 5, 10. Khóa đặt trong `.llm.env` (quyền 600, gitignored), chỉ LiteLLM đọc. Mỗi service dùng **virtual key riêng** của LiteLLM có ngân sách (agent-api 1.0 USD, research-agent 0.5 USD là mức tham khảo). Chi phí mỗi lần chạy bộ test chấp nhận ~0.02–0.06 USD.
 
 ## Makefile bắt buộc (tên mục tiêu)
 

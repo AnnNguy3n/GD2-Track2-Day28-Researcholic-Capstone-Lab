@@ -5,7 +5,7 @@ build_agent(user_claims, thread_key):
     tools = MCP tools (đã lọc theo vai trò)  +  run_python  +  ask_research_agent
     với tool bị cấm theo vai trò: thay bằng bản "từ chối" trả chuỗi "TỪ CHỐI: ..." và đếm metric  # mô hình biết lý do, không crash
     bọc create_credit_request bằng hitl_wrapper
-    agent = create_agent(model = haiku qua LiteLLM, tools, system_prompt, checkpointer = Postgres, max_tokens lớn)
+    agent = create_agent(model = alias llm qua LiteLLM, tools, system_prompt, checkpointer = Postgres, max_tokens lớn)
 
 hitl_wrapper(args):
     kiểm tra tham số TRƯỚC khi hỏi người: account_id đúng dạng C-<số>, requested_vnd > 0, có lý do

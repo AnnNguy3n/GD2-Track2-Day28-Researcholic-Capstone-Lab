@@ -1,5 +1,7 @@
 .env
 .openrouter.env
+.llm.env
+*.env
 *.pem
 *.key
 volumes/

@@ -14,7 +14,7 @@ Một nhà phân phối thiết bị văn phòng cần trợ lý trả lời b�
 Postgres(CRM,ERP) --Debezium--> Kafka --> Bronze -> Silver -> [contract] -> Gold -> publish   (Delta trên MinIO, Airflow điều phối)
 Tài liệu chính sách --> Qdrant (lọc theo vai trò)
 Agent API (FastAPI + LangChain/LangGraph, nhớ hội thoại trong Postgres, duyệt người trước khi ghi)
-   -> LiteLLM gateway (alias haiku -> OpenRouter) -> 3 MCP server (data / knowledge / actions) -> Postgres, Gold, Qdrant
+   -> LiteLLM gateway (alias `llm` -> nhà cung cấp mô hình của nhóm: OpenRouter, OpenAI, Anthropic...) -> 3 MCP server (data / knowledge / actions) -> Postgres, Gold, Qdrant
    -> sandbox-runner (chạy Python lạ, không mạng) ; research-agent (A2A)
 Prometheus + Grafana (SLO) ; Langfuse (+ClickHouse, Redis) trace
 ```
@@ -22,7 +22,7 @@ Không làm: serving mô hình cục bộ (llama.cpp), CI/CD, eval gate.
 
 ## Đọc theo thứ tự
 
-1. [guides/00-SETUP-LAPTOP.md](guides/00-SETUP-LAPTOP.md) : máy, Docker, khóa mô hình, chia vai
+1. [guides/00-SETUP-LAPTOP.md](guides/00-SETUP-LAPTOP.md) : máy, Docker, API key mô hình của nhóm, chia vai
 2. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SERVICES.md](docs/SERVICES.md) : kiến trúc, danh sách service, cổng, phiên bản
 3. [docs/DATA-SPEC.md](docs/DATA-SPEC.md), [docs/API-SPEC.md](docs/API-SPEC.md) : dữ liệu và hợp đồng API
 4. [guides/PHASES.md](guides/PHASES.md) : 7 chặng với checkpoint tự kiểm
