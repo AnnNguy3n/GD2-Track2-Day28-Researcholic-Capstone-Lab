@@ -9,7 +9,7 @@
 | Phần mềm | Docker Desktop (hoặc Docker Engine) có `docker compose` v2, `git`, `make`, Python 3.11+ (cho bộ test/tiện ích của nhóm), `curl`, `jq` |
 | Mạng | Kéo image lần đầu ~6–8 GiB; cần Internet tới nhà cung cấp mô hình khi chạy agent |
 
-Không cần GPU. Không chạy mô hình cục bộ (không llama.cpp).
+Không cần GPU.
 
 ## Nếu laptop không đủ chạy 21 container cùng lúc
 
