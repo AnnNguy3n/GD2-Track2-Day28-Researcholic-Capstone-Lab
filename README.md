@@ -19,7 +19,7 @@ Agent API (FastAPI + LangChain/LangGraph, nhớ hội thoại trong Postgres, du
 Prometheus + Grafana (SLO) ; Langfuse (+ClickHouse, Redis) trace
 ```
 
-![Tổng quan kiến trúc](assets/diagrams/d01-overview.png)
+![Tổng quan kiến trúc](assets/diagrams/overview.png)
 
 ## Đọc theo thứ tự
 
