@@ -19,41 +19,7 @@ Agent API (FastAPI + LangChain/LangGraph, nhớ hội thoại trong Postgres, du
 Prometheus + Grafana (SLO) ; Langfuse (+ClickHouse, Redis) trace
 ```
 
-### Sơ đồ
-
-**Tổng quan: một yêu cầu đi qua những thành phần nào**
-
-![Tổng quan](assets/diagrams/d01-overview.png)
-
-**Đường dữ liệu: nguồn -> CDC -> Delta (Bronze, Silver, Gold) -> publish**
-
-![Đường dữ liệu](assets/diagrams/d06-data-path.png)
-
-**Tài liệu -> Qdrant (nạp offline) và truy xuất có lọc theo vai trò (online)**
-
-![RAG và vector](assets/diagrams/d07-rag-vector.png)
-
-**Agent: `create_agent` trên LangGraph, bộ nhớ trong Postgres, duyệt người**
-
-![Agent runtime](assets/diagrams/d05-agent-runtime.png)
-
-**Danh tính: JWT và allow-list công cụ theo vai trò**
-
-![Danh tính](assets/diagrams/d10-identity.png)
-
-**Chuỗi một lượt hỏi, từ người dùng tới Postgres**
-
-![Chuỗi yêu cầu](assets/diagrams/d11-request-sequence.png)
-
-**Sandbox: container tạm cho mỗi lượt `run_python` (gVisor `runsc` trên Linux; macOS/Windows dùng `runc` cứng hóa, xem [TROUBLESHOOTING](TROUBLESHOOTING.md))**
-
-![Sandbox](assets/diagrams/d08-sandbox.png)
-
-**Quan sát: metrics (Prometheus, Grafana) và trace (Langfuse)**
-
-![Quan sát](assets/diagrams/d09-observability.png)
-
-Sơ đồ chỉ minh họa kiến trúc cần dựng; đặc tả chi tiết ở [docs/](docs/).
+![Tổng quan kiến trúc](assets/diagrams/d01-overview.png)
 
 ## Đọc theo thứ tự
 
