@@ -2,12 +2,18 @@
 
 | Họ tên | MSSV | GitHub | Vai chính | Vai phụ |
 |---|---|---|---|---|
-| _(điền)_ | | | | |
+| Nguyễn Hữu An | 2A202604024 | annnguy3n | Platform | Tích hợp và báo cáo |
+| Trần Cảnh Hưng | 2A202603759 | danialtranz | Data | CDC |
+| Lê Đức Trúc Lâm | 2A202603787 | truclamld | Gateway/Tools | Tài liệu và Qdrant |
+| Hoàng Thế Duyệt | 2A202603980 | theduythg | Agent | Sandbox |
+| Bùi Ngọc Hùng | 2A202603770 | ngochung1772k4 | Observability | Kiểm thử chấp nhận |
 
-Vai gợi ý (nhóm 3 người gộp bớt, nhóm 6 người tách riêng):
-- **Platform**: compose, mạng, volume, healthcheck, `make up`, secret/env.
-- **Data**: Postgres, dữ liệu mẫu, Debezium, Kafka, Airflow, Delta, contract, lineage, Qdrant.
-- **Gateway/Tools**: LiteLLM, JWT/RBAC, 3 MCP server, A2A research agent.
-- **Agent**: Agent API, bộ nhớ, duyệt người, idempotency, prompt, sandbox-runner.
-- **Observability**: Prometheus, SLO, Grafana, Langfuse, bộ test chấp nhận.
-- **Tích hợp/Báo cáo** (nhóm lớn): `make up`/`make test`, báo cáo, demo.
+## Phạm vi phụ trách
+
+- **An** quản lý Compose, mạng, volume, healthcheck, secret và Makefile. An tích hợp hệ thống, tổng hợp báo cáo và điều phối demo.
+- **Hưng** thiết kế schema Postgres, sinh dữ liệu CRM/ERP, triển khai Debezium, Kafka, Airflow, Delta, contract và lineage. Hưng quản lý khung pipeline và DAG nghiệp vụ.
+- **Lâm** phụ trách LiteLLM, embedding, JWT/RBAC, ba MCP server và A2A. Lâm soạn dữ liệu chính sách, triển khai DAG tài liệu và tìm kiếm có phân quyền trên Qdrant.
+- **Duyệt** xây dựng Agent API, bộ nhớ, prompt, luồng phê duyệt, khóa idempotency và sandbox. Duyệt phối hợp với Lâm để kiểm tra ghi ERP không trùng.
+- **Hùng** phụ trách Prometheus, SLO, Grafana, Langfuse và bộ kiểm thử cho `make test`. Hùng phối hợp với An kiểm chứng hệ thống từ bản clone sạch.
+
+Mỗi thành viên viết kiểm thử, bổ sung metrics, lưu bằng chứng và viết phần báo cáo cho module mình phụ trách. Mỗi vai làm việc trên nhánh riêng và gửi Pull Request để thành viên khác review.
