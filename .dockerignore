@@ -1,0 +1,10 @@
+.git
+.venv
+.env*
+.llm.env*
+*.env
+*.pem
+*.key
+models
+evidence
+submission
