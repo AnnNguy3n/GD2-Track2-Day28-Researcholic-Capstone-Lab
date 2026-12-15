@@ -14,5 +14,5 @@
 | Alert độ tươi báo sai lúc nhàn rỗi | đừng đo "từ lần publish cuối"; dùng nhịp tim của bước bronze |
 | Sandbox: `runsc` không có | gVisor chỉ chạy được trên Linux; macOS/Windows dùng runc + `network none`, `read_only`, `cap_drop ALL`, `no-new-privileges`, user 65534, giới hạn pids/RAM, tmpfs noexec; ghi rõ trong báo cáo (mất phần cộng gVisor, không mất điểm cơ bản) |
 | sandbox-runner mount `docker.sock` | rủi ro đã biết (ai chiếm runner là điều khiển được Docker host): chỉ cho lab đơn người dùng, runner không cho người gọi chọn image/mount/mạng, ghi vào mục rủi ro của báo cáo |
-| OOM khi chạy đủ 21 container | tăng RAM Docker Desktop, hạ giới hạn ClickHouse, chia profile |
+| OOM khi chạy đủ 22 container | tăng RAM Docker Desktop, hạ giới hạn ClickHouse (vLLM embedding chiếm ~3,5 GiB trên CPU), chia profile |
 | Image không có arm64 | `platform: linux/amd64` và ghi vào báo cáo |

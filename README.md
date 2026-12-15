@@ -8,11 +8,11 @@ Nhóm 3–6 người dựng lại **toàn bộ** một nền tảng "trợ lý d
 
 Một nhà phân phối thiết bị văn phòng cần trợ lý trả lời bằng tiếng Việt về khách hàng, đơn hàng, hạn mức tín dụng và chính sách nội bộ; được phép đề xuất **nâng hạn mức** nhưng chỉ ghi vào ERP sau khi người có quyền duyệt. Mọi câu trả lời phải đi qua dữ liệu thật của hệ thống (CRM/ERP -> CDC -> lakehouse Gold), có phân quyền, có vết (trace) và đo được (metrics).
 
-## Hệ thống cần dựng (21 container, ~9 GiB RAM đo thực tế)
+## Hệ thống cần dựng (22 container, ~9 GiB RAM đo thực tế)
 
 ```
 Postgres(CRM,ERP) --Debezium--> Kafka --> Bronze -> Silver -> [contract] -> Gold -> publish   (Delta trên MinIO, Airflow điều phối)
-Tài liệu chính sách --> Qdrant (lọc theo vai trò)
+Tài liệu chính sách --> embed (LiteLLM -> vLLM embedding) --> Qdrant (lọc theo vai trò)
 Agent API (FastAPI + LangChain/LangGraph, nhớ hội thoại trong Postgres, duyệt người trước khi ghi)
    -> LiteLLM gateway (alias `llm` -> nhà cung cấp mô hình của nhóm: OpenRouter, OpenAI, Anthropic...) -> 3 MCP server (data / knowledge / actions) -> Postgres, Gold, Qdrant
    -> sandbox-runner (chạy Python lạ, không mạng) ; research-agent (A2A)

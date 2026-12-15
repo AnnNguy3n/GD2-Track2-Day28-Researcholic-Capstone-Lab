@@ -4,14 +4,14 @@
 
 | Mục | Tối thiểu |
 |---|---|
-| RAM | 16 GiB (Docker Desktop cấp >= 12 GiB), đo thực tế hệ chạy ~9 GiB |
+| RAM | 16 GiB (Docker Desktop cấp >= 12 GiB), đo thực tế hệ chạy ~9–10 GiB |
 | CPU / đĩa | 6 nhân cấp cho Docker, 40 GiB trống |
 | Phần mềm | Docker Desktop (hoặc Docker Engine) có `docker compose` v2, `git`, `make`, Python 3.11+ (cho bộ test/tiện ích của nhóm), `curl`, `jq` |
 | Mạng | Kéo image lần đầu ~6–8 GiB; cần Internet tới nhà cung cấp mô hình khi chạy agent |
 
 Không cần GPU.
 
-## Nếu laptop không đủ chạy 21 container cùng lúc
+## Nếu laptop không đủ chạy 22 container cùng lúc
 
 Chia compose theo **profile**: `core` (postgres, kafka, minio, qdrant) -> `data` (connect, airflow, pipeline) -> `agents` (litellm, mcp, agent-api, ...) -> `observability` (prometheus, grafana, langfuse...). Mỗi người bật phần mình làm. Khi tích hợp, **một máy mạnh nhất** của nhóm chạy toàn bộ để chụp bằng chứng. Hạ giới hạn ClickHouse/Airflow là chấp nhận được nếu ghi trong báo cáo.
 

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" role="img" aria-label="Cloud architecture Trợ lý dữ liệu nội bộ · 21 container trên Docker Compose - Một yêu cầu đi từ trái sang phải ở nửa trên. Dữ liệu đi từ trái sang phải ở nửa dưới. LiteLLM là cửa duy nhất tới mô hình, công cụ MCP và agent A2A.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" role="img" aria-label="Cloud architecture Trợ lý dữ liệu nội bộ · 22 container trên Docker Compose - Một yêu cầu đi từ trái sang phải ở nửa trên. Dữ liệu đi từ trái sang phải ở nửa dưới. LiteLLM là cửa duy nhất tới mô hình, công cụ MCP và agent A2A.">
 <rect width="1920" height="1080" fill="#ffffff"/>
 <g color="#1f2933">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker><marker id="ah00796B" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00796B"/></marker><marker id="ah2E7D32" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D32"/></marker><marker id="ah4D4D4D" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4D4D4D"/></marker><marker id="ah7B3FA0" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7B3FA0"/></marker><marker id="ahC05A00" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C05A00"/></marker></defs>
-<text x="24" y="34" font-size="20" font-weight="700" fill="#1f2933">[Cloud architecture] Trợ lý dữ liệu nội bộ · 21 container trên Docker Compose</text>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#1f2933">[Cloud architecture] Trợ lý dữ liệu nội bộ · 22 container trên Docker Compose</text>
 <text x="24" y="56" font-size="13" fill="#1f2933" opacity="0.72">Một yêu cầu đi từ trái sang phải ở nửa trên. Dữ liệu đi từ trái sang phải ở nửa dưới. LiteLLM là cửa duy nhất tới mô hình, công cụ MCP và agent A2A.</text>
 <g transform="translate(0,80)">
 <rect x="150" y="0" width="440" height="530" rx="10" fill="#FFF4E6" fill-opacity="0.55" stroke="currentColor" stroke-width="1.5" stroke-dasharray="7 5" opacity="0.95"/>
@@ -11,9 +11,12 @@
 <rect x="630" y="0" width="190" height="400" rx="10" fill="#FDE9D2" fill-opacity="0.55" stroke="currentColor" stroke-width="1.5" stroke-dasharray="7 5" opacity="0.95"/>
 <text x="642" y="20" font-size="13" font-weight="700" fill="#1f2933">2 · Cổng AI</text>
 <text x="642" y="35" font-size="11" font-style="italic" fill="#1f2933" opacity="0.7">[LLM, MCP, A2A]</text>
+<rect x="860" y="0" width="540" height="182" rx="10" fill="#F3EFFA" fill-opacity="0.55" stroke="currentColor" stroke-width="1.5" stroke-dasharray="7 5" opacity="0.95"/>
+<text x="872" y="20" font-size="13" font-weight="700" fill="#1f2933">3a · Embedding</text>
+<text x="872" y="35" font-size="11" font-style="italic" fill="#1f2933" opacity="0.7">[tự host, luôn chạy]</text>
 <rect x="860" y="222" width="540" height="178" rx="10" fill="#F6F6F6" fill-opacity="0.55" stroke="currentColor" stroke-width="1.5" stroke-dasharray="7 5" opacity="0.95"/>
-<text x="872" y="242" font-size="13" font-weight="700" fill="#1f2933">3 · Mô hình</text>
-<text x="872" y="257" font-size="11" font-style="italic" fill="#1f2933" opacity="0.7">[tự chọn]</text>
+<text x="872" y="242" font-size="13" font-weight="700" fill="#1f2933">3b · Chat</text>
+<text x="872" y="257" font-size="11" font-style="italic" fill="#1f2933" opacity="0.7">[API của nhóm]</text>
 <rect x="630" y="446" width="570" height="184" rx="10" fill="#FFF1C9" fill-opacity="0.55" stroke="currentColor" stroke-width="1.5" stroke-dasharray="7 5" opacity="0.95"/>
 <text x="642" y="466" font-size="13" font-weight="700" fill="#1f2933">4 · MCP</text>
 <text x="642" y="481" font-size="11" font-style="italic" fill="#1f2933" opacity="0.7">[8 tool]</text>
@@ -36,6 +39,7 @@
 <path d="M1090,604 L1090,707" fill="none" stroke="#C05A00" stroke-width="2.6" marker-end="url(#ahC05A00)" opacity="0.9"/>
 <path d="M725,156 L725,70 L518,70" fill="none" stroke="#2E7D32" stroke-width="2.6" marker-end="url(#ah2E7D32)" opacity="0.9"/>
 <path d="M518,90 L610,90 L610,178 L671,178" fill="none" stroke="#C05A00" stroke-width="2.6" marker-end="url(#ahC05A00)" opacity="0.9"/>
+<path d="M779,200 L1130,200 L1130,144" fill="none" stroke="#7B3FA0" stroke-width="2.6" marker-end="url(#ah7B3FA0)" opacity="0.9"/>
 <path d="M779,200 L985,200 L985,260" fill="none" stroke="#7B3FA0" stroke-width="2.6" marker-end="url(#ah7B3FA0)" opacity="0.9"/>
 <path d="M779,200 L1145,200 L1145,260" fill="none" stroke="#7B3FA0" stroke-width="2.6" marker-end="url(#ah7B3FA0)" opacity="0.9"/>
 <path d="M779,200 L1310,200 L1310,260" fill="none" stroke="#7B3FA0" stroke-width="2.6" marker-end="url(#ah7B3FA0)" opacity="0.9"/>
@@ -80,6 +84,9 @@
 <text x="725" y="259" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2933">LiteLLM</text>
 <text x="725" y="275" font-size="12" text-anchor="middle" fill="#1f2933" opacity="0.78">định tuyến, fallback, khoá,</text>
 <text x="725" y="290" font-size="12" text-anchor="middle" fill="#1f2933" opacity="0.78">ngân sách</text>
+<image x="1098" y="32" width="64" height="64" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiIgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2Ij48cmVjdCB4PSIzIiB5PSIzIiB3aWR0aD0iOTAiIGhlaWdodD0iOTAiIHJ4PSIxNiIgZmlsbD0iI0IyNkEwMCIvPjx0ZXh0IHg9IjQ4IiB5PSI1OC44IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMzAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnZMTE08L3RleHQ+PC9zdmc+"/>
+<text x="1130" y="117" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2933">vLLM embedding</text>
+<text x="1130" y="133" font-size="12" text-anchor="middle" fill="#1f2933" opacity="0.78">MiniLM đa ngôn ngữ, 384 chiều</text>
 <image x="953" y="266" width="64" height="64" href="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRDk3NzU3IiB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJvbGU9ImltZyIgdmlld0JveD0iMCAwIDI0IDI0IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjx0aXRsZT5BbnRocm9waWM8L3RpdGxlPjxwYXRoIGQ9Ik0xNy4zMDQxIDMuNTQxaC0zLjY3MThsNi42OTYgMTYuOTE4SDI0Wm0tMTAuNjA4MiAwTDAgMjAuNDU5aDMuNzQ0MmwxLjM2OTMtMy41NTI3aDcuMDA1MmwxLjM2OTMgMy41NTI4aDMuNzQ0MkwxMC41MzYzIDMuNTQwOVptLS4zNzEyIDEwLjIyMzIgMi4yOTE0LTUuOTQ1NiAyLjI5MTQgNS45NDU2WiIvPjwvc3ZnPg=="/>
 <text x="985" y="351" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2933">Claude API</text>
 <text x="985" y="367" font-size="12" text-anchor="middle" fill="#1f2933" opacity="0.78">Anthropic</text>
@@ -146,6 +153,8 @@
 <text x="1079.73" y="682.16" font-size="11.5" fill="#1f2933">Tìm</text>
 <rect x="540.926" y="50" width="111.468" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
 <text x="544.926" y="63" font-size="11.5" fill="#1f2933">A2A SendMessage</text>
+<rect x="1107.54" y="152" width="44.92" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1111.54" y="165" font-size="11.5" fill="#1f2933">embed</text>
 <rect x="140.504" y="725" width="33.9919" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
 <text x="144.504" y="738" font-size="11.5" fill="#1f2933">WAL</text>
 <rect x="271.56" y="865" width="69.88" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
@@ -160,7 +169,7 @@
 <text x="1415.15" y="416" font-size="11.5" fill="#1f2933">Scrape /metrics</text>
 <rect x="1763.64" y="193" width="52.72" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
 <text x="1767.64" y="206" font-size="11.5" fill="#1f2933">PromQL</text>
-<text x="1440" y="700" font-size="13" text-anchor="start" fill="#1f2933">Một máy, một mạng Compose nội bộ.</text>
+<text x="1440" y="700" font-size="13" text-anchor="start" fill="#1f2933">Pipeline và mcp-knowledge đều gọi embed qua LiteLLM.</text>
 <text x="1440" y="722" font-size="13" text-anchor="start" fill="#1f2933">Cổng giao diện chỉ mở ở 127.0.0.1.</text>
 <rect x="1440" y="446" width="250" height="148" rx="6" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
 <text x="1452" y="465" font-size="12" font-weight="700" fill="#1f2933">Legend</text>

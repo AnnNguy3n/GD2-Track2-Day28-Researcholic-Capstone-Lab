@@ -1,6 +1,6 @@
 # Danh sách service, phiên bản, cổng
 
-Phiên bản đã kiểm chứng. Dùng đúng tag (hoặc cao hơn nếu bạn tự kiểm chứng và ghi vào báo cáo). Apple Silicon: tất cả image dưới đây có bản arm64 trừ khi ghi chú; nếu một image chỉ có amd64, dùng `platform: linux/amd64` và ghi vào báo cáo.
+Phiên bản đã kiểm chứng. Dùng đúng tag (hoặc cao hơn nếu bạn tự kiểm chứng và ghi vào báo cáo). Apple Silicon: nhiều image có bản arm64, **riêng `vllm-embedding` có thể chỉ có amd64** (chạy qua giả lập, chậm hơn). Nếu không chạy được, thay bằng bất kỳ máy chủ embedding nào nói giao thức OpenAI `/v1/embeddings` (ví dụ Text Embeddings Inference), miễn alias `embed` và số chiều 384 giữ nguyên, rồi ghi vào báo cáo. Với image khác; nếu một image chỉ có amd64, dùng `platform: linux/amd64` và ghi vào báo cáo.
 
 | Service | Image / nguồn | Cổng host (127.0.0.1) | Giới hạn RAM gợi ý | Healthcheck |
 |---|---|---|---|---|
@@ -9,9 +9,10 @@ Phiên bản đã kiểm chứng. Dùng đúng tag (hoặc cao hơn nếu bạn 
 | connect | `quay.io/debezium/connect:3.2.0.Final` | 28115 | 1.3 GiB | `GET /connectors` |
 | register-cdc | cùng image connect, chạy 1 lần | | | thoát mã 0 |
 | airflow + scheduler | `apache/airflow:2.11.1-python3.11`, LocalExecutor, metadata trong Postgres db `airflow` | 28102 | 1.8 GiB mỗi cái | `/health` |
-| pipeline | tự build (Python 3.12: DuckDB, deltalake, pyarrow, fastembed, FastAPI) | 28116 | 2 GiB | `/health` |
+| pipeline | tự build (Python 3.12: DuckDB, deltalake, pyarrow, FastAPI; gọi embed qua LiteLLM) | 28116 | 2 GiB | `/health` |
 | minio | image S3-compatible bất kỳ ghim phiên bản (bucket `lake`, `artifacts`, `langfuse`) | 28103 / 28104 | 0.8 GiB | live |
 | qdrant | `qdrant/qdrant:v1.20.3` (bật API key) | 28107 | 1 GiB | (image không có curl: dùng healthcheck bên ngoài) |
+| vllm-embedding | `vllm/vllm-openai-cpu:v0.35.0` (hoặc bản CUDA nếu có GPU NVIDIA), `--runner pooling`, `--served-model-name embed`, `--max-model-len 512`, mô hình đa ngôn ngữ 384 chiều mount từ `./models`, mạng nội bộ `models` | không publish | 5 GiB (đo ~3,5 GiB) | `GET /health` (khởi động chậm: `start_period` >= 30 s) |
 | litellm | `ghcr.io/berriai/litellm:v1.111.0` (DB `litellm`) | 28108 | 2 GiB | `/health/liveliness` |
 | mcp-data / mcp-knowledge / mcp-actions | tự build (Python, MCP SDK, streamable HTTP) | 28112 / 28113 / 28114 | 384 MiB | `/health` |
 | research-agent | tự build (a2a-sdk) | 28111 | 384 MiB | `/health` |
@@ -23,7 +24,7 @@ Phiên bản đã kiểm chứng. Dùng đúng tag (hoặc cao hơn nếu bạn 
 | prometheus | `prom/prometheus:v3.5.0` | 28106 | 512 MiB | |
 | grafana | `grafana/grafana:12.1.1` | 28105 | 512 MiB | `/api/health` |
 
-Tổng thực đo ~8.7 GiB sau 6 giờ chạy. Docker Desktop cấp **>= 12 GiB RAM, 6 CPU**; laptop 16 GiB là mức tối thiểu thực tế.
+Tổng thực đo ~9–10 GiB sau 6 giờ chạy (vllm-embedding là service lớn nhất). Docker Desktop cấp **>= 12 GiB RAM, 6 CPU**; laptop 16 GiB là mức tối thiểu thực tế.
 
 ## Cơ sở dữ liệu và vai trò Postgres
 
@@ -39,4 +40,4 @@ Một alias duy nhất `llm` trong LiteLLM, trỏ tới **mô hình của nhóm 
 
 ## Makefile bắt buộc (tên mục tiêu)
 
-`make up` (idempotent, khởi động theo thứ tự phụ thuộc, chờ sẵn sàng), `make test` (bộ chấp nhận), `make verify` (kiểm từng chặng), `make stop`, `make status`. Gọi lại `make up` trên hệ đang chạy không được làm hỏng gì.
+`make models` (tải mô hình embedding vào `./models`, chỉ một lần), `make up` (idempotent, khởi động theo thứ tự phụ thuộc, chờ sẵn sàng), `make test` (bộ chấp nhận), `make verify` (kiểm từng chặng), `make stop`, `make status`. Gọi lại `make up` trên hệ đang chạy không được làm hỏng gì.

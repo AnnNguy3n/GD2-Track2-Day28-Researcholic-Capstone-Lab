@@ -2,7 +2,7 @@
 
 | Phần | Điểm | Nội dung chấm |
 |---|---|---|
-| A. Hạ tầng và khởi động | 10 | 21 container healthy từ máy trống bằng `make up`; chạy lại không hỏng; mem_limit, cổng 127.0.0.1, không bí mật trong repo/log |
+| A. Hạ tầng và khởi động | 10 | 22 container healthy từ máy trống bằng `make up`; chạy lại không hỏng; mem_limit, cổng 127.0.0.1, không bí mật trong repo/log |
 | B. Dữ liệu và lakehouse | 22 | CDC thật; Bronze/Silver/Gold đúng; replay không trùng; delete; contract chặn publish + quarantine; lineage; Qdrant lọc vai trò; dữ liệu xác định |
 | C. Gateway, MCP, A2A, phân quyền | 16 | JWT 2 lớp; ma trận quyền đúng; 3 MCP server đủ công cụ; idempotent; A2A đúng giao thức |
 | D. Agent và an toàn | 20 | 10 case chấp nhận (bộ công khai + biến thể ẩn); duyệt người; nhớ sau restart; sandbox cứng hóa; chống prompt injection |

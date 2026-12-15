@@ -42,7 +42,7 @@ Tài liệu có `min_role`: người gọi chỉ thấy tài liệu có `min_rol
 | Server | Công cụ | Ghi chú |
 |---|---|---|
 | mcp-data (28112) | `describe_dataset(name?)`, `read_crm(account_id?, region?, segment?, limit?)`, `read_erp(account_id?, kind=orders\|credit_requests, status?, limit?)`, `query_gold(view=account_facts\|region_summary, account_id?)`, `get_lineage(limit)` | chỉ đọc; gọi API pipeline cho Gold, đọc Postgres cho CRM/ERP; mọi kết quả kèm `gold_version` khi từ Gold |
-| mcp-knowledge (28113) | `search_documents(query, top_k, category?)`, `get_document(doc_id)` | embedding qua pipeline `/embed`, tìm Qdrant có filter vai trò |
+| mcp-knowledge (28113) | `search_documents(query, top_k, category?)`, `get_document(doc_id)` | embed câu hỏi bằng `POST litellm/v1/embeddings` (model `embed`), tìm Qdrant có filter vai trò |
 | mcp-actions (28114) | `create_credit_request(account_id, requested_vnd, reason, idempotency_key)` | idempotent; `0 < requested_vnd <= 5.000.000.000`; `idempotency_key` 8-80 ký tự; id `R-<số>` suy ra từ key; tài khoản không tồn tại -> lỗi; trả `{request_id, status, created, idempotent_replay}` |
 
 Docstring mỗi tool là hợp đồng với mô hình: viết rõ khi nào dùng, tham số, quyền.
@@ -50,7 +50,7 @@ Docstring mỗi tool là hợp đồng với mô hình: viết rõ khi nào dùn
 ## pipeline (28116, bearer `PIPELINE_TOKEN`)
 
 `POST /steps/{bronze|silver|contract|gold|publish|docs_bronze|docs_silver|docs_contract|docs_embed}` body `{airflow_run_id}` -> JSON có `changed: bool` (bước `bronze` trả `changed=false` khi không có sự kiện mới, DAG dừng sớm); 422 khi vi phạm contract.
-`GET /publication` (phiên bản Gold đã công bố), `GET /facts/{account_id}`, `GET /gold/region_summary`, `GET /tables` (version/rows từng bảng Delta), `GET /lineage/events?limit=`, `POST /embed {texts:[...]}` -> `{vectors:[[...]]}` (384 chiều), `GET /metrics`.
+`GET /publication` (phiên bản Gold đã công bố), `GET /facts/{account_id}`, `GET /gold/region_summary`, `GET /tables` (version/rows từng bảng Delta), `GET /lineage/events?limit=`, `GET /metrics`.
 
 ## sandbox-runner (nội bộ, bearer `SANDBOX_TOKEN`)
 
