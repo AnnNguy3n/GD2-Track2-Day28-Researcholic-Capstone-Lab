@@ -6,11 +6,11 @@ import re
 
 import httpx
 
+from .index_schema import INDEX_VERSION
+
 DIMENSION = 384
 BATCH = 16
 COLLECTION = "docs"
-# Đổi số này khi thay model hoặc cách ghép văn bản, để mọi tài liệu được nhúng lại ở lượt kế tiếp.
-INDEX_VERSION = 1
 # vLLM nhận tối đa 512 token và báo lỗi nếu dài hơn. 900 ký tự tiếng Việt khoảng 300 token nên còn dư nhiều.
 MAX_CHARS = 900
 PAYLOAD_INDEXES = ("doc_id", "category", "min_role")
@@ -129,11 +129,11 @@ def sync(documents):
         ensure_collection(client)
         existing = stored(client)
         stale = [key for key, d in wanted.items() if existing.get(key) != (d["revision"], INDEX_VERSION)]
-        for start in range(0, len(stale), BATCH):
-            batch = stale[start:start + BATCH]
-            vectors = document_vectors([wanted[key] for key in batch])
+        # embed() chia lô 16. Chỉ ghi sau khi mọi lô đều trả vector hợp lệ.
+        if stale:
+            vectors = document_vectors([wanted[key] for key in stale])
             call(client, "PUT", f"/collections/{COLLECTION}/points?wait=true", {"points": [
-                {"id": key, "vector": vector, "payload": {**wanted[key], "index_version": INDEX_VERSION}} for key, vector in zip(batch, vectors)]})
+                {"id": key, "vector": vector, "payload": {**wanted[key], "index_version": INDEX_VERSION}} for key, vector in zip(stale, vectors, strict=True)]})
         extra = [key for key in existing if key not in wanted]
         if extra:
             call(client, "POST", f"/collections/{COLLECTION}/points/delete?wait=true", {"points": extra})

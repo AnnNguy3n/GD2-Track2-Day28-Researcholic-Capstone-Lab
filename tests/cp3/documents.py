@@ -7,6 +7,8 @@ Chạy riêng: python tests/cp3/documents.py verify|changes   (cần đủ profi
 import json
 import math
 import sys
+import tempfile
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +29,7 @@ MAX_TOKENS = 512  # giới hạn của model đang chạy trong vLLM
 QUESTION = "Ai được phê duyệt hạn mức tín dụng?"
 # (câu hỏi, vai trò, nhóm hoặc None, tài liệu phải có trong 3 kết quả đầu)
 VARIANTS = [
+    ("Gửi lại yêu cầu có bị tạo trùng không?", "viewer", None, "DOC-CREDIT-06"),
     ("Người nào có quyền duyệt yêu cầu nâng hạn mức?", "viewer", None, "DOC-CREDIT-04"),
     ("Vai trò viewer có được duyệt hạn mức không?", "viewer", "credit", "DOC-CREDIT-04"),
     ("Hạn mức được tăng tối đa bao nhiêu phần trăm?", "viewer", None, "DOC-CREDIT-02"),
@@ -108,6 +111,19 @@ def verify(t):
     stored = points()
     same = {k: {"id": p["doc_id"], **{f: p[f] for f in ("title", "category", "min_role", "content")}} for k, (_, p) in stored.items()}
     t.check("payload trong Qdrant khớp từng tệp, không thừa không thiếu", same == documents, f"{len(stored)} điểm, {len(documents)} tệp")
+    # Mô phỏng sửa một tệp mà không đổi số lượng, không chạm vào dữ liệu của DAG.
+    import up
+    with tempfile.TemporaryDirectory() as tmp, patch.object(up, "ROOT", Path(tmp)):
+        folder = Path(tmp) / "data" / "documents"
+        folder.mkdir(parents=True)
+        for key, doc in documents.items():
+            (folder / f"{key}.json").write_text(json.dumps(doc), encoding="utf-8")
+        ready, _ = up.index_state(SECRETS)
+        key = next(iter(documents))
+        changed = {**documents[key], "content": documents[key]["content"] + " Đã cập nhật."}
+        (folder / f"{key}.json").write_text(json.dumps(changed), encoding="utf-8")
+        stale, detail = up.index_state(SECRETS)
+        t.check("make up nhận ra một revision cũ dù số điểm không đổi", ready and not stale, detail)
     manifest = lake_json("manifests/documents_index.json")
     t.check("manifest chỉ mục khớp Qdrant", manifest and manifest["points"] == len(stored), manifest and manifest["silver_versions"])
 
