@@ -54,6 +54,8 @@ def compose_env(profiles):
     secret_names = read_env(ENV_FILE).keys() | read_env(LLM_ENV_FILE).keys()
     env = {k: v for k, v in os.environ.items() if k not in secret_names}
     env["COMPOSE_PROFILES"] = profiles
+    # Tính theo PROFILES chứ không theo tham số profiles, nên make status hay make db-init không đổi cấu hình scheduler.
+    env["DAY28_DOCS_ENABLED"] = str("agents" in PROFILES).lower()
     return env
 
 

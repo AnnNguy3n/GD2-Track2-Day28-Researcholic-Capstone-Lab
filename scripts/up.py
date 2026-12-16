@@ -22,6 +22,7 @@ HOST_PROBES = {
     "minio": "http://127.0.0.1:28103/minio/health/live",
     "qdrant": "http://127.0.0.1:28107/readyz",
     "connect": "http://127.0.0.1:28115/connectors",
+    "airflow": "http://127.0.0.1:28102/health",
     "litellm": "http://127.0.0.1:28108/health/liveliness",
 }
 
@@ -141,11 +142,15 @@ def main():
 
     print(f"[4/5] Khởi động {len(services)} container, profile: {' '.join(PROFILES)}")
     # Tách bước kéo image khỏi thời gian chờ vì tốc độ mạng mỗi máy khác nhau.
-    images = compose("config", "--images", profiles=selected, capture_output=True).stdout.split()
+    # Image nhóm tự build không có tag trong danh sách này nên không cần kéo.
+    images = [name for name in compose("config", "--images", profiles=selected, capture_output=True).stdout.split() if ":" in name]
     if subprocess.run(["docker", "image", "inspect", *images], capture_output=True).returncode:
         print("      Kéo image còn thiếu, lần đầu có thể mất nhiều phút")
-        if compose("pull", "--policy", "missing", profiles=selected).returncode:
+        if compose("pull", "--policy", "missing", "--ignore-buildable", profiles=selected).returncode:
             die("không kéo được image")
+    built = compose("build", "--quiet", profiles=selected, capture_output=True)
+    if built.returncode:
+        die(f"không build được image: {built.stderr.strip()[-1500:]}")
     restart_changed(services)
     stop_stale_connect()
     started = time.monotonic()
