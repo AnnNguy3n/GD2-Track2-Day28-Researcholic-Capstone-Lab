@@ -90,6 +90,8 @@ def test_privileges(t):
         again = [apply("30-capstone.sql"), apply("40-credit-requests.sql")]
         t.check("chạy lại SQL khi đã có bảng", all(s.returncode == 0 for s in again))
 
+        check_source_grants(t, probe)
+
         cases = [
             ("cdc", True, "SELECT * FROM crm.accounts"),
             ("cdc", True, "SELECT * FROM erp.orders"),
@@ -121,6 +123,37 @@ def test_privileges(t):
         t.check("gửi lại cùng idempotency_key vẫn một dòng", rows == "1", f"{rows} dòng")
     finally:
         admin_sql("postgres", f"DROP DATABASE IF EXISTS {probe} WITH (FORCE)")
-    exists = admin_sql("capstone", "SELECT to_regclass('erp.credit_requests') IS NOT NULL").stdout.strip()
-    if exists != "t":
-        t.skip("quyền agent_app trên erp.credit_requests thật", "bảng do CP2 tạo, phải chạy make db-init rồi kiểm lại")
+    check_source_grants(t, "capstone")
+
+
+def check_source_grants(t, database):
+    """Kiểm tra cùng ma trận trên DB tạm và các bảng nguồn thật, không ghi dữ liệu."""
+    tables = ("crm.accounts", "erp.orders", "erp.credit_requests")
+    privileges = ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE")
+    result = admin_sql(database, """
+        SELECT name, role_name, privilege,
+               has_table_privilege(role_name, to_regclass(name), privilege)
+        FROM (VALUES ('crm.accounts'), ('erp.orders'), ('erp.credit_requests')) AS src(name)
+        CROSS JOIN (VALUES ('agent_app'), ('cdc')) AS roles(role_name)
+        CROSS JOIN (VALUES ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE')) AS perms(privilege);
+    """)
+    if not t.check(f"{database}: đọc đủ ma trận quyền", result.returncode == 0 and
+                   len(result.stdout.splitlines()) == len(tables) * 2 * len(privileges)):
+        return
+    grants = {}
+    for line in result.stdout.splitlines():
+        table, role, privilege, allowed = line.split("|")
+        grants[table, role, privilege] = allowed
+    for table in tables:
+        if not grants[table, "agent_app", "SELECT"]:
+            if database == "capstone":
+                t.skip(f"quyền trên {database}.{table}", "chưa có bảng nguồn, kiểm lại sau khi nạp CP2 và chạy make db-init")
+            else:
+                t.check(f"{database}: có bảng {table}", False)
+            continue
+        for role in ("agent_app", "cdc"):
+            expected = {"SELECT"}
+            if role == "agent_app" and table == "erp.credit_requests":
+                expected.add("INSERT")
+            actual = {perm for perm in privileges if grants[table, role, perm] == "t"}
+            t.check(f"{database}: {role} trên {table}", actual == expected, ", ".join(sorted(actual)))
