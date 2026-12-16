@@ -1,0 +1,7 @@
+{
+  "id": "DOC-OPS-02",
+  "title": "Lịch bảo trì hệ thống",
+  "category": "ops",
+  "min_role": "viewer",
+  "content": "Hệ thống được bảo trì vào Chủ nhật đầu tiên của tháng, từ 22 giờ đến 24 giờ. Trong thời gian này trợ lý dữ liệu có thể không trả lời. Số liệu đã công bố vẫn giữ nguyên và các thay đổi ở CRM, ERP sẽ được xử lý tiếp sau khi hệ thống chạy lại. Thông báo bảo trì được gửi trước ít nhất 3 ngày. Bảo trì khẩn cấp có thể diễn ra ngoài lịch nhưng phải có sự đồng ý của trưởng bộ phận vận hành."
+}

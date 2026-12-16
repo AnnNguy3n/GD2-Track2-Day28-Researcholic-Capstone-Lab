@@ -1,0 +1,7 @@
+{
+  "id": "DOC-OPS-05",
+  "title": "Sao lưu và thời gian phục hồi",
+  "category": "ops",
+  "min_role": "analyst",
+  "content": "Cơ sở dữ liệu CRM và ERP được sao lưu toàn bộ mỗi đêm lúc 1 giờ và giữ 30 bản gần nhất. Mục tiêu phục hồi là không quá 4 giờ, lượng dữ liệu có thể mất tối đa là 24 giờ. Mỗi quý, bộ phận vận hành phục hồi thử một bản sao lưu vào môi trường riêng và đối chiếu số khách, số đơn hàng với bản gốc. Bản sao lưu phải được mã hóa và lưu ở nơi tách biệt với máy chủ chính."
+}

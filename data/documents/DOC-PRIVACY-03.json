@@ -1,0 +1,7 @@
+{
+  "id": "DOC-PRIVACY-03",
+  "title": "Khách hàng đề nghị xem hoặc sửa thông tin",
+  "category": "privacy",
+  "min_role": "viewer",
+  "content": "Khách hàng có quyền đề nghị xem và sửa thông tin mà công ty đang lưu về họ. Nhân viên xác minh người đề nghị là đại diện hợp lệ của công ty khách trước khi cung cấp. Đề nghị được trả lời trong 10 ngày làm việc. Thông tin sai được sửa trong CRM, sau đó các bảng tổng hợp tự cập nhật theo. Nhân viên không tự sửa số liệu trong báo cáo để cho khớp với lời khách."
+}

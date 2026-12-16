@@ -1,0 +1,7 @@
+{
+  "id": "DOC-DATA-04",
+  "title": "Xử lý dòng dữ liệu trong khu cách ly",
+  "category": "data",
+  "min_role": "analyst",
+  "content": "Khi có cảnh báo vi phạm data contract, người trực mở báo cáo kiểm tra để xem tên quy tắc, số dòng vi phạm và đường dẫn tệp cách ly. Việc sửa luôn thực hiện ở hệ thống nguồn CRM hoặc ERP, không sửa trực tiếp trong kho dữ liệu. Sau khi sửa, người trực chờ lượt chạy kế tiếp và xác nhận phiên bản Gold đã tăng. Không nới lỏng quy tắc kiểm tra để cho dữ liệu sai đi qua. Thời gian xử lý mục tiêu là 4 giờ làm việc."
+}

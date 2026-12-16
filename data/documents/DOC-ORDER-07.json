@@ -1,0 +1,7 @@
+{
+  "id": "DOC-ORDER-07",
+  "title": "Đối soát đơn hàng cuối tháng",
+  "category": "order",
+  "min_role": "analyst",
+  "content": "Vào ngày làm việc cuối cùng của tháng, bộ phận phân tích đối chiếu số đơn và tổng tiền giữa ERP và bảng tổng hợp Gold. Hai bên phải khớp từng đồng cho các đơn đang ở trạng thái confirmed. Nếu lệch, người đối soát kiểm tra thời điểm công bố Gold, sau đó kiểm tra các đơn vừa đổi trạng thái trong ngày. Chênh lệch chưa rõ nguyên nhân sau 1 ngày làm việc được chuyển cho nhóm dữ liệu kèm mã đơn và phiên bản Gold đã dùng."
+}

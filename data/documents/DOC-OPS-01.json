@@ -1,0 +1,7 @@
+{
+  "id": "DOC-OPS-01",
+  "title": "Giờ hỗ trợ và cách báo sự cố",
+  "category": "ops",
+  "min_role": "viewer",
+  "content": "Bộ phận vận hành hỗ trợ từ 8 giờ đến 17 giờ 30, từ thứ Hai đến thứ Bảy. Khi gặp sự cố, người dùng báo cho bộ phận vận hành kèm thời điểm xảy ra, thao tác đang làm và ảnh chụp thông báo lỗi. Ảnh chụp phải che mật khẩu, mã truy cập và thông tin cá nhân của khách. Sự cố làm ngừng bán hàng được phản hồi trong 15 phút, các sự cố khác được phản hồi trong 4 giờ làm việc."
+}

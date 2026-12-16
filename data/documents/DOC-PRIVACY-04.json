@@ -1,0 +1,7 @@
+{
+  "id": "DOC-PRIVACY-04",
+  "title": "Thời hạn lưu trữ và xóa dữ liệu",
+  "category": "privacy",
+  "min_role": "analyst",
+  "content": "Hồ sơ khách hàng ngừng giao dịch được giữ 5 năm kể từ đơn hàng cuối cùng để phục vụ kế toán và thuế, sau đó được xóa khỏi CRM. Khách đã bị xóa ở nguồn sẽ không còn xuất hiện trong bảng tổng hợp và trong câu trả lời của trợ lý. Nhật ký truy cập được giữ 12 tháng. Khi có tranh chấp, bộ phận pháp lý có thể yêu cầu tạm dừng việc xóa và phải ghi rõ phạm vi, thời hạn tạm dừng."
+}

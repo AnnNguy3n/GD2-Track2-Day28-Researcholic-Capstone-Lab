@@ -1,0 +1,7 @@
+{
+  "id": "DOC-PRIVACY-01",
+  "title": "Phân loại thông tin khách hàng",
+  "category": "privacy",
+  "min_role": "viewer",
+  "content": "Thông tin khách hàng được chia thành ba mức. Mức thông thường gồm tên công ty, vùng và phân khúc. Mức nội bộ gồm hạn mức tín dụng, trạng thái tài khoản và doanh thu xác nhận. Mức hạn chế gồm chi tiết từng đơn hàng, yêu cầu hạn mức và ghi chú rủi ro. Thông tin nội bộ không được gửi ra ngoài công ty. Thông tin hạn chế chỉ dành cho người có vai trò analyst hoặc admin."
+}

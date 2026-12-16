@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-03",
+  "title": "Trần hạn mức tín dụng theo phân khúc khách hàng",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Công ty áp dụng trần hạn mức tín dụng riêng cho từng phân khúc. Phân khúc sme có trần 400 triệu đồng. Phân khúc mid có trần 2 tỷ đồng. Phân khúc enterprise có trần 10 tỷ đồng. Không cá nhân nào được duyệt hạn mức vượt trần, kể cả quản trị viên. Khách đã chạm trần và muốn tăng tiếp phải được xét chuyển phân khúc trước. Hệ thống dữ liệu kiểm tra trần này ở mỗi lượt cập nhật và sẽ ngừng công bố số liệu mới nếu phát hiện một khách vượt trần."
+}

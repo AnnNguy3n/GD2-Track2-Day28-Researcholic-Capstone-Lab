@@ -344,7 +344,7 @@ services:
       retries: 12
       start_period: 60s
 
-  # Các bước Bronze, Silver, contract, Gold, publish. Trạng thái nằm hết trong bucket lake nên container xóa đi dựng lại được.
+  # Các bước nghiệp vụ và tài liệu. Trạng thái nằm hết trong bucket lake nên container xóa đi dựng lại được.
   pipeline:
     <<: *service
     build: ./services/pipeline
@@ -357,9 +357,17 @@ services:
       PGDATABASE: capstone
       PGUSER: ingest
       PGPASSWORD: ${INGEST_DB_PASSWORD:?chạy make init-env}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:?chạy make init-env}
+      LITELLM_API_KEY: ${LITELLM_KEY_PIPELINE:?chạy make init-env}  # virtual key riêng, chỉ gọi được alias embed
     ports: ["127.0.0.1:28116:8000"]
-    # Đọc lại ở mỗi lượt kiểm, nên sửa contract không cần khởi động lại.
-    volumes: ["./contracts:/contracts:ro"]
+    # Đọc lại ở mỗi lượt chạy, nên sửa contract hay tài liệu không cần khởi động lại.
+    volumes:
+      - ./contracts:/contracts:ro
+      - type: bind
+        source: ./data/documents
+        target: /documents
+        read_only: true
+        bind: { create_host_path: false }
     networks: [core-net, agents-net]
     mem_limit: 2g
     stop_grace_period: 60s  # để bước đang chạy ghi xong

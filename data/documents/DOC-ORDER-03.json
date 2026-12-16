@@ -1,0 +1,7 @@
+{
+  "id": "DOC-ORDER-03",
+  "title": "Thời hạn thanh toán của đơn hàng",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Thời hạn thanh toán tính từ ngày giao hàng và phụ thuộc phân khúc. Khách sme thanh toán trong 30 ngày, khách mid trong 45 ngày, khách enterprise trong 60 ngày. Nhân viên công nợ nhắc khách trước hạn 5 ngày và vào đúng ngày đến hạn. Đơn chỉ chuyển sang trạng thái paid khi ngân hàng báo đã nhận đủ tiền. Thanh toán một phần vẫn giữ đơn ở trạng thái confirmed."
+}

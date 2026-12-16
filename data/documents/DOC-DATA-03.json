@@ -1,0 +1,7 @@
+{
+  "id": "DOC-DATA-03",
+  "title": "Điều gì xảy ra khi dữ liệu sai quy định",
+  "category": "data",
+  "min_role": "viewer",
+  "content": "Trước khi công bố, hệ thống kiểm tra dữ liệu theo một bộ quy tắc gọi là data contract, ví dụ hạn mức không vượt trần phân khúc và đơn hàng phải thuộc về một khách có thật. Nếu có dòng vi phạm, hệ thống dừng công bố, giữ nguyên số liệu đã công bố trước đó và đưa dòng sai vào khu cách ly. Sau khi bộ phận phụ trách sửa dữ liệu ở nguồn, số liệu mới được công bố lại ở lượt chạy kế tiếp."
+}

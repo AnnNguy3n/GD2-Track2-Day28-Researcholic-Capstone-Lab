@@ -1,0 +1,7 @@
+{
+  "id": "DOC-DATA-05",
+  "title": "Truy vết nguồn gốc của một con số",
+  "category": "data",
+  "min_role": "analyst",
+  "content": "Mỗi bước xử lý đều ghi lại dữ liệu đầu vào, dữ liệu đầu ra, số dòng và phiên bản bảng. Để truy vết một con số trong báo cáo, người dùng bắt đầu từ phiên bản Gold đã trích dẫn, tìm lượt chạy đã công bố phiên bản đó, rồi đi ngược về các bảng Silver và sự kiện gốc trong Bronze. Các sự kiện gốc không bị sửa hay xóa nên có thể dựng lại con số tại thời điểm báo cáo."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-08",
+  "title": "Dấu hiệu rủi ro khi xét hạn mức tín dụng",
+  "category": "credit",
+  "min_role": "analyst",
+  "content": "Người duyệt cần xem xét kỹ khi khách có một trong các dấu hiệu sau: giá trị đơn hàng tăng gấp đôi trong một tháng mà chưa thanh toán đơn nào, tổng đơn đã xác nhận chưa thanh toán vượt 80% hạn mức hiện tại, hoặc khách gửi nhiều yêu cầu nâng hạn mức với lý do khác nhau trong thời gian ngắn. Khi gặp hai dấu hiệu trở lên, người duyệt tạm dừng yêu cầu và đề nghị bộ phận công nợ xác nhận. Không gửi danh sách dấu hiệu này cho khách hàng."
+}

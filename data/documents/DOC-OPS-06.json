@@ -1,0 +1,7 @@
+{
+  "id": "DOC-OPS-06",
+  "title": "Cấp tài khoản cho nhân viên mới",
+  "category": "ops",
+  "min_role": "viewer",
+  "content": "Trưởng bộ phận gửi đề nghị cấp tài khoản ít nhất 2 ngày làm việc trước ngày nhân viên bắt đầu. Nhân viên mới mặc định có vai trò viewer. Vai trò analyst chỉ được cấp khi công việc cần xem đơn hàng trong ERP hoặc xét hạn mức, và phải có trưởng bộ phận xác nhận. Tài khoản của người nghỉ việc bị khóa trong ngày làm việc cuối cùng. Không dùng chung tài khoản giữa nhiều người."
+}

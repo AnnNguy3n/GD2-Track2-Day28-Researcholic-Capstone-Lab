@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-01",
+  "title": "Điều kiện nâng hạn mức tín dụng",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Khách hàng được xét nâng hạn mức tín dụng khi có đủ bốn điều kiện. Thứ nhất, khách ở trạng thái active. Thứ hai, khách có ít nhất 3 đơn hàng đã thanh toán (trạng thái paid) trong 90 ngày tính đến ngày xét. Đơn mới xác nhận nhưng chưa thanh toán không được tính vào điều kiện này. Thứ ba, khách không có yêu cầu nâng hạn mức nào khác đang chờ duyệt. Thứ tư, mức đề nghị không vượt quá 130% hạn mức hiện tại và không vượt trần của phân khúc. Thiếu một trong bốn điều kiện thì yêu cầu bị từ chối."
+}

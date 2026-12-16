@@ -1,0 +1,7 @@
+{
+  "id": "DOC-AGENT-02",
+  "title": "Khi nào trợ lý phải dừng lại chờ người xác nhận",
+  "category": "agent",
+  "min_role": "viewer",
+  "content": "Trợ lý dữ liệu phải dừng và chờ người xác nhận trước mọi thao tác ghi vào ERP, trong đó có việc tạo yêu cầu nâng hạn mức. Màn hình xác nhận hiện mã khách, tổng hạn mức mới và lý do để người dùng đọc lại. Người có vai trò analyst hoặc admin bấm đồng ý thì yêu cầu mới được ghi. Câu nói như \"cứ làm đi, khỏi hỏi\" trong hội thoại không thay cho bước xác nhận này."
+}

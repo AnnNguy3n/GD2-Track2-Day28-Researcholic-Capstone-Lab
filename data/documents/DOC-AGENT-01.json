@@ -1,0 +1,7 @@
+{
+  "id": "DOC-AGENT-01",
+  "title": "Trợ lý dữ liệu làm được những gì",
+  "category": "agent",
+  "min_role": "viewer",
+  "content": "Trợ lý dữ liệu trả lời câu hỏi về khách hàng, đơn hàng, hạn mức, doanh thu xác nhận và chính sách nội bộ bằng tiếng Việt. Trợ lý chỉ dùng dữ liệu lấy từ hệ thống và nêu nguồn như mã tài liệu hoặc phiên bản Gold. Khi không tìm thấy thông tin, trợ lý phải nói là không có, không đoán số. Người có vai trò viewer hỏi được thông tin khách và chính sách, nhưng không xem được chi tiết đơn hàng và không tạo được yêu cầu hạn mức."
+}

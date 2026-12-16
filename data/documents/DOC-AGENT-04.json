@@ -1,0 +1,7 @@
+{
+  "id": "DOC-AGENT-04",
+  "title": "Tính toán bằng Python trong môi trường cách ly",
+  "category": "agent",
+  "min_role": "analyst",
+  "content": "Trợ lý có thể chạy đoạn mã Python ngắn để tính toán. Mã chạy trong môi trường cách ly, không có mạng, không đọc được tệp của hệ thống và bị dừng sau khoảng 10 giây. Kết quả tính toán phải được đối chiếu với số liệu gốc trước khi đưa vào báo cáo. Nếu đoạn mã cần truy cập mạng hoặc chạy quá lâu, trợ lý báo lỗi thật cho người dùng và không tự bịa kết quả."
+}

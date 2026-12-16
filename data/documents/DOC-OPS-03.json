@@ -1,0 +1,7 @@
+{
+  "id": "DOC-OPS-03",
+  "title": "Quy trình khi số liệu ngừng cập nhật",
+  "category": "ops",
+  "min_role": "analyst",
+  "content": "Khi nghi ngờ số liệu ngừng cập nhật, người trực kiểm tra theo thứ tự. Đầu tiên xem lượt chạy gần nhất của quy trình dữ liệu có thành công không. Tiếp theo xem bước kiểm tra data contract có báo vi phạm không. Sau đó kiểm tra kết nối nhận thay đổi từ cơ sở dữ liệu còn gửi tín hiệu định kỳ không. Không kết luận số liệu bị chậm chỉ vì lần công bố gần nhất đã lâu, do nguồn có thể không có thay đổi nào."
+}

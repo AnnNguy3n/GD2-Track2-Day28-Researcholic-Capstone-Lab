@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-10",
+  "title": "Rà soát hạn mức tín dụng định kỳ",
+  "category": "credit",
+  "min_role": "analyst",
+  "content": "Bộ phận phân tích rà soát hạn mức của toàn bộ khách hàng 6 tháng một lần, vào tháng 6 và tháng 12. Khách không có đơn đã thanh toán nào trong 180 ngày được đề nghị giảm 50% hạn mức. Khách tạm ngừng quá 12 tháng được đề nghị đưa hạn mức về 0. Kết quả rà soát phải được người có vai trò analyst thứ hai kiểm tra chéo trước khi cập nhật vào CRM. Việc giảm hạn mức được báo trước cho khách ít nhất 10 ngày làm việc."
+}

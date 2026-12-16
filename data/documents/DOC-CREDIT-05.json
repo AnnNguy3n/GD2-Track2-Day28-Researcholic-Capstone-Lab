@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-05",
+  "title": "Quy trình duyệt yêu cầu nâng hạn mức",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Quy trình nâng hạn mức gồm năm bước. Bước 1, nhân viên nêu mã khách, tổng hạn mức mới và lý do. Bước 2, trợ lý hoặc nhân viên đối chiếu điều kiện, tỷ lệ tăng và trần phân khúc. Bước 3, hệ thống hiện bản tóm tắt và dừng lại chờ xác nhận. Bước 4, người có vai trò analyst hoặc admin đồng ý hoặc từ chối. Bước 5, nếu đồng ý, yêu cầu được ghi vào ERP với trạng thái submitted. Nếu từ chối, không có dòng nào được ghi. Thời gian xử lý tối đa là 2 ngày làm việc."
+}

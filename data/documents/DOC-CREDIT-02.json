@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-02",
+  "title": "Tỷ lệ nâng hạn mức tối đa mỗi lần",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Mỗi lần xét, hạn mức tín dụng chỉ được tăng tối đa 30% so với hạn mức hiện tại. Con số ghi trong yêu cầu là tổng hạn mức mới, không phải phần tăng thêm. Ví dụ khách đang có hạn mức 200 triệu đồng thì tổng hạn mức mới đề nghị cao nhất là 260 triệu đồng. Nếu 130% hạn mức hiện tại cao hơn trần của phân khúc thì lấy theo trần phân khúc. Khách muốn tăng thêm nữa phải chờ lần xét sau, cách lần được duyệt gần nhất ít nhất 90 ngày."
+}

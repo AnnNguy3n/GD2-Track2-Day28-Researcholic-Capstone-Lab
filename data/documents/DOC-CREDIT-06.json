@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-06",
+  "title": "Chống tạo trùng yêu cầu hạn mức bằng khóa idempotency",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Mỗi yêu cầu nâng hạn mức phải kèm một khóa idempotency dài từ 8 đến 80 ký tự. Khi người dùng bấm gửi lại hoặc mạng bị gián đoạn, hệ thống nhận ra khóa cũ và trả lại đúng mã yêu cầu đã tạo, không ghi thêm dòng mới vào ERP. Hai yêu cầu khác nhau về khách hàng, số tiền hoặc lý do phải dùng hai khóa khác nhau. Không tự đổi khóa để gửi lại một yêu cầu đang chờ, vì như vậy sẽ tạo ra hai yêu cầu cho cùng một nhu cầu."
+}

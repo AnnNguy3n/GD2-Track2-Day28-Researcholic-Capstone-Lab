@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-07",
+  "title": "Xử lý yêu cầu hạn mức bị từ chối",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Khi một yêu cầu nâng hạn mức bị từ chối, người duyệt phải ghi rõ lý do để nhân viên phụ trách trao đổi lại với khách. Khách được gửi yêu cầu mới sau 30 ngày kể từ ngày bị từ chối. Nếu lý do từ chối là thiếu hồ sơ, khách có thể bổ sung và gửi lại ngay mà không phải chờ. Các lý do thường gặp gồm chưa đủ số đơn đã thanh toán, đề nghị cao hơn tỷ lệ cho phép, còn công nợ quá hạn hoặc tài khoản đang tạm ngừng."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "DOC-VENDOR-04",
+  "title": "Đánh giá nhà cung cấp hằng quý",
+  "category": "vendor",
+  "min_role": "viewer",
+  "content": "Mỗi quý, bộ phận mua hàng đánh giá nhà cung cấp dựa trên tỷ lệ giao đúng hẹn, tỷ lệ hàng lỗi và thời gian xử lý bảo hành. Nhà cung cấp giao đúng hẹn dưới 90% hoặc có hàng lỗi trên 3% bị nhắc bằng văn bản. Hai quý liên tiếp không đạt thì tạm ngừng đặt hàng cho đến khi có kế hoạch khắc phục. Kết quả đánh giá được lưu để dùng khi gia hạn hợp đồng."
+}

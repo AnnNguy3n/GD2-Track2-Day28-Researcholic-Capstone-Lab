@@ -1,0 +1,7 @@
+{
+  "id": "DOC-PRIVACY-02",
+  "title": "Chia sẻ số liệu khách hàng ra bên ngoài",
+  "category": "privacy",
+  "min_role": "viewer",
+  "content": "Không gửi hạn mức, doanh thu hoặc lịch sử mua hàng của một khách cho khách khác, kể cả khi họ cùng tập đoàn. Khi đối tác cần số liệu thị trường, chỉ cung cấp số tổng hợp theo vùng và mỗi nhóm phải có ít nhất 5 khách để không suy ra được từng công ty. Mọi lần gửi số liệu ra ngoài cần trưởng bộ phận đồng ý bằng văn bản và ghi lại người nhận, mục đích, ngày gửi."
+}

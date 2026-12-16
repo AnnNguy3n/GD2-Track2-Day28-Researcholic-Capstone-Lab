@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-09",
+  "title": "Yêu cầu hạn mức vượt khả năng xử lý của trợ lý",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Trợ lý dữ liệu chỉ nhận yêu cầu có tổng hạn mức mới từ trên 0 đến 5 tỷ đồng. Với khách enterprise cần mức cao hơn 5 tỷ đồng, nhân viên phụ trách lập tờ trình giấy kèm báo cáo tài chính hai năm gần nhất và gửi Giám đốc tài chính. Tờ trình vẫn phải tuân theo trần 10 tỷ đồng của phân khúc enterprise. Không chia một nhu cầu lớn thành nhiều yêu cầu nhỏ để đi qua trợ lý."
+}
