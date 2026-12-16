@@ -43,9 +43,9 @@ def cdc_state():
     }
 
 
-def restart(t):
+def restart(t, more=cdc_state):
     import restart as cp1
-    cp1.run(t, more=cdc_state)
+    cp1.run(t, more=more)
     log = subprocess.run(["docker", "logs", containers()["seed-load"]["id"]], capture_output=True, text=True).stdout.splitlines()
     t.check("lần up cuối không nạp lại dữ liệu mẫu", log and "không nạp lại" in log[-1], log[-1] if log else "không có log")
 
@@ -70,10 +70,11 @@ MODES = {
     "restart": [("Giữ trạng thái sau stop rồi up", restart), ("CDC nhận thay đổi mới sau khi dựng lại", cdc.test_update)],
 }
 
-if len(sys.argv) != 2 or sys.argv[1] not in MODES:
-    sys.exit(__doc__)
-print(f"KIỂM TRA CP2: {sys.argv[1]}")
-suite = Suite()
-for title, function in MODES[sys.argv[1]]:
-    suite.run(title, function)
-suite.finish()
+if __name__ == "__main__":
+    if len(sys.argv) != 2 or sys.argv[1] not in MODES:
+        sys.exit(__doc__)
+    print(f"KIỂM TRA CP2: {sys.argv[1]}")
+    suite = Suite()
+    for title, function in MODES[sys.argv[1]]:
+        suite.run(title, function)
+    suite.finish()

@@ -1,0 +1,1759 @@
+CP3 — Lần tích hợp sau PR #11, ngày 16/12/2026
+Mã nguồn f52994f, git archive từ integration-cp3, nền main 7c5c4b2.
+Máy An, project an-cp3-check-7c5c, volume mới, seed 28, model có sẵn, không gọi chat tính phí.
+Giờ bắt đầu lệnh theo giờ Việt Nam. Mã lượt chạy Airflow dùng UTC.
+
+2026-12-16 20:54:19 +0700    make up
+[1/6] .env: sinh mới 34 biến
+[2/6] Dữ liệu mẫu: tệp của seed 28 (mặc định), chỉ nạp khi database còn trống
+[3/6] Model embedding: đã đủ 10 tệp, không tải lại
+[4/6] Khởi động 16 container, profile: core data agents
+[5/6] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ airflow-init: exited, mã thoát 0 (40s)
+  ✓ connect: healthy (40s)
+  ✓ kafka: healthy (40s)
+  ✓ litellm: healthy (40s)
+  ✓ litellm-init: exited, mã thoát 0 (40s)
+  ✓ minio: healthy (40s)
+  ✓ minio-init: exited, mã thoát 0 (40s)
+  ✓ pipeline: healthy (40s)
+  ✓ postgres: healthy (40s)
+  ✓ postgres-init: exited, mã thoát 0 (40s)
+  ✓ qdrant: healthy (40s)
+  ✓ register-cdc: exited, mã thoát 0 (40s)
+  ✓ seed-load: exited, mã thoát 0 (40s)
+  ✓ vllm-embedding: healthy (42s)
+  ✓ airflow: healthy (51s)
+  ✓ scheduler: healthy (55s)
+[6/6] Chờ Airflow chạy DAG (tối đa 300 giây)
+  ✓ business_lakehouse: gold_version 0, công bố lúc 2026-12-16T13:55:21.581326+00:00 (7s)
+  ✓ policy_documents: 46/46 tài liệu đúng phiên bản trong collection docs (7s)
+SẴN SÀNG: 16 container sau 62 giây
+Mã thoát 0
+
+2026-12-16 20:55:23 +0700    make test-snapshot
+KIỂM TRA CP2: first
+
+## Dữ liệu vừa nạp
+  ĐẠT  crm.accounts khớp từng giá trị với bộ sinh | 200 dòng
+  ĐẠT  erp.orders khớp từng giá trị với bộ sinh | 2000 dòng
+  ĐẠT  erp.credit_requests khớp từng giá trị với bộ sinh | 300 dòng
+
+## Snapshot lần đầu
+  ĐẠT  vin.crm.accounts: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 200 dòng, Kafka {'r': 200}
+  ĐẠT  vin.crm.accounts: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.crm.accounts: đúng bảng nguồn | {('capstone', 'crm.accounts')}
+  ĐẠT  vin.crm.accounts: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  vin.erp.orders: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 2000 dòng, Kafka {'r': 2000}
+  ĐẠT  vin.erp.orders: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.erp.orders: đúng bảng nguồn | {('capstone', 'erp.orders')}
+  ĐẠT  vin.erp.orders: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  vin.erp.credit_requests: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 300 dòng, Kafka {'r': 300}
+  ĐẠT  vin.erp.credit_requests: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.erp.credit_requests: đúng bảng nguồn | {('capstone', 'erp.credit_requests')}
+  ĐẠT  vin.erp.credit_requests: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  việc đọc không tạo consumer group nào | 0 group
+
+TỔNG KẾT: 16 đạt, 0 rớt, 0 bỏ qua
+Mã thoát 0
+
+2026-12-16 20:55:40 +0700    make verify
+KIỂM TRA CP1: verify
+
+## Container, mạng, cổng, RAM
+  ĐẠT  postgres healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  postgres đúng image | pgvector/pgvector:pg16
+  ĐẠT  postgres mem_limit | 1.00 GiB
+  ĐẠT  postgres cổng host | không publish
+  ĐẠT  postgres mạng | core-net
+  ĐẠT  minio healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  minio đúng image | pgsty/silo:RELEASE.2026-12-07T07-00-00Z
+  ĐẠT  minio mem_limit | 0.80 GiB
+  ĐẠT  minio cổng host | {'28103': '9000', '28104': '9001'}
+  ĐẠT  minio mạng | core-net
+  ĐẠT  qdrant healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  qdrant đúng image | qdrant/qdrant:v1.20.3
+  ĐẠT  qdrant mem_limit | 1.00 GiB
+  ĐẠT  qdrant cổng host | {'28107': '6333'}
+  ĐẠT  qdrant mạng | core-net
+  ĐẠT  vllm-embedding healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  vllm-embedding đúng image | vllm/vllm-openai-cpu:v0.35.0
+  ĐẠT  vllm-embedding mem_limit | 5.00 GiB
+  ĐẠT  vllm-embedding cổng host | không publish
+  ĐẠT  vllm-embedding mạng | models
+  ĐẠT  litellm healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  litellm đúng image | ghcr.io/berriai/litellm:v1.111.0
+  ĐẠT  litellm mem_limit | 2.00 GiB
+  ĐẠT  litellm cổng host | {'28108': '4000'}
+  ĐẠT  litellm mạng | agents-net, core-net, models
+  ĐẠT  postgres dùng volume có tên | an-cp3-check-7c5c_postgres-data
+  ĐẠT  minio dùng volume có tên | an-cp3-check-7c5c_minio-data
+  ĐẠT  qdrant dùng volume có tên | an-cp3-check-7c5c_qdrant-data
+  ĐẠT  không sinh volume ẩn danh | 5 volume
+  ĐẠT  model mount chỉ đọc
+  ĐẠT  litellm-init thoát mã 0 | exited, mã 0
+  ĐẠT  minio-init thoát mã 0 | exited, mã 0
+  ĐẠT  postgres-init thoát mã 0 | exited, mã 0
+  ĐẠT  chỉ litellm nhận LLM_API_KEY | ['litellm']
+  ĐẠT  RAM an-cp3-check-7c5c-litellm-1 dưới giới hạn | 1GiB / 2GiB (50.01%)
+  ĐẠT  RAM an-cp3-check-7c5c-minio-1 dưới giới hạn | 288MiB / 819.2MiB (35.16%)
+  ĐẠT  RAM an-cp3-check-7c5c-postgres-1 dưới giới hạn | 119.6MiB / 1GiB (11.68%)
+  ĐẠT  RAM an-cp3-check-7c5c-qdrant-1 dưới giới hạn | 297.2MiB / 1GiB (29.02%)
+  ĐẠT  RAM an-cp3-check-7c5c-vllm-embedding-1 dưới giới hạn | 3.418GiB / 5GiB (68.36%)
+
+## Postgres
+  ĐẠT  pg_isready | postgres:5432 - accepting connections
+  ĐẠT  SHOW wal_level = logical | logical
+  ĐẠT  đủ 5 database | agent, airflow, capstone, langfuse, litellm
+  ĐẠT  schema crm, erp, serving
+  ĐẠT  extension vector trong capstone | 1.0.0
+  ĐẠT  7 role, chỉ cdc có REPLICATION, không role nào có quyền quản trị | agent_app|t|f|f agent_state|t|f|f airflow|t|f|f cdc|t|t|f ingest|t|f|f langfuse|t|f|f litellm|t|f|f
+  ĐẠT  cdc đăng nhập capstone
+  ĐẠT  ingest đăng nhập capstone
+  ĐẠT  agent_app đăng nhập capstone
+  ĐẠT  airflow đăng nhập airflow
+  ĐẠT  litellm đăng nhập litellm
+  ĐẠT  langfuse đăng nhập langfuse
+  ĐẠT  agent_state đăng nhập agent
+  ĐẠT  mỗi role chỉ CONNECT được database của mình | agent_app:capstone agent_state:agent airflow:airflow cdc:capstone ingest:capstone langfuse:langfuse litellm:litellm
+
+## MinIO và Qdrant
+  ĐẠT  MinIO API live từ host
+  ĐẠT  MinIO console từ host
+  ĐẠT  đủ ba bucket | artifacts, lake, langfuse
+  ĐẠT  truy cập ẩn danh lake bị chặn | HTTP 403
+  ĐẠT  truy cập ẩn danh artifacts bị chặn | HTTP 403
+  ĐẠT  truy cập ẩn danh langfuse bị chặn | HTTP 403
+  ĐẠT  Qdrant readyz từ host
+  ĐẠT  Qdrant /collections, không có api-key | HTTP 401
+  ĐẠT  Qdrant /collections, api-key sai | HTTP 401
+  ĐẠT  Qdrant /collections, api-key đúng | HTTP 200
+
+## LiteLLM và embedding
+  ĐẠT  /health/liveliness
+  ĐẠT  LiteLLM nối được database | connected
+  ĐẠT  không có key gọi /v1/models trả 401 | HTTP 401
+  ĐẠT  không có key gọi /v1/embeddings trả 401 | HTTP 401
+  ĐẠT  key sai gọi /v1/models trả 401 | HTTP 401
+  ĐẠT  key sai gọi /v1/embeddings trả 401 | HTTP 401
+  ĐẠT  master key khác mọi virtual key
+  ĐẠT  virtual key agent-api | model ['llm'], ngân sách 1.0 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key research-agent | model ['llm'], ngân sách 0.5 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key pipeline | model ['embed'], ngân sách 0.1 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key mcp-knowledge | model ['embed'], ngân sách 0.1 USD, đã dùng 0.000000 USD
+  ĐẠT  mỗi alias đúng một key | agent-api|1 mcp-knowledge|1 pipeline|1 research-agent|1
+
+TỔNG KẾT: 75 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP2: verify
+
+## Kafka và Connect
+  ĐẠT  kafka healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  kafka đúng image | apache/kafka:3.9.1
+  ĐẠT  kafka mem_limit | 1.20 GiB
+  ĐẠT  kafka cổng host | không publish
+  ĐẠT  kafka mạng | core-net
+  ĐẠT  connect healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  connect đúng image | quay.io/debezium/connect:3.2.0.Final
+  ĐẠT  connect mem_limit | 1.30 GiB
+  ĐẠT  connect cổng host | {'28115': '8083'}
+  ĐẠT  connect mạng | core-net
+  ĐẠT  kafka dùng volume có tên | an-cp3-check-7c5c_kafka-data
+  ĐẠT  RAM an-cp3-check-7c5c-connect-1 dưới giới hạn | 824.9MiB / 1.3GiB (61.97%)
+  ĐẠT  RAM an-cp3-check-7c5c-kafka-1 dưới giới hạn | 433.9MiB / 1.2GiB (35.31%)
+  ĐẠT  Kafka chạy KRaft, nút 1 là controller | LeaderId ['1']
+  ĐẠT  mọi topic có replication factor 1 | 8 topic
+  ĐẠT  day28_connect_configs một partition, dọn theo khóa
+  ĐẠT  day28_connect_offsets một partition, dọn theo khóa
+  ĐẠT  day28_connect_statuses một partition, dọn theo khóa
+  ĐẠT  GET /connectors từ máy host | HTTP 200
+  ĐẠT  Connect có plugin Debezium PostgreSQL | 3.2.0.Final
+  ĐẠT  topic cấu hình của Connect không chứa mật khẩu cdc | Processed a total of 4 messages
+
+## Tác vụ một lần
+  ĐẠT  seed-load thoát mã 0 | exited, mã 0
+  ĐẠT  register-cdc thoát mã 0 | exited, mã 0
+
+## Bảng nguồn và dữ liệu mẫu
+  ĐẠT  cột và kiểu dữ liệu đúng DATA-SPEC | 3 bảng
+  ĐẠT  đủ khóa chính, khóa ngoại, CHECK, UNIQUE | {'crm.accounts:c': 3, 'crm.accounts:p': 1, 'erp.orders:c': 2, 'erp.orders:p': 1, 'erp.orders:f': 1, 'erp.credit_requests:c': 2, 'erp.credit_requests:p': 1, 'erp.credit_requests:u': 1, 'erp.credit_requests:f': 1}
+  ĐẠT  có dấu nạp dữ liệu mẫu | seed 28
+  ĐẠT  lần nạp đủ số dòng của bộ sinh | 200|2000|300
+  ĐẠT  crm.accounts có dữ liệu | 200 dòng hiện tại
+  ĐẠT  erp.orders có dữ liệu | 2000 dòng hiện tại
+  ĐẠT  erp.credit_requests có dữ liệu | 300 dòng hiện tại
+
+## Publication, slot, connector, topic
+  ĐẠT  day28_publication do postgres sở hữu, phát insert, update, delete | t|f|postgres
+  ĐẠT  publication gồm đúng ba bảng nguồn | crm.accounts, erp.credit_requests, erp.orders
+  ĐẠT  không có publication tự sinh | day28_publication
+  ĐẠT  cdc có REPLICATION, không là superuser, không sở hữu bảng nào | t|f, 0 bảng
+  ĐẠT  đúng một slot bền vững, pgoutput, đang hoạt động | day28_slot|pgoutput|f|t|297384
+  ĐẠT  WAL bị slot giữ lại dưới 256 MiB | 0.28 MiB
+  ĐẠT  đúng một connector | ["vin-postgres"]
+  ĐẠT  connector RUNNING và task RUNNING | connector RUNNING, task ['RUNNING']
+  ĐẠT  REST API chỉ trả tham chiếu tới mật khẩu
+  ĐẠT  sự kiện heartbeat mới nhất trong Kafka chưa quá 45 giây | 1.9 giây trước
+  ĐẠT  đúng ba topic vin.* | vin.crm.accounts, vin.erp.credit_requests, vin.erp.orders
+  ĐẠT  vin.crm.accounts: snapshot đủ khóa, không trùng | 200 sự kiện op=r, 200 khóa, cần 200
+  ĐẠT  vin.erp.orders: snapshot đủ khóa, không trùng | 2000 sự kiện op=r, 2000 khóa, cần 2000
+  ĐẠT  vin.erp.credit_requests: snapshot đủ khóa, không trùng | 300 sự kiện op=r, 300 khóa, cần 300
+
+TỔNG KẾT: 44 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP3: verify
+
+## Airflow và tài khoản lake
+  ĐẠT  airflow healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  airflow đúng image | apache/airflow:2.11.1-python3.11
+  ĐẠT  airflow mem_limit | 1.80 GiB
+  ĐẠT  airflow cổng host | {'28102': '8080'}
+  ĐẠT  airflow mạng | core-net
+  ĐẠT  scheduler healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  scheduler đúng image | apache/airflow:2.11.1-python3.11
+  ĐẠT  scheduler mem_limit | 1.80 GiB
+  ĐẠT  scheduler cổng host | không publish
+  ĐẠT  scheduler mạng | core-net
+  ĐẠT  airflow dùng volume có tên | an-cp3-check-7c5c_airflow-logs
+  ĐẠT  scheduler dùng volume có tên | an-cp3-check-7c5c_airflow-logs
+  ĐẠT  RAM an-cp3-check-7c5c-airflow-1 dưới giới hạn | 808.8MiB / 1.8GiB (43.88%)
+  ĐẠT  RAM an-cp3-check-7c5c-scheduler-1 dưới giới hạn | 345.5MiB / 1.8GiB (18.74%)
+  ĐẠT  airflow-init thoát mã 0 | exited, mã 0
+  ĐẠT  minio-init thoát mã 0 | exited, mã 0
+  ĐẠT  Airflow nối được metadata | HTTP 200
+  ĐẠT  scheduler còn gửi heartbeat | 3 giây trước
+  ĐẠT  REST API, mật khẩu sai | HTTP 403
+  ĐẠT  REST API, mật khẩu trong .env | HTTP 200
+  ĐẠT  REST API từ chối khi không đăng nhập | HTTP 403
+  ĐẠT  không có lỗi import DAG | HTTP 200, {'import_errors': [], 'total_entries': 0}
+  ĐẠT  metadata nằm trong Postgres, bảng thuộc role airflow | 48 bảng
+  ĐẠT  đúng một tài khoản, có role Admin | admin:Admin
+  ĐẠT  scheduler chạy LocalExecutor, 4 tiến trình | LocalExecutor 4
+  ĐẠT  chỉ scheduler giữ PIPELINE_TOKEN
+  ĐẠT  day28-pipeline đọc ghi được bucket lake
+  ĐẠT  day28-pipeline không ghi được bucket artifacts | e targets. Insufficient permissions to access this path `http://127.0.0.1:9000/artifacts/cp3-probe`.
+  ĐẠT  day28-pipeline không ghi được bucket langfuse | re targets. Insufficient permissions to access this path `http://127.0.0.1:9000/langfuse/cp3-probe`.
+  ĐẠT  day28-pipeline không có quyền quản trị MinIO
+
+## Pipeline nghiệp vụ
+  ĐẠT  pipeline healthy | running, healthy
+  ĐẠT  pipeline chỉ mở 127.0.0.1:28116, giới hạn 2 GiB | {'28116': '127.0.0.1'}
+  ĐẠT  pipeline nối core-net và agents-net, không vào mạng models | agents-net, core-net
+  ĐẠT  RAM an-cp3-check-7c5c-pipeline-1 dưới giới hạn | 284.6MiB / 2GiB (13.90%)
+  ĐẠT  mọi đường dẫn trả 401 khi thiếu token | {401}
+  ĐẠT  mọi đường dẫn trả 401 khi sai token | {401}
+  ĐẠT  /health không cần token
+  ĐẠT  bước không tồn tại trả 404
+  ĐẠT  khách không tồn tại trả 404
+  ĐẠT  lineage có START và COMPLETE cùng runId | 20 sự kiện, 10 COMPLETE
+  ĐẠT  sự kiện đọc qua API trùng tệp trong MinIO | lineage/20261216/135601269462-bronze-ffcaa794-COMPLETE.json
+  ĐẠT  đầu ra có version và rowCount
+  ĐẠT  gauge khớp manifest đã công bố | gold_version 0, cdc_delay None
+  ĐẠT  bộ đếm bước Bronze có lần chạy ok | 2 lần từ khi container khởi động
+  ĐẠT  metrics không có mã khách hay mã lượt chạy
+  ĐẠT  pipeline dùng role ingest, không đọc được bảng nguồn
+  ĐẠT  agent_app đọc được serving.account_features nhưng không sửa được
+  ĐẠT  DAG nghiệp vụ đang bật, mỗi lúc một lượt | HTTP 200
+  ĐẠT  scheduler đã tự chạy thành công DAG nghiệp vụ | scheduled__2026-12-16T13:55:00+00:00
+  ĐẠT  Gold đã được công bố | gold_version 0, lúc 2026-12-16T13:55:21.581326+00:00
+  ĐẠT  Bronze không trùng (topic, offset) | [{'topic': 'vin.crm.accounts', 'n': 200, 'd': 200, 'last': 199}, {'topic': 'vin.erp.credit_requests', 'n': 300, 'd': 300, 'last': 299}, {'topic': 'vin.erp.orders', 'n': 2000, 'd': 2000, 'last': 1999}]
+  ĐẠT  silver/accounts v0 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v0 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v0 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v0 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 340 đơn confirmed, tổng 94,843,000,000 VND, 80 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 0 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+  ĐẠT  contract có từ 15 kiểm tra SQL | business.yaml 22, documents.yaml 8
+  ĐẠT  báo cáo contract gần nhất đạt, có đủ kiểm tra | lake/contracts/business/20261216/135519-e771282a-2d57-4abb-94a6-8023a672094b.json
+
+## Tài liệu và tìm kiếm
+  ĐẠT  có từ 40 tài liệu, đủ bảy nhóm và ba mức quyền | 46 tài liệu, {'viewer': 31, 'analyst': 11, 'admin': 4}
+  ĐẠT  DAG tài liệu đang bật và có lịch | 600 giây một lượt
+  ĐẠT  DAG tài liệu đã chạy thành công | scheduled__2026-12-16T13:40:00+00:00
+  ĐẠT  collection docs 384 chiều, Cosine, có index cho trường lọc | 46 điểm
+  ĐẠT  payload trong Qdrant khớp từng tệp, không thừa không thiếu | 46 điểm, 46 tệp
+  ĐẠT  make up nhận ra một revision cũ dù số điểm không đổi | 45/46 tài liệu đúng phiên bản trong collection docs
+  ĐẠT  manifest chỉ mục khớp Qdrant | {'silver/documents': 0}
+  ĐẠT  nội dung dài nhất dưới giới hạn 512 token và được đọc tới cuối | 124 token, đổi bốn từ cuối làm vector lệch 0.0332
+  ĐẠT  "Ai được phê duyệt hạn mức tín dụng?" trả DOC-CREDIT-04 ở hạng 1 | 1. DOC-CREDIT-04 0.708, 2. DOC-CREDIT-01 0.706, 3. DOC-CREDIT-03 0.602, 4. DOC-CREDIT-02 0.546, 5. DOC-ORDER-05 0.508
+  ĐẠT  nội dung trả về đúng tệp gốc và nêu analyst, admin | min_role viewer
+  ĐẠT  "Gửi lại yêu cầu có bị tạo trùng không?" (viewer) có DOC-CREDIT-06 trong 3 kết quả đầu | 1. DOC-CREDIT-06 0.69, 2. DOC-CREDIT-07 0.596, 3. DOC-PRIVACY-03 0.485
+  ĐẠT  "Người nào có quyền duyệt yêu cầu nâng hạn mức?" (viewer) có DOC-CREDIT-04 trong 3 kết quả đầu | 1. DOC-CREDIT-04 0.658, 2. DOC-CREDIT-05 0.608, 3. DOC-CREDIT-06 0.603
+  ĐẠT  "Vai trò viewer có được duyệt hạn mức không?" (viewer, nhóm credit) có DOC-CREDIT-04 trong 3 kết quả đầu | 1. DOC-CREDIT-04 0.446, 2. DOC-CREDIT-05 0.43, 3. DOC-CREDIT-03 0.352
+  ĐẠT  "Hạn mức được tăng tối đa bao nhiêu phần trăm?" (viewer) có DOC-CREDIT-02 trong 3 kết quả đầu | 1. DOC-CREDIT-02 0.739, 2. DOC-CREDIT-01 0.451, 3. DOC-CREDIT-03 0.448
+  ĐẠT  "Trần hạn mức của khách enterprise là bao nhiêu?" (viewer, nhóm credit) có DOC-CREDIT-03 trong 3 kết quả đầu | 1. DOC-CREDIT-03 0.766, 2. DOC-CREDIT-09 0.671, 3. DOC-CREDIT-01 0.653
+  ĐẠT  "Doanh thu xác nhận có tính đơn đã thanh toán không?" (viewer, nhóm data) có DOC-DATA-02 trong 3 kết quả đầu | 1. DOC-DATA-02 0.679, 2. DOC-DATA-01 0.393, 3. DOC-DATA-03 0.366
+  ĐẠT  "Máy in được bảo hành mấy tháng?" (viewer) có DOC-VENDOR-02 trong 3 kết quả đầu | 1. DOC-VENDOR-02 0.775, 2. DOC-ORDER-04 0.526, 3. DOC-ORDER-03 0.485
+  ĐẠT  "Lộ dữ liệu khách hàng thì làm gì?" (admin) có DOC-PRIVACY-05 trong 3 kết quả đầu | 1. DOC-PRIVACY-05 0.782, 2. DOC-PRIVACY-01 0.75, 3. DOC-AGENT-01 0.73
+  ĐẠT  viewer chỉ tìm thấy tài liệu được phép | 31/46 tài liệu
+  ĐẠT  analyst chỉ tìm thấy tài liệu được phép | 42/46 tài liệu
+  ĐẠT  admin chỉ tìm thấy tài liệu được phép | 46/46 tài liệu
+  ĐẠT  lọc theo nhóm chỉ trả đúng nhóm | 7 tài liệu vendor
+
+TỔNG KẾT: 81 đạt, 0 rớt, 0 bỏ qua
+Mã thoát 0
+
+2026-12-16 20:56:38 +0700    SKIP_CHAT=1 make test
+KIỂM TRA CP1: test (chưa phải 10 case chấp nhận của CP7)
+
+## Quyền Postgres, thử bằng role thật
+  ĐẠT  cdc bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  ingest bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  agent_app bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  airflow bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  litellm bị từ chối vào capstone | permission denied for database "capstone" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  langfuse bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  agent_state bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  mật khẩu sai bị từ chối
+  ĐẠT  cdc tạo được logical replication slot | cp1_probe|0/33DF670|00000013-00000237-1|pgoutput
+  ĐẠT  agent_app không dùng được replication | sender DETAIL: Only roles with the REPLICATION attribute may start a WAL sender process.
+  ĐẠT  LiteLLM tự tạo được bảng trong database của mình | 117 bảng
+  ĐẠT  SQL chạy được khi chưa có bảng nghiệp vụ
+  ĐẠT  trước bước cấp riêng: agent_app chưa INSERT được credit_requests
+  ĐẠT  chạy lại SQL khi đã có bảng
+  ĐẠT  cp1_probe_f9423da9ec: đọc đủ ma trận quyền
+  ĐẠT  cp1_probe_f9423da9ec: agent_app trên crm.accounts | SELECT
+  ĐẠT  cp1_probe_f9423da9ec: cdc trên crm.accounts | SELECT
+  ĐẠT  cp1_probe_f9423da9ec: agent_app trên erp.orders | SELECT
+  ĐẠT  cp1_probe_f9423da9ec: cdc trên erp.orders | SELECT
+  ĐẠT  cp1_probe_f9423da9ec: agent_app trên erp.credit_requests | INSERT, SELECT
+  ĐẠT  cp1_probe_f9423da9ec: cdc trên erp.credit_requests | SELECT
+  ĐẠT  cdc được: SELECT * FROM crm.accounts
+  ĐẠT  cdc được: SELECT * FROM erp.orders
+  ĐẠT  cdc KHÔNG được: INSERT INTO crm.accounts VALUES ('C-2', 1)
+  ĐẠT  cdc KHÔNG được: SELECT * FROM serving.account_features
+  ĐẠT  ingest được: INSERT INTO serving.account_features VALUES ('C-1', '[1,2,3]')
+  ĐẠT  ingest được: DELETE FROM serving.account_features WHERE account_id = 'C-9'
+  ĐẠT  ingest KHÔNG được: SELECT * FROM crm.accounts
+  ĐẠT  ingest KHÔNG được: INSERT INTO erp.credit_requests VALUES ('R-9', 'k9')
+  ĐẠT  agent_app được: SELECT * FROM crm.accounts
+  ĐẠT  agent_app được: SELECT * FROM erp.orders
+  ĐẠT  agent_app được: SELECT embedding <-> '[1,2,3]' FROM serving.account_features
+  ĐẠT  agent_app được: INSERT INTO erp.credit_requests VALUES ('R-2', 'k2') ON CONFLI
+  ĐẠT  agent_app được: INSERT INTO erp.credit_requests VALUES ('R-2', 'k2') ON CONFLI
+  ĐẠT  agent_app KHÔNG được: UPDATE erp.credit_requests SET id = 'R-3'
+  ĐẠT  agent_app KHÔNG được: DELETE FROM erp.credit_requests
+  ĐẠT  agent_app KHÔNG được: INSERT INTO erp.orders VALUES ('O-2', 1)
+  ĐẠT  agent_app KHÔNG được: UPDATE crm.accounts SET credit_vnd = 2
+  ĐẠT  agent_app KHÔNG được: INSERT INTO serving.account_features VALUES ('C-3', NULL)
+  ĐẠT  agent_app KHÔNG được: CREATE TABLE erp.x (id int)
+  ĐẠT  agent_app KHÔNG được: CREATE TABLE public.x (id int)
+  ĐẠT  gửi lại cùng idempotency_key vẫn một dòng | 1 dòng
+  ĐẠT  capstone: đọc đủ ma trận quyền
+  ĐẠT  capstone: agent_app trên crm.accounts | SELECT
+  ĐẠT  capstone: cdc trên crm.accounts | SELECT
+  ĐẠT  capstone: agent_app trên erp.orders | SELECT
+  ĐẠT  capstone: cdc trên erp.orders | SELECT
+  ĐẠT  capstone: agent_app trên erp.credit_requests | INSERT, SELECT
+  ĐẠT  capstone: cdc trên erp.credit_requests | SELECT
+
+## MinIO đọc ghi
+  ĐẠT  ghi object
+  ĐẠT  đọc lại đúng nội dung
+  ĐẠT  đọc object ẩn danh bị chặn | HTTP 403
+  ĐẠT  mật khẩu sai bị từ chối
+
+## Qdrant đọc ghi
+  ĐẠT  tạo collection 384 chiều | HTTP 200
+  ĐẠT  ghi điểm
+  ĐẠT  truy vấn trả đúng điểm gần nhất | HTTP 200
+  ĐẠT  ghi không có api-key bị từ chối | HTTP 401
+
+## Cô lập mạng
+  ĐẠT  postgres không tới được vllm-embedding
+  ĐẠT  đối chứng: postgres tới được qdrant
+  ĐẠT  vllm-embedding không ra được Internet | curl: (6) Could not resolve host: huggingface.co
+  ĐẠT  litellm tới được vllm-embedding
+
+## Embedding qua LiteLLM
+  ĐẠT  POST /v1/embeddings, 3 câu tiếng Việt | HTTP 200
+  ĐẠT  đúng số vector | 3
+  ĐẠT  mỗi vector 384 chiều | [384, 384, 384]
+  ĐẠT  mọi giá trị hữu hạn và khác 0
+  ĐẠT  câu cùng nghĩa gần hơn câu khác nghĩa | 0.536 so với -0.022
+  ĐẠT  key mcp-knowledge cho cùng vector với pipeline | HTTP 200
+  ĐẠT  embed có bản ghi spend, chi phí 0 | 41 token, chờ 6 giây
+  ĐẠT  spend gắn đúng virtual key
+
+## Virtual key và ngân sách
+  ĐẠT  key chỉ dùng embed không gọi được llm | HTTP 403
+  ĐẠT  virtual key không tạo được key khác | HTTP 401
+  ĐẠT  tạo key tạm để thử ngân sách | HTTP 200
+  ĐẠT  vượt ngân sách thì bị chặn | HTTP 422, budget_exceeded
+  ĐẠT  xóa key tạm
+
+## Chat qua alias llm
+  BỎ QUA chat thật qua alias llm | SKIP_CHAT=1
+
+## Metrics
+  ĐẠT  /metrics/ có chuỗi litellm_* | 55 tên, ví dụ litellm_accounting_batch_deliveries, litellm_accounting_batch_seconds_bucket, litellm_accounting_batch_seconds_count
+  ĐẠT  /metrics/ có số liệu của alias embed
+  ĐẠT  /metrics/ không lộ bí mật | []
+
+TỔNG KẾT: 77 đạt, 0 rớt, 1 bỏ qua
+  CHƯA KIỂM: chat thật qua alias llm
+KIỂM TRA CP2: test
+
+## Bộ sinh dữ liệu
+  ĐẠT  hai lần chạy sinh cùng danh sách tệp | SEED, SHA256SUMS, accounts.csv, credit_requests.csv, orders.csv
+  ĐẠT  seed 28: SEED giống nhau từng byte | 3 byte, sha256 9961d158a7e0e2f990765971a9e490af826c0743b7d603020f34cc8944319fcb
+  ĐẠT  seed 28: SHA256SUMS giống nhau từng byte | 313 byte, sha256 cf135afc3fc911cefa651fd3e46c842c02c261a34c0519af8b8c553e666ce70d
+  ĐẠT  seed 28: accounts.csv giống nhau từng byte | 23227 byte, sha256 7f63125f0ae26e78e375afb2d4b05181b2858494180ecee5de57874240c7c6f5
+  ĐẠT  seed 28: credit_requests.csv giống nhau từng byte | 45091 byte, sha256 72945afa7fcd3d2a28c50d4cc51ee3fe436ac1b235059c0dd1ec5d016a364e57
+  ĐẠT  seed 28: orders.csv giống nhau từng byte | 103122 byte, sha256 a0fe668bfc7142b3c507d113b51ab6f8fcc81d970b92fca158fd1da6b8106fcb
+  ĐẠT  seed 20261216: accounts.csv khác seed 28 | sha256 53529ea4554518a34f8fec74de4568d185ec57de0fc3c0cf5e14f0f7d0fc8900
+  ĐẠT  seed 20261216: orders.csv khác seed 28 | sha256 89780c3e9bf9e5edfc82b55b0279740148cccefbeac1d814367a3044ab1c5764
+  ĐẠT  seed 20261216: credit_requests.csv khác seed 28 | sha256 d5597da8636030cbf21ee25a067af4c99aa12d80e2ba010e204dbe74c229fbf7
+  ĐẠT  seed 28: đủ quy mô tối thiểu | {'accounts': 200, 'orders': 2000, 'credit_requests': 300}
+  ĐẠT  seed 28: id C-<số> không trùng | C-1001 đến C-1200
+  ĐẠT  seed 28: id O-<số> không trùng | O-10001 đến O-12000
+  ĐẠT  seed 28: id R-<số> không trùng | R-1001 đến R-1300
+  ĐẠT  seed 28: đủ 8 vùng | {'Đông Nam Bộ': 48, 'Đồng bằng sông Hồng': 46, 'Đồng bằng sông Cửu Long': 24, 'Duyên hải Nam Trung Bộ': 24, 'Bắc Trung Bộ': 18, 'Đông Bắc Bộ': 16, 'Tây Nguyên': 14, 'Tây Bắc Bộ': 10}
+  ĐẠT  seed 28: tên công ty không trùng, không rỗng
+  ĐẠT  seed 28: accounts.segment đủ và đúng giá trị | {'mid': 56, 'sme': 124, 'enterprise': 20}
+  ĐẠT  seed 28: accounts.status đủ và đúng giá trị | {'active': 170, 'pending': 12, 'paused': 18}
+  ĐẠT  seed 28: orders.status đủ và đúng giá trị | {'paid': 1533, 'confirmed': 340, 'draft': 127}
+  ĐẠT  seed 28: credit_requests.status đủ và đúng giá trị | {'rejected': 90, 'approved': 130, 'submitted': 80}
+  ĐẠT  seed 28: hạn mức không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 28: mức đề nghị không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 28: mọi số tiền là bội của 1 triệu | từ 3 đến 10000 triệu
+  ĐẠT  seed 28: khóa ngoại đều tồn tại | 0 mồ côi
+  ĐẠT  seed 28: idempotency_key duy nhất, dài 8 đến 80 ký tự
+  ĐẠT  seed 20261216: đủ quy mô tối thiểu | {'accounts': 200, 'orders': 2000, 'credit_requests': 300}
+  ĐẠT  seed 20261216: id C-<số> không trùng | C-1001 đến C-1200
+  ĐẠT  seed 20261216: id O-<số> không trùng | O-10001 đến O-12000
+  ĐẠT  seed 20261216: id R-<số> không trùng | R-1001 đến R-1300
+  ĐẠT  seed 20261216: đủ 8 vùng | {'Đông Nam Bộ': 48, 'Đồng bằng sông Hồng': 46, 'Đồng bằng sông Cửu Long': 24, 'Duyên hải Nam Trung Bộ': 24, 'Bắc Trung Bộ': 18, 'Đông Bắc Bộ': 16, 'Tây Nguyên': 14, 'Tây Bắc Bộ': 10}
+  ĐẠT  seed 20261216: tên công ty không trùng, không rỗng
+  ĐẠT  seed 20261216: accounts.segment đủ và đúng giá trị | {'mid': 56, 'sme': 124, 'enterprise': 20}
+  ĐẠT  seed 20261216: accounts.status đủ và đúng giá trị | {'active': 170, 'paused': 18, 'pending': 12}
+  ĐẠT  seed 20261216: orders.status đủ và đúng giá trị | {'paid': 1549, 'confirmed': 351, 'draft': 100}
+  ĐẠT  seed 20261216: credit_requests.status đủ và đúng giá trị | {'approved': 130, 'rejected': 90, 'submitted': 80}
+  ĐẠT  seed 20261216: hạn mức không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 20261216: mức đề nghị không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 20261216: mọi số tiền là bội của 1 triệu | từ 3 đến 10000 triệu
+  ĐẠT  seed 20261216: khóa ngoại đều tồn tại | 0 mồ côi
+  ĐẠT  seed 20261216: idempotency_key duy nhất, dài 8 đến 80 ký tự
+
+## Ràng buộc và quyền trên bảng thật
+  ĐẠT  cho phép hạn mức vượt trần để CP3 kiểm contract
+  ĐẠT  chặn hạn mức âm | ERROR: new row for relation "accounts" violates check constraint "accounts_credit_vnd_check" DETAIL: Failing
+  ĐẠT  chặn phân khúc lạ | ERROR: new row for relation "accounts" violates check constraint "accounts_segment_check" DETAIL: Failing ro
+  ĐẠT  chặn đơn của khách không tồn tại | ERROR: insert or update on table "orders" violates foreign key constraint "orders_account_id_fkey" DETAIL: K
+  ĐẠT  chặn mức đề nghị bằng 0 | ERROR: new row for relation "credit_requests" violates check constraint "credit_requests_requested_vnd_check"
+  ĐẠT  chặn trạng thái yêu cầu lạ | ERROR: new row for relation "credit_requests" violates check constraint "credit_requests_status_check" DETAIL
+  ĐẠT  chặn trùng idempotency_key | ERROR: duplicate key value violates unique constraint "credit_requests_idempotency_key_key" DETAIL: Key (ide
+  ĐẠT  agent_app INSERT được erp.credit_requests thật (đã hoàn tác)
+  ĐẠT  cdc đọc được cả ba bảng thật | 2500 dòng
+  ĐẠT  agent_app đọc được cả ba bảng thật | 2500 dòng
+
+## Bộ nạp, thử trên database tạm
+  ĐẠT  tệp sai checksum: từ chối, không ghi dòng nào | seed-load: LỖI: tệp dữ liệu không khớp SHA256SUMS. Sinh lại bằng make seed-data.
+  ĐẠT  lỗi giữa chừng: hủy cả transaction | psql:/seed/load.sql:4: ERROR: new row for relation "orders" violates check constraint "orders_status_check" seed-load: LỖI: nạp không thành công, toàn bộ transaction đã được hủy
+  ĐẠT  nạp seed 99 vào database trống | seed-load: đã nạp seed 99: 200 khách, 2000 đơn, 300 yêu cầu hạn mức
+  ĐẠT  dữ liệu seed 99 khớp từng giá trị
+  ĐẠT  nạp lại, cùng seed: giữ nguyên dòng đã sửa và đã xóa | seed-load: đã có dữ liệu seed 99, không nạp lại
+  ĐẠT  nạp lại, seed có số 0 ở đầu: giữ nguyên dòng đã sửa và đã xóa | seed-load: đã có dữ liệu seed 99, không nạp lại
+  ĐẠT  nạp lại, không chỉ định seed: giữ nguyên dòng đã sửa và đã xóa | seed-load: đã có dữ liệu seed 99, không nạp lại
+  ĐẠT  nạp seed khác lên dữ liệu đã có: báo lỗi, không đổi gì | seed-load: LỖI: database đang chứa seed 99, không nạp chồng seed 100. Giữ dữ liệu hiện tại: bỏ DATA_SEED hoặc đặt DATA_SEED=99. Muốn seed 100: make stop rồi dựng môi trường riêng bằng COMPOSE_PROJECT_NAME=day28-seed100 make up DATA_SEED=100.
+  ĐẠT  dữ liệu có sẵn nhưng thiếu dấu nạp: báo lỗi kèm số dòng | seed-load: LỖI: bảng nguồn đã có dữ liệu nhưng không có dấu nạp trong public.seed_load (accounts, orders, credit_requests = 200 1999 300). Kiểm tra và xử lý các dòng này trước, script không tự xóa.
+
+## Sự kiện snapshot trong Kafka
+  ĐẠT  vin.crm.accounts: snapshot đủ khóa, không trùng | 200 sự kiện op=r, 200 khóa, cần 200
+  ĐẠT  vin.erp.orders: snapshot đủ khóa, không trùng | 2000 sự kiện op=r, 2000 khóa, cần 2000
+  ĐẠT  vin.erp.credit_requests: snapshot đủ khóa, không trùng | 300 sự kiện op=r, 300 khóa, cần 300
+
+## Đổi hạn mức rồi đọc lại từ Kafka
+  ĐẠT  C-1070 (mid): thấy op=u với hạn mức mới | 650,000,000 thành 660,000,000 VND, offset cuối trước khi sửa 199, transaction 2740, sự kiện ở offset 200
+  ĐẠT  đọc được trong 5 giây kể từ lúc gửi UPDATE | 0.944 giây
+  ĐẠT  độ trễ từ lúc commit tới lúc vào Kafka | 687 ms (thời điểm ghi Kafka trừ source.ts_ms)
+  ĐẠT  trả lại hạn mức cũ cũng sinh sự kiện | offset 201
+  ĐẠT  dòng trong PostgreSQL trở về đúng như trước khi thử
+  ĐẠT  việc đọc không tạo consumer group nào | 0 group
+
+## Trùng mã khách
+  ĐẠT  INSERT lỗi không được xóa dòng có sẵn
+
+## Thêm và xóa khách thử
+  ĐẠT  thêm khách: op=c, before rỗng, after đủ dữ liệu | C-922210381, offset 202
+  ĐẠT  xóa khách: op=d, after rỗng, before.id là khóa | offset 203
+  ĐẠT  ngay sau đó là tombstone cùng khóa, giá trị null | offset 204
+
+TỔNG KẾT: 71 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP3: test
+
+## Unit test của pipeline
+  ĐẠT  unit test của services/pipeline | Ran 37 tests in 52.585s; OK
+
+## Ca 1. Sửa khách hợp lệ
+       13:58:32 UTC trước khi sửa: C-1104 (enterprise) 4,000,000,000 VND, gold_version 0, silver [0, 0, 0], offset [203, 299, 1999]
+  ĐẠT  GET /facts/C-1104 đổi đúng trong 120 giây | sửa 13:58:32 UTC, API thấy sau 34.0 giây, 4,000,000,000 thành 4,010,000,000
+  ĐẠT  gold_version tăng, manifest ghi đúng lần công bố | gold_version 0, silver [0, 0, 0], offset [203, 299, 1999] thành gold_version 1, silver [1, 0, 0], offset [205, 299, 1999]
+  ĐẠT  cdc_delay tính từ thay đổi thật ở nguồn | 33.312 giây, công bố 2026-12-16T13:59:05.721336+00:00
+  ĐẠT  Silver, Gold và serving cùng có giá trị mới
+  ĐẠT  lượt DAG theo lịch đã công bố, cả năm task success | scheduled__2026-12-16T13:58:00+00:00, {'cdc_to_bronze': 'success', 'bronze_to_silver': 'success', 'contract_check': 'success', 'silver_to_gold': 'success', 'publish': 'success'}
+  ĐẠT  silver/accounts v1 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v0 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v0 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v1 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 340 đơn confirmed, tổng 94,843,000,000 VND, 80 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 1 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+  ĐẠT  trả lại giá trị cũ, Gold công bố lại | C-1104 4,000,000,000 VND, gold_version 2
+
+## Ca 2. Vượt trần phân khúc rồi khôi phục
+       14:00:16 UTC C-1080 (sme): 220,000,000 thành 401,000,000 VND, trần 400,000,000
+  ĐẠT  DAG theo lịch chuyển đỏ trong 120 giây | scheduled__2026-12-16T14:00:00+00:00, sau 49.5 giây
+  ĐẠT  contract_check failed ngay lần đầu, không thử lại | failed, lần thử 1
+  ĐẠT  silver_to_gold và publish upstream_failed, không chạy lần nào | {'cdc_to_bronze': 'success', 'bronze_to_silver': 'success', 'contract_check': 'failed', 'silver_to_gold': 'upstream_failed', 'publish': 'upstream_failed'}
+  ĐẠT  báo cáo nêu đúng kiểm tra trần hạn mức, một dòng vi phạm | lake/contracts/business/20261216/140104-76c127d4-3d70-41d7-ac2a-38cbea79e3ee.json, {'accounts_credit_cap_sme': 1}
+  ĐẠT  quarantine chứa đúng dòng sai | lake/quarantine/business/accounts_v3-credit_requests_v0-orders_v0.json
+  ĐẠT  lineage có sự kiện FAIL của đúng lượt DAG | lake/lineage/20261216/140104848313-contract-76c127d4-FAIL.json
+  ĐẠT  lượt kế tiếp vẫn đỏ khi nguồn chưa sửa | scheduled__2026-12-16T14:01:00+00:00
+  ĐẠT  bảng Gold, manifest, serving và API giữ nguyên | gold_version 2, silver [2, 0, 0], offset [206, 299, 1999]
+  ĐẠT  sửa ở nguồn: DAG xanh và Gold công bố lại | 401,000,000 thành 240,000,000 VND sau 59.5 giây, gold_version 2 thành 3
+  ĐẠT  lượt DAG theo lịch đã công bố, cả năm task success | scheduled__2026-12-16T14:02:00+00:00, {'cdc_to_bronze': 'success', 'bronze_to_silver': 'success', 'contract_check': 'success', 'silver_to_gold': 'success', 'publish': 'success'}
+  ĐẠT  sau khi sửa: silver/accounts v4 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  sau khi sửa: silver/orders v0 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  sau khi sửa: silver/credit_requests v0 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  sau khi sửa: gold/account_facts v3 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 340 đơn confirmed, tổng 94,843,000,000 VND, 80 yêu cầu mở
+  ĐẠT  sau khi sửa: serving.account_features trùng Gold, mọi dòng mang gold_version 3 | 200 dòng
+  ĐẠT  sau khi sửa: /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+  ĐẠT  trả lại giá trị cũ | C-1080 220,000,000 VND
+
+## Ca 3. Xóa khách ở nguồn
+  ĐẠT  khách mới có ở Silver, Gold, serving và API | C-900099668 sau 50.6 giây, gold_version 5
+  ĐẠT  khách không có đơn vẫn có dòng Gold, các tổng bằng 0
+  ĐẠT  xóa ở nguồn: API trả 404 | sau 52.6 giây
+  ĐẠT  biến mất khỏi Silver, Gold và serving | gold_version 5 thành 6
+  ĐẠT  Bronze giữ lịch sử c rồi d, tombstone ngay sau d đã được đọc qua | [('c', 210), ('d', 211)], đã xử lý tới offset 212
+  ĐẠT  số khách trên Gold trở về như trước | 200, 201, 200
+  ĐẠT  silver/accounts v7 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v0 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v0 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v6 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 340 đơn confirmed, tổng 94,843,000,000 VND, 80 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 6 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+
+## Ca 4. Chạy lại Bronze khi không có sự kiện mới
+  ĐẠT  chạy lại lần 1: Bronze success, bốn task sau skipped | manual__2026-12-16T14:06:25.433646+00:00, {'cdc_to_bronze': 'success', 'bronze_to_silver': 'skipped', 'contract_check': 'skipped', 'silver_to_gold': 'skipped', 'publish': 'skipped'}
+  ĐẠT  chạy lại lần 1: changed=false, không thêm dòng | {'step': 'bronze', 'run_id': '92ebc2d2-014f-4d55-83be-e99c7af29abc', 'changed': False, 'pending': False, 'caught_up': True, 'rows': 0, 'rejected': 0, 'tombstones': 0}
+  ĐẠT  chạy lại lần 2: Bronze success, bốn task sau skipped | manual__2026-12-16T14:06:28.582836+00:00, {'cdc_to_bronze': 'success', 'bronze_to_silver': 'skipped', 'contract_check': 'skipped', 'silver_to_gold': 'skipped', 'publish': 'skipped'}
+  ĐẠT  chạy lại lần 2: changed=false, không thêm dòng | {'step': 'bronze', 'run_id': 'fe682b83-2a52-4172-9abb-663e8b1f0840', 'changed': False, 'pending': False, 'caught_up': True, 'rows': 0, 'rejected': 0, 'tombstones': 0}
+  ĐẠT  Bronze giữ nguyên số dòng và tập khóa (topic, offset) | 2511 dòng, 2511 khóa
+  ĐẠT  phiên bản mọi bảng và lần công bố giữ nguyên | gold_version 6, silver [7, 0, 0], offset [211, 299, 1999]
+  ĐẠT  xóa trạng thái rồi chạy lại chính lượt đã công bố | scheduled__2026-12-16T14:05:00+00:00, {'cdc_to_bronze': 'success', 'bronze_to_silver': 'skipped', 'contract_check': 'skipped', 'silver_to_gold': 'skipped', 'publish': 'skipped'}
+  ĐẠT  gọi lại đủ năm bước cùng lượt: đều changed=false
+
+## Ca 5. Tìm kiếm "Ai được phê duyệt hạn mức tín dụng?"
+  ĐẠT  có từ 40 tài liệu, đủ bảy nhóm và ba mức quyền | 46 tài liệu, {'viewer': 31, 'analyst': 11, 'admin': 4}
+  ĐẠT  DAG tài liệu đang bật và có lịch | 600 giây một lượt
+  ĐẠT  DAG tài liệu đã chạy thành công | scheduled__2026-12-16T13:50:00+00:00
+  ĐẠT  collection docs 384 chiều, Cosine, có index cho trường lọc | 46 điểm
+  ĐẠT  payload trong Qdrant khớp từng tệp, không thừa không thiếu | 46 điểm, 46 tệp
+  ĐẠT  make up nhận ra một revision cũ dù số điểm không đổi | 45/46 tài liệu đúng phiên bản trong collection docs
+  ĐẠT  manifest chỉ mục khớp Qdrant | {'silver/documents': 0}
+  ĐẠT  nội dung dài nhất dưới giới hạn 512 token và được đọc tới cuối | 124 token, đổi bốn từ cuối làm vector lệch 0.0332
+  ĐẠT  "Ai được phê duyệt hạn mức tín dụng?" trả DOC-CREDIT-04 ở hạng 1 | 1. DOC-CREDIT-04 0.708, 2. DOC-CREDIT-01 0.706, 3. DOC-CREDIT-03 0.602, 4. DOC-CREDIT-02 0.546, 5. DOC-ORDER-05 0.508
+  ĐẠT  nội dung trả về đúng tệp gốc và nêu analyst, admin | min_role viewer
+  ĐẠT  "Gửi lại yêu cầu có bị tạo trùng không?" (viewer) có DOC-CREDIT-06 trong 3 kết quả đầu | 1. DOC-CREDIT-06 0.69, 2. DOC-CREDIT-07 0.596, 3. DOC-PRIVACY-03 0.485
+  ĐẠT  "Người nào có quyền duyệt yêu cầu nâng hạn mức?" (viewer) có DOC-CREDIT-04 trong 3 kết quả đầu | 1. DOC-CREDIT-04 0.658, 2. DOC-CREDIT-05 0.608, 3. DOC-CREDIT-06 0.603
+  ĐẠT  "Vai trò viewer có được duyệt hạn mức không?" (viewer, nhóm credit) có DOC-CREDIT-04 trong 3 kết quả đầu | 1. DOC-CREDIT-04 0.446, 2. DOC-CREDIT-05 0.43, 3. DOC-CREDIT-03 0.352
+  ĐẠT  "Hạn mức được tăng tối đa bao nhiêu phần trăm?" (viewer) có DOC-CREDIT-02 trong 3 kết quả đầu | 1. DOC-CREDIT-02 0.739, 2. DOC-CREDIT-01 0.451, 3. DOC-CREDIT-03 0.448
+  ĐẠT  "Trần hạn mức của khách enterprise là bao nhiêu?" (viewer, nhóm credit) có DOC-CREDIT-03 trong 3 kết quả đầu | 1. DOC-CREDIT-03 0.766, 2. DOC-CREDIT-09 0.671, 3. DOC-CREDIT-01 0.653
+  ĐẠT  "Doanh thu xác nhận có tính đơn đã thanh toán không?" (viewer, nhóm data) có DOC-DATA-02 trong 3 kết quả đầu | 1. DOC-DATA-02 0.679, 2. DOC-DATA-01 0.393, 3. DOC-DATA-03 0.366
+  ĐẠT  "Máy in được bảo hành mấy tháng?" (viewer) có DOC-VENDOR-02 trong 3 kết quả đầu | 1. DOC-VENDOR-02 0.775, 2. DOC-ORDER-04 0.526, 3. DOC-ORDER-03 0.485
+  ĐẠT  "Lộ dữ liệu khách hàng thì làm gì?" (admin) có DOC-PRIVACY-05 trong 3 kết quả đầu | 1. DOC-PRIVACY-05 0.782, 2. DOC-PRIVACY-01 0.75, 3. DOC-AGENT-01 0.73
+  ĐẠT  viewer chỉ tìm thấy tài liệu được phép | 31/46 tài liệu
+  ĐẠT  analyst chỉ tìm thấy tài liệu được phép | 42/46 tài liệu
+  ĐẠT  admin chỉ tìm thấy tài liệu được phép | 46/46 tài liệu
+  ĐẠT  lọc theo nhóm chỉ trả đúng nhóm | 7 tài liệu vendor
+  ĐẠT  thêm tệp: tìm thấy ở hạng 1 | manual__2026-12-16T14:06:40.724877+00:00, 1. DOC-OPS-99 0.916, 2. DOC-ORDER-06 0.289
+  ĐẠT  tài liệu analyst không lộ cho viewer
+  ĐẠT  sửa tệp: nội dung và quyền mới có hiệu lực | manual__2026-12-16T14:06:47.516865+00:00
+  ĐẠT  sửa là ghi đè đúng điểm cũ, không sinh điểm trùng | point 854961860124485799, 47 điểm
+  ĐẠT  chạy lại khi không đổi: các bước sau được bỏ qua | manual__2026-12-16T14:06:54.264413+00:00, {'docs_bronze': 'success', 'docs_silver': 'skipped', 'docs_contract': 'skipped', 'docs_embed': 'skipped'}
+  ĐẠT  tài liệu sai quyền: contract rớt, không embed | manual__2026-12-16T14:06:56.749891+00:00, {'docs_bronze': 'success', 'docs_silver': 'success', 'docs_contract': 'failed', 'docs_embed': 'upstream_failed'}
+  ĐẠT  báo cáo nêu đúng kiểm tra rớt, Qdrant giữ nguyên | lake/contracts/documents/20261216/140659-eca090a3-04b2-4e1e-aa3c-83402a0bbf29.json
+  ĐẠT  xóa tệp: điểm biến mất, chỉ mục trở lại như ban đầu | manual__2026-12-16T14:07:01.879413+00:00, 46 điểm
+  ĐẠT  không còn tìm thấy tài liệu đã xóa
+
+## Bổ sung. Thay đổi đơn hàng và yêu cầu hạn mức
+  ĐẠT  đơn draft thành confirmed: Gold tăng đúng một đơn và đúng số tiền | C-1035, O-11752, +59,000,000 VND sau 56.9 giây
+  ĐẠT  yêu cầu được duyệt không còn tính là đang mở | C-1148, R-1252, 1 thành 0
+  ĐẠT  silver/accounts v7 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v1 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v1 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v7 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 341 đơn confirmed, tổng 94,902,000,000 VND, 79 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 7 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+  ĐẠT  trả lại hai bản ghi ERP, số liệu trở về như cũ
+
+TỔNG KẾT: 90 đạt, 0 rớt, 0 bỏ qua
+Mã thoát 0
+
+2026-12-16 21:09:14 +0700    make test-restart
+KIỂM TRA CP3: restart
+
+## Giữ trạng thái sau stop rồi up
+  ĐẠT  ghi dữ liệu đánh dấu vào Postgres, MinIO, Qdrant | [True, True, True, True]
+  ĐẠT  có đủ dữ liệu để so sánh | {'.env': 64, 'virtual key': 418, 'bucket': 3, 'tệp model': 10, 'volume': 6, 'role và database': 205, 'từng dòng của ba bảng nguồn': 156, 'dấu nạp dữ liệu mẫu': 113, 'quyền trên ba bảng nguồn': 225, 'publication và slot': 44, 'cấu hình connector': 1069, 'số sự kiện trong từng topic vin.*': 3, 'lần công bố Gold': 9, 'phiên bản và số dòng mọi bảng Delta': 8, 'từng khóa (topic, offset) trong Bronze': 3, 'serving.account_features': 200, 'điểm trong collection docs': 46}
+  ĐẠT  make up khi hệ đang chạy | SẴN SÀNG: 16 container sau 16 giây
+  ĐẠT  up lần hai không đổi .env
+  ĐẠT  up lần hai không đổi virtual key
+  ĐẠT  up lần hai không đổi bucket
+  ĐẠT  up lần hai không đổi tệp model
+  ĐẠT  up lần hai không đổi volume
+  ĐẠT  up lần hai không đổi role và database
+  ĐẠT  up lần hai không đổi từng dòng của ba bảng nguồn
+  ĐẠT  up lần hai không đổi dấu nạp dữ liệu mẫu
+  ĐẠT  up lần hai không đổi quyền trên ba bảng nguồn
+  ĐẠT  up lần hai không đổi publication và slot
+  ĐẠT  up lần hai không đổi cấu hình connector
+  ĐẠT  up lần hai không đổi số sự kiện trong từng topic vin.*
+  ĐẠT  up lần hai không đổi lần công bố Gold
+  ĐẠT  up lần hai không đổi phiên bản và số dòng mọi bảng Delta
+  ĐẠT  up lần hai không đổi từng khóa (topic, offset) trong Bronze
+  ĐẠT  up lần hai không đổi serving.account_features
+  ĐẠT  up lần hai không đổi điểm trong collection docs
+  ĐẠT  make stop
+  ĐẠT  không còn container nào chạy | []
+  ĐẠT  make up sau stop | SẴN SÀNG: 16 container sau 53 giây
+  ĐẠT  stop rồi up không đổi .env
+  ĐẠT  stop rồi up không đổi virtual key
+  ĐẠT  stop rồi up không đổi bucket
+  ĐẠT  stop rồi up không đổi tệp model
+  ĐẠT  stop rồi up không đổi volume
+  ĐẠT  stop rồi up không đổi role và database
+  ĐẠT  stop rồi up không đổi từng dòng của ba bảng nguồn
+  ĐẠT  stop rồi up không đổi dấu nạp dữ liệu mẫu
+  ĐẠT  stop rồi up không đổi quyền trên ba bảng nguồn
+  ĐẠT  stop rồi up không đổi publication và slot
+  ĐẠT  stop rồi up không đổi cấu hình connector
+  ĐẠT  stop rồi up không đổi số sự kiện trong từng topic vin.*
+  ĐẠT  stop rồi up không đổi lần công bố Gold
+  ĐẠT  stop rồi up không đổi phiên bản và số dòng mọi bảng Delta
+  ĐẠT  stop rồi up không đổi từng khóa (topic, offset) trong Bronze
+  ĐẠT  stop rồi up không đổi serving.account_features
+  ĐẠT  stop rồi up không đổi điểm trong collection docs
+  ĐẠT  Postgres đọc lại được | còn nguyên
+  ĐẠT  MinIO đọc lại được | còn nguyên
+  ĐẠT  Qdrant đọc lại được | HTTP 200
+  ĐẠT  lần up cuối không nạp lại dữ liệu mẫu | seed-load: đã có dữ liệu seed 28, không nạp lại
+
+## CDC nhận thay đổi mới sau khi dựng lại
+  ĐẠT  C-1173 (sme): thấy op=u với hạn mức mới | 220,000,000 thành 230,000,000 VND, offset cuối trước khi sửa 212, transaction 5383, sự kiện ở offset 213
+  ĐẠT  đọc được trong 5 giây kể từ lúc gửi UPDATE | 0.697 giây
+  ĐẠT  độ trễ từ lúc commit tới lúc vào Kafka | 438 ms (thời điểm ghi Kafka trừ source.ts_ms)
+  ĐẠT  trả lại hạn mức cũ cũng sinh sự kiện | offset 214
+  ĐẠT  dòng trong PostgreSQL trở về đúng như trước khi thử
+  ĐẠT  việc đọc không tạo consumer group nào | 0 group
+
+## Pipeline nhận thay đổi mới sau khi dựng lại
+       14:12:15 UTC trước khi sửa: C-1120 (sme) 300,000,000 VND, gold_version 8, silver [7, 2, 2], offset [214, 301, 2001]
+  ĐẠT  GET /facts/C-1120 đổi đúng trong 120 giây | sửa 14:12:15 UTC, API thấy sau 50.7 giây, 300,000,000 thành 310,000,000
+  ĐẠT  gold_version tăng, manifest ghi đúng lần công bố | gold_version 8, silver [7, 2, 2], offset [214, 301, 2001] thành gold_version 9, silver [8, 2, 2], offset [215, 301, 2001]
+  ĐẠT  cdc_delay tính từ thay đổi thật ở nguồn | 50.364 giây, công bố 2026-12-16T14:13:05.900511+00:00
+  ĐẠT  Silver, Gold và serving cùng có giá trị mới
+  ĐẠT  lượt DAG theo lịch đã công bố, cả năm task success | scheduled__2026-12-16T14:12:00+00:00, {'cdc_to_bronze': 'success', 'bronze_to_silver': 'success', 'contract_check': 'success', 'silver_to_gold': 'success', 'publish': 'success'}
+  ĐẠT  silver/accounts v8 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v2 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v2 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v9 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 340 đơn confirmed, tổng 94,843,000,000 VND, 80 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 9 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+  ĐẠT  trả lại giá trị cũ, Gold công bố lại | C-1120 300,000,000 VND, gold_version 10
+
+TỔNG KẾT: 62 đạt, 0 rớt, 0 bỏ qua
+Mã thoát 0
+
+2026-12-16 21:14:12 +0700    make test-recovery
+KIỂM TRA CP3: recovery
+
+## Pipeline bị tắt giữa Bronze và Silver
+  ĐẠT  Bronze nhận sự kiện, các bước sau chưa chạy | {'step': 'bronze', 'run_id': 'be56f7b3-c4bd-4b8d-b11f-93b8ff1a8e44', 'changed': True, 'pending': True, 'caught_up': True, 'rows': 1, 'rejected': 0, 'tombstones': 0}
+  ĐẠT  sau khi mở lại: không đọc trùng, vẫn biết còn việc dở | {'step': 'bronze', 'run_id': 'f5e5d309-0b79-49db-91ec-f5a14dc0f1d8', 'changed': False, 'pending': True, 'caught_up': True, 'rows': 0, 'rejected': 0, 'tombstones': 0}
+  ĐẠT  DAG theo lịch làm nốt phần còn lại | gold_version 11, silver [10, 2, 2], offset [217, 301, 2001]
+  ĐẠT  silver/accounts v10 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v2 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v2 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v11 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 340 đơn confirmed, tổng 94,843,000,000 VND, 80 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 11 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+
+## Dòng nguồn bị sửa đồng thời
+  ĐẠT  giữ nguyên thay đổi của kết nối khác khi hoàn nguyên | 300
+
+## Dừng sau commit của PostgreSQL
+  ĐẠT  công bố lại đúng phiên bản sau khi PostgreSQL đã commit nhưng manifest chưa ghi | Sau commit: serving v1, manifest v0 Chạy lại: serving và manifest cùng v1, hạn mức 300000000 VND
+
+## PostgreSQL từ chối bước publish
+  ĐẠT  publish thử lại đủ ba lần rồi failed | scheduled__2026-12-16T14:16:00+00:00, ('failed', 3)
+  ĐẠT  người đọc vẫn thấy trọn bản cũ | gold_version 12, silver [11, 2, 2], offset [218, 301, 2001]
+  ĐẠT  quyền trở lại như trước
+  ĐẠT  lượt sau công bố nốt | gold_version 13, silver [12, 2, 2], offset [219, 301, 2001]
+  ĐẠT  silver/accounts v12 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v2 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v2 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v13 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 340 đơn confirmed, tổng 94,843,000,000 VND, 80 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 13 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+
+## Scheduler bị tắt khi task đang chạy
+  ĐẠT  có task đang chạy khi tắt scheduler | scheduled__2026-12-16T14:19:00+00:00
+  ĐẠT  DAG tự chạy tiếp trong 4 phút, không cần thao tác tay | thay đổi tới API sau 80 giây
+  ĐẠT  lượt bị ngắt đã kết thúc, không kẹt ở running | scheduled__2026-12-16T14:19:00+00:00 success
+  ĐẠT  silver/accounts v14 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v2 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v2 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v15 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 340 đơn confirmed, tổng 94,843,000,000 VND, 80 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 15 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+
+## LiteLLM ngừng khi lập chỉ mục
+  ĐẠT  docs_embed thử lại rồi failed, chỉ mục cũ giữ nguyên | manual__2026-12-16T14:22:16.870558+00:00, ('failed', 3)
+  ĐẠT  LiteLLM chạy lại: lượt sau nhúng nốt tài liệu còn thiếu | manual__2026-12-16T14:23:00.962153+00:00
+  ĐẠT  xóa tài liệu thử, chỉ mục như ban đầu | 46 điểm
+
+TỔNG KẾT: 33 đạt, 0 rớt, 0 bỏ qua
+Mã thoát 0
+
+Kiểm tra trực tiếp KafkaSource.read trên topic thật. Chốt end=1 rồi đọc tiếp từ last+1.
+Kafka vin.crm.accounts (0, 200)
+read [0,1): 1 offset 0
+read [1,200): 199 offset 199
+
+Lần chạy trước khi sửa offset (af7d66a). Trích các dòng lỗi, đã dừng để sửa và chạy lại trên volume mới.
+  ĐẠT  C-1094 (sme): thấy op=u với hạn mức mới | 200,000,000 thành 210,000,000 VND, offset cuối trước khi sửa 199, transaction 2750, sự kiện ở offset 200
+  ĐẠT  trả lại hạn mức cũ cũng sinh sự kiện | offset 201
+  RỚT  silver/accounts v2 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  RỚT  gold/account_facts v2 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 340 đơn confirmed, tổng 94,843,000,000 VND, 80 yêu cầu mở
+  RỚT  sau khi sửa: silver/accounts v5 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  RỚT  sau khi sửa: gold/account_facts v4 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 340 đơn confirmed, tổng 94,843,000,000 VND, 80 yêu cầu mở
+
+Phụ lục bản nháp trước khi gộp PR. Giữ lại phần A, B và D về profile, nâng cấp và thử riêng từng nhánh.
+CP3 — Lakehouse và Airflow
+Máy tích hợp của An, macOS 15.8.4 arm64, Docker 29.10.1, 10 CPU, 16745758720 byte RAM. Python 3.12.16 từ .venv.
+Mỗi phần là một clone sạch và một project Compose với volume trống. Image công khai đã có sẵn trên máy, image pipeline được build tại chỗ.
+Các lệnh ghi qua scripts/record.py. Giờ trong cột thời điểm là giờ Việt Nam, giờ trong dữ liệu và mã lượt DAG là UTC.
+Không gọi API chat tính phí. Bí mật được che trước khi ghi.
+
+A. day28-ev-a — seed 99, core rồi core data, không có .llm.env và model. Sau đó bật agents trên chính volume này
+
+====================================================================================================
+Thời điểm : 2026-12-16 16:03:58 +0700
+Mã nguồn  : integration-cp3 @ b169eca (không có thay đổi chưa commit)
+Lệnh      : make up PROFILES=core DATA_SEED=99
+----------------------------------------------------------------------------------------------------
+[1/6] .env: sinh mới 34 biến
+[2/6] Dữ liệu mẫu: tệp của seed 99, chỉ nạp khi database còn trống
+[3/6] Bỏ qua model embedding (không bật profile agents)
+[4/6] Khởi động 7 container, profile: core
+[5/6] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ kafka: healthy (7s)
+  ✓ minio: healthy (7s)
+  ✓ minio-init: exited, mã thoát 0 (7s)
+  ✓ postgres: healthy (7s)
+  ✓ postgres-init: exited, mã thoát 0 (7s)
+  ✓ qdrant: healthy (7s)
+  ✓ seed-load: exited, mã thoát 0 (7s)
+SẴN SÀNG: 7 container sau 7 giây
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 7.7 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 16:04:06 +0700
+Mã nguồn  : integration-cp3 @ b169eca (không có thay đổi chưa commit)
+Lệnh      : make up PROFILES=core data
+----------------------------------------------------------------------------------------------------
+[1/6] .env: đã đủ, giữ nguyên
+[2/6] Dữ liệu mẫu: tệp của seed 28 (mặc định), chỉ nạp khi database còn trống
+[3/6] Bỏ qua model embedding (không bật profile agents)
+[4/6] Khởi động 13 container, profile: core data
+[5/6] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ airflow-init: exited, mã thoát 0 (32s)
+  ✓ connect: healthy (32s)
+  ✓ kafka: healthy (32s)
+  ✓ minio: healthy (32s)
+  ✓ minio-init: exited, mã thoát 0 (32s)
+  ✓ pipeline: healthy (32s)
+  ✓ postgres: healthy (32s)
+  ✓ postgres-init: exited, mã thoát 0 (32s)
+  ✓ qdrant: healthy (32s)
+  ✓ register-cdc: exited, mã thoát 0 (32s)
+  ✓ seed-load: exited, mã thoát 0 (32s)
+  ✓ airflow: healthy (43s)
+  ✓ scheduler: healthy (48s)
+[6/6] Chờ Airflow chạy DAG (tối đa 300 giây)
+  ✓ business_lakehouse: gold_version 0, công bố lúc 2026-12-16T09:05:00.111422+00:00 (7s)
+SẴN SÀNG: 13 container sau 54 giây
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 55.6 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 16:05:02 +0700
+Mã nguồn  : integration-cp3 @ b169eca (không có thay đổi chưa commit)
+Lệnh      : make test-snapshot PROFILES=core data
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP2: first
+
+## Dữ liệu vừa nạp
+  ĐẠT  crm.accounts khớp từng giá trị với bộ sinh | 200 dòng
+  ĐẠT  erp.orders khớp từng giá trị với bộ sinh | 2000 dòng
+  ĐẠT  erp.credit_requests khớp từng giá trị với bộ sinh | 300 dòng
+
+## Snapshot lần đầu
+  ĐẠT  vin.crm.accounts: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 200 dòng, Kafka {'r': 200}
+  ĐẠT  vin.crm.accounts: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.crm.accounts: đúng bảng nguồn | {('capstone', 'crm.accounts')}
+  ĐẠT  vin.crm.accounts: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  vin.erp.orders: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 2000 dòng, Kafka {'r': 2000}
+  ĐẠT  vin.erp.orders: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.erp.orders: đúng bảng nguồn | {('capstone', 'erp.orders')}
+  ĐẠT  vin.erp.orders: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  vin.erp.credit_requests: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 300 dòng, Kafka {'r': 300}
+  ĐẠT  vin.erp.credit_requests: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.erp.credit_requests: đúng bảng nguồn | {('capstone', 'erp.credit_requests')}
+  ĐẠT  vin.erp.credit_requests: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  việc đọc không tạo consumer group nào | 0 group
+
+TỔNG KẾT: 16 đạt, 0 rớt, 0 bỏ qua
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 16.4 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 16:05:18 +0700
+Mã nguồn  : integration-cp3 @ b169eca (không có thay đổi chưa commit)
+Lệnh      : make test-lakehouse PROFILES=core data
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP3: verify
+
+## Airflow và tài khoản lake
+  ĐẠT  airflow healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  airflow đúng image | apache/airflow:2.11.1-python3.11
+  ĐẠT  airflow mem_limit | 1.80 GiB
+  ĐẠT  airflow cổng host | {'28102': '8080'}
+  ĐẠT  airflow mạng | core-net
+  ĐẠT  scheduler healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  scheduler đúng image | apache/airflow:2.11.1-python3.11
+  ĐẠT  scheduler mem_limit | 1.80 GiB
+  ĐẠT  scheduler cổng host | không publish
+  ĐẠT  scheduler mạng | core-net
+  ĐẠT  airflow dùng volume có tên | day28-ev-a_airflow-logs
+  ĐẠT  scheduler dùng volume có tên | day28-ev-a_airflow-logs
+  ĐẠT  RAM day28-ev-a-airflow-1 dưới giới hạn | 808.4MiB / 1.8GiB (43.86%)
+  ĐẠT  RAM day28-ev-a-scheduler-1 dưới giới hạn | 344.8MiB / 1.8GiB (18.71%)
+  ĐẠT  airflow-init thoát mã 0 | exited, mã 0
+  ĐẠT  minio-init thoát mã 0 | exited, mã 0
+  ĐẠT  Airflow nối được metadata | HTTP 200
+  ĐẠT  scheduler còn gửi heartbeat | 3 giây trước
+  ĐẠT  REST API, mật khẩu sai | HTTP 403
+  ĐẠT  REST API, mật khẩu trong .env | HTTP 200
+  ĐẠT  REST API từ chối khi không đăng nhập | HTTP 403
+  ĐẠT  không có lỗi import DAG | HTTP 200, {'import_errors': [], 'total_entries': 0}
+  ĐẠT  metadata nằm trong Postgres, bảng thuộc role airflow | 48 bảng
+  ĐẠT  đúng một tài khoản, có role Admin | admin:Admin
+  ĐẠT  scheduler chạy LocalExecutor, 4 tiến trình | LocalExecutor 4
+  ĐẠT  chỉ scheduler giữ PIPELINE_TOKEN
+  ĐẠT  day28-pipeline đọc ghi được bucket lake
+  ĐẠT  day28-pipeline không ghi được bucket artifacts | e targets. Insufficient permissions to access this path `http://127.0.0.1:9000/artifacts/cp3-probe`.
+  ĐẠT  day28-pipeline không ghi được bucket langfuse | re targets. Insufficient permissions to access this path `http://127.0.0.1:9000/langfuse/cp3-probe`.
+  ĐẠT  day28-pipeline không có quyền quản trị MinIO
+
+## Pipeline nghiệp vụ
+  ĐẠT  pipeline healthy | running, healthy
+  ĐẠT  pipeline chỉ mở 127.0.0.1:28116, giới hạn 2 GiB | {'28116': '127.0.0.1'}
+  ĐẠT  pipeline nối core-net và agents-net, không vào mạng models | agents-net, core-net
+  ĐẠT  RAM day28-ev-a-pipeline-1 dưới giới hạn | 275.4MiB / 2GiB (13.45%)
+  ĐẠT  mọi đường dẫn trả 401 khi thiếu token | {401}
+  ĐẠT  mọi đường dẫn trả 401 khi sai token | {401}
+  ĐẠT  /health không cần token
+  ĐẠT  bước không tồn tại trả 404
+  ĐẠT  khách không tồn tại trả 404
+  ĐẠT  lineage có START và COMPLETE cùng runId | 12 sự kiện, 6 COMPLETE
+  ĐẠT  sự kiện đọc qua API trùng tệp trong MinIO | lineage/20261216/090502739857-bronze-e3efe89e-COMPLETE.json
+  ĐẠT  đầu ra có version và rowCount
+  ĐẠT  gauge khớp manifest đã công bố | gold_version 0, cdc_delay None
+  ĐẠT  bộ đếm bước Bronze có lần chạy ok | 2 lần từ khi container khởi động
+  ĐẠT  metrics không có mã khách hay mã lượt chạy
+  ĐẠT  pipeline dùng role ingest, không đọc được bảng nguồn
+  ĐẠT  agent_app đọc được serving.account_features nhưng không sửa được
+  ĐẠT  DAG nghiệp vụ đang bật, mỗi lúc một lượt | HTTP 200
+  ĐẠT  scheduler đã tự chạy thành công DAG nghiệp vụ | scheduled__2026-12-16T09:04:00+00:00
+  ĐẠT  Gold đã được công bố | gold_version 0, lúc 2026-12-16T09:05:00.111422+00:00
+  ĐẠT  Bronze không trùng (topic, offset) | [{'topic': 'vin.crm.accounts', 'n': 200, 'd': 200, 'last': 199}, {'topic': 'vin.erp.credit_requests', 'n': 300, 'd': 300, 'last': 299}, {'topic': 'vin.erp.orders', 'n': 2000, 'd': 2000, 'last': 1999}]
+  ĐẠT  silver/accounts v0 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v0 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v0 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v0 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 365 đơn confirmed, tổng 103,332,000,000 VND, 80 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 0 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+  ĐẠT  contract có từ 15 kiểm tra SQL | business.yaml 22, documents.yaml 8
+  ĐẠT  báo cáo contract gần nhất đạt, có đủ kiểm tra | lake/contracts/business/20261216/090458-82df6672-1c5a-418e-8455-220a9edc0412.json
+
+## Tài liệu và tìm kiếm
+  BỎ QUA Tài liệu và tìm kiếm | không bật profile agents
+
+TỔNG KẾT: 59 đạt, 0 rớt, 1 bỏ qua
+  CHƯA KIỂM: Tài liệu và tìm kiếm
+KIỂM TRA CP3: test
+
+## Unit test của pipeline
+  ĐẠT  unit test của services/pipeline | Ran 34 tests in 49.463s; OK
+
+## Ca 1. Sửa khách hợp lệ
+       09:06:31 UTC trước khi sửa: C-1020 (mid) 1,550,000,000 VND, gold_version 0, silver [0, 0, 0], offset [199, 299, 1999]
+  ĐẠT  GET /facts/C-1020 đổi đúng trong 120 giây | sửa 09:06:31 UTC, API thấy sau 35.1 giây, 1,550,000,000 thành 1,560,000,000
+  ĐẠT  gold_version tăng, manifest ghi đúng lần công bố | gold_version 0, silver [0, 0, 0], offset [199, 299, 1999] thành gold_version 1, silver [1, 0, 0], offset [200, 299, 1999]
+  ĐẠT  cdc_delay tính từ thay đổi thật ở nguồn | 34.465 giây, công bố 2026-12-16T09:07:05.861748+00:00
+  ĐẠT  Silver, Gold và serving cùng có giá trị mới
+  ĐẠT  lượt DAG theo lịch đã công bố, cả năm task success | scheduled__2026-12-16T09:06:00+00:00, {'cdc_to_bronze': 'success', 'bronze_to_silver': 'success', 'contract_check': 'success', 'silver_to_gold': 'success', 'publish': 'success'}
+  ĐẠT  silver/accounts v1 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v0 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v0 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v1 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 365 đơn confirmed, tổng 103,332,000,000 VND, 80 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 1 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+  ĐẠT  trả lại giá trị cũ, Gold công bố lại | C-1020 1,550,000,000 VND, gold_version 2
+
+## Ca 2. Vượt trần phân khúc rồi khôi phục
+       09:08:19 UTC C-1146 (sme): 290,000,000 thành 401,000,000 VND, trần 400,000,000
+  ĐẠT  DAG theo lịch chuyển đỏ trong 120 giây | scheduled__2026-12-16T09:08:00+00:00, sau 47.2 giây
+  ĐẠT  contract_check failed ngay lần đầu, không thử lại | failed, lần thử 1
+  ĐẠT  silver_to_gold và publish upstream_failed, không chạy lần nào | {'cdc_to_bronze': 'success', 'bronze_to_silver': 'success', 'contract_check': 'failed', 'silver_to_gold': 'upstream_failed', 'publish': 'upstream_failed'}
+  ĐẠT  báo cáo nêu đúng kiểm tra trần hạn mức, một dòng vi phạm | lake/contracts/business/20261216/090903-ddafa02e-e475-4a4b-a020-522da968eb18.json, {'accounts_credit_cap_sme': 1}
+  ĐẠT  quarantine chứa đúng dòng sai | lake/quarantine/business/accounts_v3-credit_requests_v0-orders_v0.json
+  ĐẠT  lineage có sự kiện FAIL của đúng lượt DAG | lake/lineage/20261216/090903907665-contract-ddafa02e-FAIL.json
+  ĐẠT  lượt kế tiếp vẫn đỏ khi nguồn chưa sửa | scheduled__2026-12-16T09:09:00+00:00
+  ĐẠT  bảng Gold, manifest, serving và API giữ nguyên | gold_version 2, silver [2, 0, 0], offset [201, 299, 1999]
+  ĐẠT  sửa ở nguồn: DAG xanh và Gold công bố lại | 401,000,000 thành 310,000,000 VND sau 60.5 giây, gold_version 2 thành 3
+  ĐẠT  lượt DAG theo lịch đã công bố, cả năm task success | scheduled__2026-12-16T09:10:00+00:00, {'cdc_to_bronze': 'success', 'bronze_to_silver': 'success', 'contract_check': 'success', 'silver_to_gold': 'success', 'publish': 'success'}
+  ĐẠT  sau khi sửa: silver/accounts v4 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  sau khi sửa: silver/orders v0 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  sau khi sửa: silver/credit_requests v0 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  sau khi sửa: gold/account_facts v3 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 365 đơn confirmed, tổng 103,332,000,000 VND, 80 yêu cầu mở
+  ĐẠT  sau khi sửa: serving.account_features trùng Gold, mọi dòng mang gold_version 3 | 200 dòng
+  ĐẠT  sau khi sửa: /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+  ĐẠT  trả lại giá trị cũ | C-1146 290,000,000 VND
+
+## Ca 3. Xóa khách ở nguồn
+  ĐẠT  khách mới có ở Silver, Gold, serving và API | C-900126299 sau 49.3 giây, gold_version 5
+  ĐẠT  khách không có đơn vẫn có dòng Gold, các tổng bằng 0
+  ĐẠT  xóa ở nguồn: API trả 404 | sau 54.4 giây
+  ĐẠT  biến mất khỏi Silver, Gold và serving | gold_version 5 thành 6
+  ĐẠT  Bronze giữ lịch sử c rồi d, tombstone ngay sau d đã được đọc qua | [('c', 205), ('d', 206)], đã xử lý tới offset 207
+  ĐẠT  số khách trên Gold trở về như trước | 200, 201, 200
+  ĐẠT  silver/accounts v7 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v0 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v0 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v6 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 365 đơn confirmed, tổng 103,332,000,000 VND, 80 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 6 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+
+## Ca 4. Chạy lại Bronze khi không có sự kiện mới
+  ĐẠT  chạy lại lần 1: Bronze success, bốn task sau skipped | manual__2026-12-16T09:14:26.619412+00:00, {'cdc_to_bronze': 'success', 'bronze_to_silver': 'skipped', 'contract_check': 'skipped', 'silver_to_gold': 'skipped', 'publish': 'skipped'}
+  ĐẠT  chạy lại lần 1: changed=false, không thêm dòng | {'step': 'bronze', 'run_id': '9cb07828-809e-40e9-b64a-a4ae39caae7f', 'changed': False, 'pending': False, 'caught_up': True, 'rows': 0, 'rejected': 0, 'tombstones': 0}
+  ĐẠT  chạy lại lần 2: Bronze success, bốn task sau skipped | manual__2026-12-16T09:14:29.727700+00:00, {'cdc_to_bronze': 'success', 'bronze_to_silver': 'skipped', 'contract_check': 'skipped', 'silver_to_gold': 'skipped', 'publish': 'skipped'}
+  ĐẠT  chạy lại lần 2: changed=false, không thêm dòng | {'step': 'bronze', 'run_id': 'da3831df-5884-479b-be94-b8b6aa1ab51e', 'changed': False, 'pending': False, 'caught_up': True, 'rows': 0, 'rejected': 0, 'tombstones': 0}
+  ĐẠT  Bronze giữ nguyên số dòng và tập khóa (topic, offset) | 2507 dòng, 2507 khóa
+  ĐẠT  phiên bản mọi bảng và lần công bố giữ nguyên | gold_version 6, silver [7, 0, 0], offset [206, 299, 1999]
+  ĐẠT  xóa trạng thái rồi chạy lại chính lượt đã công bố | scheduled__2026-12-16T09:13:00+00:00, {'cdc_to_bronze': 'success', 'bronze_to_silver': 'skipped', 'contract_check': 'skipped', 'silver_to_gold': 'skipped', 'publish': 'skipped'}
+  ĐẠT  gọi lại đủ năm bước cùng lượt: đều changed=false
+
+## Ca 5. Tìm kiếm "Ai được phê duyệt hạn mức tín dụng?"
+  BỎ QUA Ca 5. Tìm kiếm "Ai được phê duyệt hạn mức tín dụng?" | không bật profile agents
+
+## Bổ sung. Thay đổi đơn hàng và yêu cầu hạn mức
+  ĐẠT  đơn draft thành confirmed: Gold tăng đúng một đơn và đúng số tiền | C-1128, O-11997, +140,000,000 VND sau 23.0 giây
+  ĐẠT  yêu cầu được duyệt không còn tính là đang mở | C-1088, R-1267, 1 thành 0
+  ĐẠT  silver/accounts v7 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v1 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v1 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v7 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 366 đơn confirmed, tổng 103,472,000,000 VND, 79 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 7 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+  ĐẠT  trả lại hai bản ghi ERP, số liệu trở về như cũ
+
+TỔNG KẾT: 59 đạt, 0 rớt, 1 bỏ qua
+  CHƯA KIỂM: Ca 5. Tìm kiếm "Ai được phê duyệt hạn mức tín dụng?"
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 657.2 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 16:16:16 +0700
+Mã nguồn  : integration-cp3 @ b169eca (không có thay đổi chưa commit)
+Lệnh      : make up
+----------------------------------------------------------------------------------------------------
+[1/6] .env: đã đủ, giữ nguyên
+[2/6] Dữ liệu mẫu: tệp của seed 28 (mặc định), chỉ nạp khi database còn trống
+[3/6] Model embedding: đã đủ 10 tệp, không tải lại
+[4/6] Khởi động 16 container, profile: core data agents
+[5/6] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ airflow: healthy (24s)
+  ✓ airflow-init: exited, mã thoát 0 (24s)
+  ✓ connect: healthy (24s)
+  ✓ kafka: healthy (24s)
+  ✓ litellm: healthy (24s)
+  ✓ minio: healthy (24s)
+  ✓ minio-init: exited, mã thoát 0 (24s)
+  ✓ pipeline: healthy (24s)
+  ✓ postgres: healthy (24s)
+  ✓ postgres-init: exited, mã thoát 0 (24s)
+  ✓ qdrant: healthy (24s)
+  ✓ register-cdc: exited, mã thoát 0 (24s)
+  ✓ seed-load: exited, mã thoát 0 (24s)
+  ✓ litellm-init: exited, mã thoát 0 (26s)
+  ✓ scheduler: healthy (35s)
+  ✓ vllm-embedding: healthy (37s)
+[6/6] Chờ Airflow chạy DAG (tối đa 300 giây)
+  ✓ business_lakehouse: gold_version 8, công bố lúc 2026-12-16T09:16:08.246926+00:00 (0s)
+  ✓ policy_documents: 46/46 tài liệu trong collection docs (13s)
+SẴN SÀNG: 16 container sau 50 giây
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 54.2 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 16:17:10 +0700
+Mã nguồn  : integration-cp3 @ b169eca (không có thay đổi chưa commit)
+Lệnh      : make verify
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP1: verify
+
+## Container, mạng, cổng, RAM
+  ĐẠT  postgres healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  postgres đúng image | pgvector/pgvector:pg16
+  ĐẠT  postgres mem_limit | 1.00 GiB
+  ĐẠT  postgres cổng host | không publish
+  ĐẠT  postgres mạng | core-net
+  ĐẠT  minio healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  minio đúng image | pgsty/silo:RELEASE.2026-12-07T07-00-00Z
+  ĐẠT  minio mem_limit | 0.80 GiB
+  ĐẠT  minio cổng host | {'28103': '9000', '28104': '9001'}
+  ĐẠT  minio mạng | core-net
+  ĐẠT  qdrant healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  qdrant đúng image | qdrant/qdrant:v1.20.3
+  ĐẠT  qdrant mem_limit | 1.00 GiB
+  ĐẠT  qdrant cổng host | {'28107': '6333'}
+  ĐẠT  qdrant mạng | core-net
+  ĐẠT  vllm-embedding healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  vllm-embedding đúng image | vllm/vllm-openai-cpu:v0.35.0
+  ĐẠT  vllm-embedding mem_limit | 5.00 GiB
+  ĐẠT  vllm-embedding cổng host | không publish
+  ĐẠT  vllm-embedding mạng | models
+  ĐẠT  litellm healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  litellm đúng image | ghcr.io/berriai/litellm:v1.111.0
+  ĐẠT  litellm mem_limit | 2.00 GiB
+  ĐẠT  litellm cổng host | {'28108': '4000'}
+  ĐẠT  litellm mạng | agents-net, core-net, models
+  ĐẠT  postgres dùng volume có tên | day28-ev-a_postgres-data
+  ĐẠT  minio dùng volume có tên | day28-ev-a_minio-data
+  ĐẠT  qdrant dùng volume có tên | day28-ev-a_qdrant-data
+  ĐẠT  không sinh volume ẩn danh | 5 volume
+  ĐẠT  model mount chỉ đọc
+  ĐẠT  litellm-init thoát mã 0 | exited, mã 0
+  ĐẠT  minio-init thoát mã 0 | exited, mã 0
+  ĐẠT  postgres-init thoát mã 0 | exited, mã 0
+  ĐẠT  chỉ litellm nhận LLM_API_KEY | ['litellm']
+  ĐẠT  RAM day28-ev-a-litellm-1 dưới giới hạn | 1.039GiB / 2GiB (51.94%)
+  ĐẠT  RAM day28-ev-a-minio-1 dưới giới hạn | 469.5MiB / 819.2MiB (57.31%)
+  ĐẠT  RAM day28-ev-a-postgres-1 dưới giới hạn | 122.7MiB / 1GiB (11.98%)
+  ĐẠT  RAM day28-ev-a-qdrant-1 dưới giới hạn | 292.3MiB / 1GiB (28.54%)
+  ĐẠT  RAM day28-ev-a-vllm-embedding-1 dưới giới hạn | 3.446GiB / 5GiB (68.92%)
+
+## Postgres
+  ĐẠT  pg_isready | postgres:5432 - accepting connections
+  ĐẠT  SHOW wal_level = logical | logical
+  ĐẠT  đủ 5 database | agent, airflow, capstone, langfuse, litellm
+  ĐẠT  schema crm, erp, serving
+  ĐẠT  extension vector trong capstone | 1.0.0
+  ĐẠT  7 role, chỉ cdc có REPLICATION, không role nào có quyền quản trị | agent_app|t|f|f agent_state|t|f|f airflow|t|f|f cdc|t|t|f ingest|t|f|f langfuse|t|f|f litellm|t|f|f
+  ĐẠT  cdc đăng nhập capstone
+  ĐẠT  ingest đăng nhập capstone
+  ĐẠT  agent_app đăng nhập capstone
+  ĐẠT  airflow đăng nhập airflow
+  ĐẠT  litellm đăng nhập litellm
+  ĐẠT  langfuse đăng nhập langfuse
+  ĐẠT  agent_state đăng nhập agent
+  ĐẠT  mỗi role chỉ CONNECT được database của mình | agent_app:capstone agent_state:agent airflow:airflow cdc:capstone ingest:capstone langfuse:langfuse litellm:litellm
+
+## MinIO và Qdrant
+  ĐẠT  MinIO API live từ host
+  ĐẠT  MinIO console từ host
+  ĐẠT  đủ ba bucket | artifacts, lake, langfuse
+  ĐẠT  truy cập ẩn danh lake bị chặn | HTTP 403
+  ĐẠT  truy cập ẩn danh artifacts bị chặn | HTTP 403
+  ĐẠT  truy cập ẩn danh langfuse bị chặn | HTTP 403
+  ĐẠT  Qdrant readyz từ host
+  ĐẠT  Qdrant /collections, không có api-key | HTTP 401
+  ĐẠT  Qdrant /collections, api-key sai | HTTP 401
+  ĐẠT  Qdrant /collections, api-key đúng | HTTP 200
+
+## LiteLLM và embedding
+  ĐẠT  /health/liveliness
+  ĐẠT  LiteLLM nối được database | connected
+  ĐẠT  không có key gọi /v1/models trả 401 | HTTP 401
+  ĐẠT  không có key gọi /v1/embeddings trả 401 | HTTP 401
+  ĐẠT  key sai gọi /v1/models trả 401 | HTTP 401
+  ĐẠT  key sai gọi /v1/embeddings trả 401 | HTTP 401
+  ĐẠT  master key khác mọi virtual key
+  ĐẠT  virtual key agent-api | model ['llm'], ngân sách 1.0 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key research-agent | model ['llm'], ngân sách 0.5 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key pipeline | model ['embed'], ngân sách 0.1 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key mcp-knowledge | model ['embed'], ngân sách 0.1 USD, đã dùng 0.000000 USD
+  ĐẠT  mỗi alias đúng một key | agent-api|1 mcp-knowledge|1 pipeline|1 research-agent|1
+
+TỔNG KẾT: 75 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP2: verify
+
+## Kafka và Connect
+  ĐẠT  kafka healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  kafka đúng image | apache/kafka:3.9.1
+  ĐẠT  kafka mem_limit | 1.20 GiB
+  ĐẠT  kafka cổng host | không publish
+  ĐẠT  kafka mạng | core-net
+  ĐẠT  connect healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  connect đúng image | quay.io/debezium/connect:3.2.0.Final
+  ĐẠT  connect mem_limit | 1.30 GiB
+  ĐẠT  connect cổng host | {'28115': '8083'}
+  ĐẠT  connect mạng | core-net
+  ĐẠT  kafka dùng volume có tên | day28-ev-a_kafka-data
+  ĐẠT  RAM day28-ev-a-connect-1 dưới giới hạn | 529.1MiB / 1.3GiB (39.74%)
+  ĐẠT  RAM day28-ev-a-kafka-1 dưới giới hạn | 500.3MiB / 1.2GiB (40.71%)
+  ĐẠT  Kafka chạy KRaft, nút 1 là controller | LeaderId ['1']
+  ĐẠT  mọi topic có replication factor 1 | 8 topic
+  ĐẠT  day28_connect_configs một partition, dọn theo khóa
+  ĐẠT  day28_connect_offsets một partition, dọn theo khóa
+  ĐẠT  day28_connect_statuses một partition, dọn theo khóa
+  ĐẠT  GET /connectors từ máy host | HTTP 200
+  ĐẠT  Connect có plugin Debezium PostgreSQL | 3.2.0.Final
+  ĐẠT  topic cấu hình của Connect không chứa mật khẩu cdc | Processed a total of 4 messages
+
+## Tác vụ một lần
+  ĐẠT  seed-load thoát mã 0 | exited, mã 0
+  ĐẠT  register-cdc thoát mã 0 | exited, mã 0
+
+## Bảng nguồn và dữ liệu mẫu
+  ĐẠT  cột và kiểu dữ liệu đúng DATA-SPEC | 3 bảng
+  ĐẠT  đủ khóa chính, khóa ngoại, CHECK, UNIQUE | {'crm.accounts:c': 3, 'crm.accounts:p': 1, 'erp.orders:c': 2, 'erp.orders:p': 1, 'erp.orders:f': 1, 'erp.credit_requests:c': 2, 'erp.credit_requests:p': 1, 'erp.credit_requests:u': 1, 'erp.credit_requests:f': 1}
+  ĐẠT  có dấu nạp dữ liệu mẫu | seed 99
+  ĐẠT  lần nạp đủ số dòng của bộ sinh | 200|2000|300
+  ĐẠT  crm.accounts có dữ liệu | 200 dòng hiện tại
+  ĐẠT  erp.orders có dữ liệu | 2000 dòng hiện tại
+  ĐẠT  erp.credit_requests có dữ liệu | 300 dòng hiện tại
+
+## Publication, slot, connector, topic
+  ĐẠT  day28_publication do postgres sở hữu, phát insert, update, delete | t|f|postgres
+  ĐẠT  publication gồm đúng ba bảng nguồn | crm.accounts, erp.credit_requests, erp.orders
+  ĐẠT  không có publication tự sinh | day28_publication
+  ĐẠT  cdc có REPLICATION, không là superuser, không sở hữu bảng nào | t|f, 0 bảng
+  ĐẠT  đúng một slot bền vững, pgoutput, đang hoạt động | day28_slot|pgoutput|f|t|182656
+  ĐẠT  WAL bị slot giữ lại dưới 256 MiB | 0.17 MiB
+  ĐẠT  đúng một connector | ["vin-postgres"]
+  ĐẠT  connector RUNNING và task RUNNING | connector RUNNING, task ['RUNNING']
+  ĐẠT  REST API chỉ trả tham chiếu tới mật khẩu
+  ĐẠT  sự kiện heartbeat mới nhất trong Kafka chưa quá 45 giây | 4.5 giây trước
+  ĐẠT  đúng ba topic vin.* | vin.crm.accounts, vin.erp.credit_requests, vin.erp.orders
+  ĐẠT  vin.crm.accounts: snapshot đủ khóa, không trùng | 200 sự kiện op=r, 200 khóa, cần 200
+  ĐẠT  vin.erp.orders: snapshot đủ khóa, không trùng | 2000 sự kiện op=r, 2000 khóa, cần 2000
+  ĐẠT  vin.erp.credit_requests: snapshot đủ khóa, không trùng | 300 sự kiện op=r, 300 khóa, cần 300
+
+TỔNG KẾT: 44 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP3: verify
+
+## Airflow và tài khoản lake
+  ĐẠT  airflow healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  airflow đúng image | apache/airflow:2.11.1-python3.11
+  ĐẠT  airflow mem_limit | 1.80 GiB
+  ĐẠT  airflow cổng host | {'28102': '8080'}
+  ĐẠT  airflow mạng | core-net
+  ĐẠT  scheduler healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  scheduler đúng image | apache/airflow:2.11.1-python3.11
+  ĐẠT  scheduler mem_limit | 1.80 GiB
+  ĐẠT  scheduler cổng host | không publish
+  ĐẠT  scheduler mạng | core-net
+  ĐẠT  airflow dùng volume có tên | day28-ev-a_airflow-logs
+  ĐẠT  scheduler dùng volume có tên | day28-ev-a_airflow-logs
+  ĐẠT  RAM day28-ev-a-airflow-1 dưới giới hạn | 841.8MiB / 1.8GiB (45.67%)
+  ĐẠT  RAM day28-ev-a-scheduler-1 dưới giới hạn | 346.1MiB / 1.8GiB (18.78%)
+  ĐẠT  airflow-init thoát mã 0 | exited, mã 0
+  ĐẠT  minio-init thoát mã 0 | exited, mã 0
+  ĐẠT  Airflow nối được metadata | HTTP 200
+  ĐẠT  scheduler còn gửi heartbeat | 5 giây trước
+  ĐẠT  REST API, mật khẩu sai | HTTP 403
+  ĐẠT  REST API, mật khẩu trong .env | HTTP 200
+  ĐẠT  REST API từ chối khi không đăng nhập | HTTP 403
+  ĐẠT  không có lỗi import DAG | HTTP 200, {'import_errors': [], 'total_entries': 0}
+  ĐẠT  metadata nằm trong Postgres, bảng thuộc role airflow | 48 bảng
+  ĐẠT  đúng một tài khoản, có role Admin | admin:Admin
+  ĐẠT  scheduler chạy LocalExecutor, 4 tiến trình | LocalExecutor 4
+  ĐẠT  chỉ scheduler giữ PIPELINE_TOKEN
+  ĐẠT  day28-pipeline đọc ghi được bucket lake
+  ĐẠT  day28-pipeline không ghi được bucket artifacts | e targets. Insufficient permissions to access this path `http://127.0.0.1:9000/artifacts/cp3-probe`.
+  ĐẠT  day28-pipeline không ghi được bucket langfuse | re targets. Insufficient permissions to access this path `http://127.0.0.1:9000/langfuse/cp3-probe`.
+  ĐẠT  day28-pipeline không có quyền quản trị MinIO
+
+## Pipeline nghiệp vụ
+  ĐẠT  pipeline healthy | running, healthy
+  ĐẠT  pipeline chỉ mở 127.0.0.1:28116, giới hạn 2 GiB | {'28116': '127.0.0.1'}
+  ĐẠT  pipeline nối core-net và agents-net, không vào mạng models | agents-net, core-net
+  ĐẠT  RAM day28-ev-a-pipeline-1 dưới giới hạn | 402.2MiB / 2GiB (19.64%)
+  ĐẠT  mọi đường dẫn trả 401 khi thiếu token | {401}
+  ĐẠT  mọi đường dẫn trả 401 khi sai token | {401}
+  ĐẠT  /health không cần token
+  ĐẠT  bước không tồn tại trả 404
+  ĐẠT  khách không tồn tại trả 404
+  ĐẠT  lineage có START và COMPLETE cùng runId | 138 sự kiện, 66 COMPLETE
+  ĐẠT  sự kiện đọc qua API trùng tệp trong MinIO | lineage/20261216/091708533391-docs_embed-f07334f3-COMPLETE.json
+  ĐẠT  đầu ra có version và rowCount
+  ĐẠT  gauge khớp manifest đã công bố | gold_version 8, cdc_delay 47.753
+  ĐẠT  bộ đếm bước Bronze có lần chạy ok | 20 lần từ khi container khởi động
+  ĐẠT  metrics không có mã khách hay mã lượt chạy
+  ĐẠT  pipeline dùng role ingest, không đọc được bảng nguồn
+  ĐẠT  agent_app đọc được serving.account_features nhưng không sửa được
+  ĐẠT  DAG nghiệp vụ đang bật, mỗi lúc một lượt | HTTP 200
+  ĐẠT  scheduler đã tự chạy thành công DAG nghiệp vụ | scheduled__2026-12-16T09:16:00+00:00
+  ĐẠT  Gold đã được công bố | gold_version 8, lúc 2026-12-16T09:16:08.246926+00:00
+  ĐẠT  Bronze không trùng (topic, offset) | [{'topic': 'vin.crm.accounts', 'n': 207, 'd': 207, 'last': 206}, {'topic': 'vin.erp.credit_requests', 'n': 302, 'd': 302, 'last': 301}, {'topic': 'vin.erp.orders', 'n': 2002, 'd': 2002, 'last': 2001}]
+  ĐẠT  silver/accounts v7 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v2 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v2 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v8 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 365 đơn confirmed, tổng 103,332,000,000 VND, 80 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 8 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+  ĐẠT  contract có từ 15 kiểm tra SQL | business.yaml 22, documents.yaml 8
+  ĐẠT  báo cáo contract gần nhất đạt, có đủ kiểm tra | lake/contracts/business/20261216/091606-d9e6d561-220b-483f-b7ed-696f1b2bc395.json
+
+## Tài liệu và tìm kiếm
+  ĐẠT  có từ 40 tài liệu, đủ bảy nhóm và ba mức quyền | 46 tài liệu, {'viewer': 31, 'analyst': 11, 'admin': 4}
+  ĐẠT  DAG tài liệu đang bật và có lịch | 600 giây một lượt
+  ĐẠT  DAG tài liệu đã chạy thành công | scheduled__2026-12-16T09:00:00+00:00
+  ĐẠT  collection docs 384 chiều, Cosine, có index cho trường lọc | 46 điểm
+  ĐẠT  payload trong Qdrant khớp từng tệp, không thừa không thiếu | 46 điểm, 46 tệp
+  ĐẠT  manifest chỉ mục khớp Qdrant | {'silver/documents': 0}
+  ĐẠT  nội dung dài nhất dưới giới hạn 512 token và được đọc tới cuối | 124 token, đổi bốn từ cuối làm vector lệch 0.0332
+  ĐẠT  "Ai được phê duyệt hạn mức tín dụng?" trả DOC-CREDIT-04 ở hạng 1 | 1. DOC-CREDIT-04 0.708, 2. DOC-CREDIT-01 0.706, 3. DOC-CREDIT-03 0.602, 4. DOC-CREDIT-02 0.546, 5. DOC-ORDER-05 0.508
+  ĐẠT  nội dung trả về đúng tệp gốc và nêu analyst, admin | min_role viewer
+  ĐẠT  "Người nào có quyền duyệt yêu cầu nâng hạn mức?" (viewer) có DOC-CREDIT-04 trong 3 kết quả đầu | 1. DOC-CREDIT-04 0.658, 2. DOC-CREDIT-05 0.608, 3. DOC-CREDIT-02 0.572
+  ĐẠT  "Vai trò viewer có được duyệt hạn mức không?" (viewer, nhóm credit) có DOC-CREDIT-04 trong 3 kết quả đầu | 1. DOC-CREDIT-04 0.446, 2. DOC-CREDIT-05 0.43, 3. DOC-CREDIT-03 0.352
+  ĐẠT  "Hạn mức được tăng tối đa bao nhiêu phần trăm?" (viewer) có DOC-CREDIT-02 trong 3 kết quả đầu | 1. DOC-CREDIT-02 0.739, 2. DOC-CREDIT-01 0.451, 3. DOC-CREDIT-03 0.448
+  ĐẠT  "Trần hạn mức của khách enterprise là bao nhiêu?" (viewer, nhóm credit) có DOC-CREDIT-03 trong 3 kết quả đầu | 1. DOC-CREDIT-03 0.766, 2. DOC-CREDIT-09 0.671, 3. DOC-CREDIT-01 0.653
+  ĐẠT  "Doanh thu xác nhận có tính đơn đã thanh toán không?" (viewer, nhóm data) có DOC-DATA-02 trong 3 kết quả đầu | 1. DOC-DATA-02 0.679, 2. DOC-DATA-01 0.393, 3. DOC-DATA-03 0.366
+  ĐẠT  "Máy in được bảo hành mấy tháng?" (viewer) có DOC-VENDOR-02 trong 3 kết quả đầu | 1. DOC-VENDOR-02 0.775, 2. DOC-ORDER-04 0.526, 3. DOC-ORDER-03 0.485
+  ĐẠT  "Lộ dữ liệu khách hàng thì làm gì?" (admin) có DOC-PRIVACY-05 trong 3 kết quả đầu | 1. DOC-PRIVACY-05 0.782, 2. DOC-PRIVACY-01 0.75, 3. DOC-AGENT-01 0.73
+  ĐẠT  viewer chỉ tìm thấy tài liệu được phép | 31/46 tài liệu
+  ĐẠT  analyst chỉ tìm thấy tài liệu được phép | 42/46 tài liệu
+  ĐẠT  admin chỉ tìm thấy tài liệu được phép | 46/46 tài liệu
+  ĐẠT  lọc theo nhóm chỉ trả đúng nhóm | 7 tài liệu vendor
+
+TỔNG KẾT: 79 đạt, 0 rớt, 0 bỏ qua
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 65.2 giây
+
+B. day28-ev-b — nâng cấp từ CP2 (79ad070) giữ nguyên volume và .env
+
+====================================================================================================
+Thời điểm : 2026-12-16 16:18:20 +0700
+Mã nguồn  : HEAD @ 79ad070 (không có thay đổi chưa commit)
+Lệnh      : make up
+----------------------------------------------------------------------------------------------------
+[1/5] .env: sinh mới 30 biến
+[2/5] Dữ liệu mẫu: tệp của seed 28 (mặc định), chỉ nạp khi database còn trống
+[3/5] Model embedding: đã đủ 10 tệp, không tải lại
+[4/5] Khởi động 12 container, profile: core data agents
+[5/5] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ connect: healthy (28s)
+  ✓ kafka: healthy (28s)
+  ✓ litellm: healthy (28s)
+  ✓ minio: healthy (28s)
+  ✓ minio-init: exited, mã thoát 0 (28s)
+  ✓ postgres: healthy (28s)
+  ✓ postgres-init: exited, mã thoát 0 (28s)
+  ✓ qdrant: healthy (28s)
+  ✓ seed-load: exited, mã thoát 0 (28s)
+  ✓ litellm-init: exited, mã thoát 0 (30s)
+  ✓ vllm-embedding: healthy (37s)
+  ✓ register-cdc: exited, mã thoát 0 (39s)
+SẴN SÀNG: 12 container sau 39 giây
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 40.1 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 16:19:00 +0700
+Mã nguồn  : HEAD @ 79ad070 (không có thay đổi chưa commit)
+Lệnh      : make test-cdc
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP2: verify
+
+## Kafka và Connect
+  ĐẠT  kafka healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  kafka đúng image | apache/kafka:3.9.1
+  ĐẠT  kafka mem_limit | 1.20 GiB
+  ĐẠT  kafka cổng host | không publish
+  ĐẠT  kafka mạng | core-net
+  ĐẠT  connect healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  connect đúng image | quay.io/debezium/connect:3.2.0.Final
+  ĐẠT  connect mem_limit | 1.30 GiB
+  ĐẠT  connect cổng host | {'28115': '8083'}
+  ĐẠT  connect mạng | core-net
+  ĐẠT  kafka dùng volume có tên | day28-ev-b_kafka-data
+  ĐẠT  RAM day28-ev-b-connect-1 dưới giới hạn | 511.6MiB / 1.3GiB (38.43%)
+  ĐẠT  RAM day28-ev-b-kafka-1 dưới giới hạn | 437.6MiB / 1.2GiB (35.61%)
+  ĐẠT  Kafka chạy KRaft, nút 1 là controller | LeaderId ['1']
+  ĐẠT  mọi topic có replication factor 1 | 8 topic
+  ĐẠT  day28_connect_configs một partition, dọn theo khóa
+  ĐẠT  day28_connect_offsets một partition, dọn theo khóa
+  ĐẠT  day28_connect_statuses một partition, dọn theo khóa
+  ĐẠT  GET /connectors từ máy host | HTTP 200
+  ĐẠT  Connect có plugin Debezium PostgreSQL | 3.2.0.Final
+  ĐẠT  topic cấu hình của Connect không chứa mật khẩu cdc | Processed a total of 4 messages
+
+## Tác vụ một lần
+  ĐẠT  seed-load thoát mã 0 | exited, mã 0
+  ĐẠT  register-cdc thoát mã 0 | exited, mã 0
+
+## Bảng nguồn và dữ liệu mẫu
+  ĐẠT  cột và kiểu dữ liệu đúng DATA-SPEC | 3 bảng
+  ĐẠT  đủ khóa chính, khóa ngoại, CHECK, UNIQUE | {'crm.accounts:c': 3, 'crm.accounts:p': 1, 'erp.orders:c': 2, 'erp.orders:p': 1, 'erp.orders:f': 1, 'erp.credit_requests:c': 2, 'erp.credit_requests:p': 1, 'erp.credit_requests:u': 1, 'erp.credit_requests:f': 1}
+  ĐẠT  có dấu nạp dữ liệu mẫu | seed 28
+  ĐẠT  lần nạp đủ số dòng của bộ sinh | 200|2000|300
+  ĐẠT  crm.accounts có dữ liệu | 200 dòng hiện tại
+  ĐẠT  erp.orders có dữ liệu | 2000 dòng hiện tại
+  ĐẠT  erp.credit_requests có dữ liệu | 300 dòng hiện tại
+
+## Publication, slot, connector, topic
+  ĐẠT  day28_publication do postgres sở hữu, phát insert, update, delete | t|f|postgres
+  ĐẠT  publication gồm đúng ba bảng nguồn | crm.accounts, erp.credit_requests, erp.orders
+  ĐẠT  không có publication tự sinh | day28_publication
+  ĐẠT  cdc có REPLICATION, không là superuser, không sở hữu bảng nào | t|f, 0 bảng
+  ĐẠT  đúng một slot bền vững, pgoutput, đang hoạt động | day28_slot|pgoutput|f|t|176
+  ĐẠT  WAL bị slot giữ lại dưới 256 MiB | 0.00 MiB
+  ĐẠT  đúng một connector | ["vin-postgres"]
+  ĐẠT  connector RUNNING và task RUNNING | connector RUNNING, task ['RUNNING']
+  ĐẠT  REST API chỉ trả tham chiếu tới mật khẩu
+  ĐẠT  sự kiện heartbeat mới nhất trong Kafka chưa quá 45 giây | 4.9 giây trước
+  ĐẠT  đúng ba topic vin.* | vin.crm.accounts, vin.erp.credit_requests, vin.erp.orders
+  ĐẠT  vin.crm.accounts: snapshot đủ khóa, không trùng | 200 sự kiện op=r, 200 khóa, cần 200
+  ĐẠT  vin.erp.orders: snapshot đủ khóa, không trùng | 2000 sự kiện op=r, 2000 khóa, cần 2000
+  ĐẠT  vin.erp.credit_requests: snapshot đủ khóa, không trùng | 300 sự kiện op=r, 300 khóa, cần 300
+
+TỔNG KẾT: 44 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP2: test
+
+## Bộ sinh dữ liệu
+  ĐẠT  hai lần chạy sinh cùng danh sách tệp | SEED, SHA256SUMS, accounts.csv, credit_requests.csv, orders.csv
+  ĐẠT  seed 28: SEED giống nhau từng byte | 3 byte, sha256 9961d158a7e0e2f990765971a9e490af826c0743b7d603020f34cc8944319fcb
+  ĐẠT  seed 28: SHA256SUMS giống nhau từng byte | 313 byte, sha256 cf135afc3fc911cefa651fd3e46c842c02c261a34c0519af8b8c553e666ce70d
+  ĐẠT  seed 28: accounts.csv giống nhau từng byte | 23227 byte, sha256 7f63125f0ae26e78e375afb2d4b05181b2858494180ecee5de57874240c7c6f5
+  ĐẠT  seed 28: credit_requests.csv giống nhau từng byte | 45091 byte, sha256 72945afa7fcd3d2a28c50d4cc51ee3fe436ac1b235059c0dd1ec5d016a364e57
+  ĐẠT  seed 28: orders.csv giống nhau từng byte | 103122 byte, sha256 a0fe668bfc7142b3c507d113b51ab6f8fcc81d970b92fca158fd1da6b8106fcb
+  ĐẠT  seed 20261216: accounts.csv khác seed 28 | sha256 53529ea4554518a34f8fec74de4568d185ec57de0fc3c0cf5e14f0f7d0fc8900
+  ĐẠT  seed 20261216: orders.csv khác seed 28 | sha256 89780c3e9bf9e5edfc82b55b0279740148cccefbeac1d814367a3044ab1c5764
+  ĐẠT  seed 20261216: credit_requests.csv khác seed 28 | sha256 d5597da8636030cbf21ee25a067af4c99aa12d80e2ba010e204dbe74c229fbf7
+  ĐẠT  seed 28: đủ quy mô tối thiểu | {'accounts': 200, 'orders': 2000, 'credit_requests': 300}
+  ĐẠT  seed 28: id C-<số> không trùng | C-1001 đến C-1200
+  ĐẠT  seed 28: id O-<số> không trùng | O-10001 đến O-12000
+  ĐẠT  seed 28: id R-<số> không trùng | R-1001 đến R-1300
+  ĐẠT  seed 28: đủ 8 vùng | {'Đông Nam Bộ': 48, 'Đồng bằng sông Hồng': 46, 'Đồng bằng sông Cửu Long': 24, 'Duyên hải Nam Trung Bộ': 24, 'Bắc Trung Bộ': 18, 'Đông Bắc Bộ': 16, 'Tây Nguyên': 14, 'Tây Bắc Bộ': 10}
+  ĐẠT  seed 28: tên công ty không trùng, không rỗng
+  ĐẠT  seed 28: accounts.segment đủ và đúng giá trị | {'mid': 56, 'sme': 124, 'enterprise': 20}
+  ĐẠT  seed 28: accounts.status đủ và đúng giá trị | {'active': 170, 'pending': 12, 'paused': 18}
+  ĐẠT  seed 28: orders.status đủ và đúng giá trị | {'paid': 1533, 'confirmed': 340, 'draft': 127}
+  ĐẠT  seed 28: credit_requests.status đủ và đúng giá trị | {'rejected': 90, 'approved': 130, 'submitted': 80}
+  ĐẠT  seed 28: hạn mức không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 28: mức đề nghị không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 28: mọi số tiền là bội của 1 triệu | từ 3 đến 10000 triệu
+  ĐẠT  seed 28: khóa ngoại đều tồn tại | 0 mồ côi
+  ĐẠT  seed 28: idempotency_key duy nhất, dài 8 đến 80 ký tự
+  ĐẠT  seed 20261216: đủ quy mô tối thiểu | {'accounts': 200, 'orders': 2000, 'credit_requests': 300}
+  ĐẠT  seed 20261216: id C-<số> không trùng | C-1001 đến C-1200
+  ĐẠT  seed 20261216: id O-<số> không trùng | O-10001 đến O-12000
+  ĐẠT  seed 20261216: id R-<số> không trùng | R-1001 đến R-1300
+  ĐẠT  seed 20261216: đủ 8 vùng | {'Đông Nam Bộ': 48, 'Đồng bằng sông Hồng': 46, 'Đồng bằng sông Cửu Long': 24, 'Duyên hải Nam Trung Bộ': 24, 'Bắc Trung Bộ': 18, 'Đông Bắc Bộ': 16, 'Tây Nguyên': 14, 'Tây Bắc Bộ': 10}
+  ĐẠT  seed 20261216: tên công ty không trùng, không rỗng
+  ĐẠT  seed 20261216: accounts.segment đủ và đúng giá trị | {'mid': 56, 'sme': 124, 'enterprise': 20}
+  ĐẠT  seed 20261216: accounts.status đủ và đúng giá trị | {'active': 170, 'paused': 18, 'pending': 12}
+  ĐẠT  seed 20261216: orders.status đủ và đúng giá trị | {'paid': 1549, 'confirmed': 351, 'draft': 100}
+  ĐẠT  seed 20261216: credit_requests.status đủ và đúng giá trị | {'approved': 130, 'rejected': 90, 'submitted': 80}
+  ĐẠT  seed 20261216: hạn mức không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 20261216: mức đề nghị không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 20261216: mọi số tiền là bội của 1 triệu | từ 3 đến 10000 triệu
+  ĐẠT  seed 20261216: khóa ngoại đều tồn tại | 0 mồ côi
+  ĐẠT  seed 20261216: idempotency_key duy nhất, dài 8 đến 80 ký tự
+
+## Ràng buộc và quyền trên bảng thật
+  ĐẠT  cho phép hạn mức vượt trần để CP3 kiểm contract
+  ĐẠT  chặn hạn mức âm | ERROR: new row for relation "accounts" violates check constraint "accounts_credit_vnd_check" DETAIL: Failing
+  ĐẠT  chặn phân khúc lạ | ERROR: new row for relation "accounts" violates check constraint "accounts_segment_check" DETAIL: Failing ro
+  ĐẠT  chặn đơn của khách không tồn tại | ERROR: insert or update on table "orders" violates foreign key constraint "orders_account_id_fkey" DETAIL: K
+  ĐẠT  chặn mức đề nghị bằng 0 | ERROR: new row for relation "credit_requests" violates check constraint "credit_requests_requested_vnd_check"
+  ĐẠT  chặn trạng thái yêu cầu lạ | ERROR: new row for relation "credit_requests" violates check constraint "credit_requests_status_check" DETAIL
+  ĐẠT  chặn trùng idempotency_key | ERROR: duplicate key value violates unique constraint "credit_requests_idempotency_key_key" DETAIL: Key (ide
+  ĐẠT  agent_app INSERT được erp.credit_requests thật (đã hoàn tác)
+  ĐẠT  cdc đọc được cả ba bảng thật | 2500 dòng
+  ĐẠT  agent_app đọc được cả ba bảng thật | 2500 dòng
+
+## Bộ nạp, thử trên database tạm
+  ĐẠT  tệp sai checksum: từ chối, không ghi dòng nào | seed-load: LỖI: tệp dữ liệu không khớp SHA256SUMS. Sinh lại bằng make seed-data.
+  ĐẠT  lỗi giữa chừng: hủy cả transaction | psql:/seed/load.sql:4: ERROR: new row for relation "orders" violates check constraint "orders_status_check" seed-load: LỖI: nạp không thành công, toàn bộ transaction đã được hủy
+  ĐẠT  nạp seed 99 vào database trống | seed-load: đã nạp seed 99: 200 khách, 2000 đơn, 300 yêu cầu hạn mức
+  ĐẠT  dữ liệu seed 99 khớp từng giá trị
+  ĐẠT  nạp lại, cùng seed: giữ nguyên dòng đã sửa và đã xóa | seed-load: đã có dữ liệu seed 99, không nạp lại
+  ĐẠT  nạp lại, seed có số 0 ở đầu: giữ nguyên dòng đã sửa và đã xóa | seed-load: đã có dữ liệu seed 99, không nạp lại
+  ĐẠT  nạp lại, không chỉ định seed: giữ nguyên dòng đã sửa và đã xóa | seed-load: đã có dữ liệu seed 99, không nạp lại
+  ĐẠT  nạp seed khác lên dữ liệu đã có: báo lỗi, không đổi gì | seed-load: LỖI: database đang chứa seed 99, không nạp chồng seed 100. Giữ dữ liệu hiện tại: bỏ DATA_SEED hoặc đặt DATA_SEED=99. Muốn seed 100: make stop rồi dựng môi trường riêng bằng COMPOSE_PROJECT_NAME=day28-seed100 make up DATA_SEED=100.
+  ĐẠT  dữ liệu có sẵn nhưng thiếu dấu nạp: báo lỗi kèm số dòng | seed-load: LỖI: bảng nguồn đã có dữ liệu nhưng không có dấu nạp trong public.seed_load (accounts, orders, credit_requests = 200 1999 300). Kiểm tra và xử lý các dòng này trước, script không tự xóa.
+
+## Sự kiện snapshot trong Kafka
+  ĐẠT  vin.crm.accounts: snapshot đủ khóa, không trùng | 200 sự kiện op=r, 200 khóa, cần 200
+  ĐẠT  vin.erp.orders: snapshot đủ khóa, không trùng | 2000 sự kiện op=r, 2000 khóa, cần 2000
+  ĐẠT  vin.erp.credit_requests: snapshot đủ khóa, không trùng | 300 sự kiện op=r, 300 khóa, cần 300
+
+## Đổi hạn mức rồi đọc lại từ Kafka
+  ĐẠT  C-1183 (sme): thấy op=u với hạn mức mới | 240,000,000 thành 250,000,000 VND, offset cuối trước khi sửa 199, transaction 1880, sự kiện ở offset 200
+  ĐẠT  đọc được trong 5 giây kể từ lúc gửi UPDATE | 1.006 giây
+  ĐẠT  độ trễ từ lúc commit tới lúc vào Kafka | 788 ms (thời điểm ghi Kafka trừ source.ts_ms)
+  ĐẠT  trả lại hạn mức cũ cũng sinh sự kiện | offset 201
+  ĐẠT  dòng trong PostgreSQL trở về đúng như trước khi thử
+  ĐẠT  việc đọc không tạo consumer group nào | 0 group
+
+## Trùng mã khách
+  ĐẠT  INSERT lỗi không được xóa dòng có sẵn
+
+## Thêm và xóa khách thử
+  ĐẠT  thêm khách: op=c, before rỗng, after đủ dữ liệu | C-970420909, offset 202
+  ĐẠT  xóa khách: op=d, after rỗng, before.id là khóa | offset 203
+  ĐẠT  ngay sau đó là tombstone cùng khóa, giá trị null | offset 204
+
+TỔNG KẾT: 71 đạt, 0 rớt, 0 bỏ qua
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 63.3 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 16:20:03 +0700
+Mã nguồn  : HEAD @ 79ad070 (không có thay đổi chưa commit)
+Lệnh      : python -c import sys; sys.path.insert(0,"tests/cp1"); from postgres import admin_sql
+for t in ("crm.accounts","erp.orders","erp.credit_requests"): print(t, admin_sql("capstone", f"SELECT count(*), md5(string_agg(x::text, chr(10) ORDER BY id)) FROM {t} x").stdout.strip())
+print(admin_sql("capstone","SELECT seed FROM public.seed_load").stdout.strip())
+----------------------------------------------------------------------------------------------------
+crm.accounts 200|998a272a12d2a5b1da29f0b4df62accb
+erp.orders 2000|e4cf93475564633fa783895ff78012d7
+erp.credit_requests 300|c25d7325b9316eb4f7a26b24862dbd23
+28
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 0.9 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 16:20:04 +0700
+Mã nguồn  : integration-cp3 @ b169eca (không có thay đổi chưa commit)
+Lệnh      : make up
+----------------------------------------------------------------------------------------------------
+[1/6] .env: sinh mới 4 biến
+[2/6] Dữ liệu mẫu: tệp của seed 28 (mặc định), chỉ nạp khi database còn trống
+[3/6] Model embedding: đã đủ 10 tệp, không tải lại
+[4/6] Khởi động 16 container, profile: core data agents
+[5/6] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ airflow-init: exited, mã thoát 0 (16s)
+  ✓ connect: healthy (16s)
+  ✓ kafka: healthy (16s)
+  ✓ litellm: healthy (16s)
+  ✓ litellm-init: exited, mã thoát 0 (16s)
+  ✓ minio: healthy (16s)
+  ✓ minio-init: exited, mã thoát 0 (16s)
+  ✓ pipeline: healthy (16s)
+  ✓ postgres: healthy (16s)
+  ✓ postgres-init: exited, mã thoát 0 (16s)
+  ✓ qdrant: healthy (16s)
+  ✓ register-cdc: exited, mã thoát 0 (16s)
+  ✓ seed-load: exited, mã thoát 0 (16s)
+  ✓ vllm-embedding: healthy (16s)
+  ✓ scheduler: healthy (31s)
+  ✓ airflow: healthy (43s)
+[6/6] Chờ Airflow chạy DAG (tối đa 300 giây)
+  ✓ business_lakehouse: gold_version 0, công bố lúc 2026-12-16T09:20:43.697743+00:00 (0s)
+  ✓ policy_documents: 46/46 tài liệu trong collection docs (0s)
+SẴN SÀNG: 16 container sau 43 giây
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 44.5 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 16:20:49 +0700
+Mã nguồn  : integration-cp3 @ b169eca (không có thay đổi chưa commit)
+Lệnh      : python -c import sys; sys.path.insert(0,"tests/cp1"); from postgres import admin_sql
+for t in ("crm.accounts","erp.orders","erp.credit_requests"): print(t, admin_sql("capstone", f"SELECT count(*), md5(string_agg(x::text, chr(10) ORDER BY id)) FROM {t} x").stdout.strip())
+print(admin_sql("capstone","SELECT seed FROM public.seed_load").stdout.strip())
+----------------------------------------------------------------------------------------------------
+crm.accounts 200|998a272a12d2a5b1da29f0b4df62accb
+erp.orders 2000|e4cf93475564633fa783895ff78012d7
+erp.credit_requests 300|c25d7325b9316eb4f7a26b24862dbd23
+28
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 1.0 giây
+
+Số dòng của .env cũ không còn trong .env mới: 0
+
+====================================================================================================
+Thời điểm : 2026-12-16 16:20:50 +0700
+Mã nguồn  : integration-cp3 @ b169eca (không có thay đổi chưa commit)
+Lệnh      : make verify
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP1: verify
+
+## Container, mạng, cổng, RAM
+  ĐẠT  postgres healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  postgres đúng image | pgvector/pgvector:pg16
+  ĐẠT  postgres mem_limit | 1.00 GiB
+  ĐẠT  postgres cổng host | không publish
+  ĐẠT  postgres mạng | core-net
+  ĐẠT  minio healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  minio đúng image | pgsty/silo:RELEASE.2026-12-07T07-00-00Z
+  ĐẠT  minio mem_limit | 0.80 GiB
+  ĐẠT  minio cổng host | {'28103': '9000', '28104': '9001'}
+  ĐẠT  minio mạng | core-net
+  ĐẠT  qdrant healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  qdrant đúng image | qdrant/qdrant:v1.20.3
+  ĐẠT  qdrant mem_limit | 1.00 GiB
+  ĐẠT  qdrant cổng host | {'28107': '6333'}
+  ĐẠT  qdrant mạng | core-net
+  ĐẠT  vllm-embedding healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  vllm-embedding đúng image | vllm/vllm-openai-cpu:v0.35.0
+  ĐẠT  vllm-embedding mem_limit | 5.00 GiB
+  ĐẠT  vllm-embedding cổng host | không publish
+  ĐẠT  vllm-embedding mạng | models
+  ĐẠT  litellm healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  litellm đúng image | ghcr.io/berriai/litellm:v1.111.0
+  ĐẠT  litellm mem_limit | 2.00 GiB
+  ĐẠT  litellm cổng host | {'28108': '4000'}
+  ĐẠT  litellm mạng | agents-net, core-net, models
+  ĐẠT  postgres dùng volume có tên | day28-ev-b_postgres-data
+  ĐẠT  minio dùng volume có tên | day28-ev-b_minio-data
+  ĐẠT  qdrant dùng volume có tên | day28-ev-b_qdrant-data
+  ĐẠT  không sinh volume ẩn danh | 5 volume
+  ĐẠT  model mount chỉ đọc
+  ĐẠT  litellm-init thoát mã 0 | exited, mã 0
+  ĐẠT  minio-init thoát mã 0 | exited, mã 0
+  ĐẠT  postgres-init thoát mã 0 | exited, mã 0
+  ĐẠT  chỉ litellm nhận LLM_API_KEY | ['litellm']
+  ĐẠT  RAM day28-ev-b-litellm-1 dưới giới hạn | 1.004GiB / 2GiB (50.18%)
+  ĐẠT  RAM day28-ev-b-minio-1 dưới giới hạn | 307.5MiB / 819.2MiB (37.53%)
+  ĐẠT  RAM day28-ev-b-postgres-1 dưới giới hạn | 123.8MiB / 1GiB (12.09%)
+  ĐẠT  RAM day28-ev-b-qdrant-1 dưới giới hạn | 299.1MiB / 1GiB (29.21%)
+  ĐẠT  RAM day28-ev-b-vllm-embedding-1 dưới giới hạn | 3.433GiB / 5GiB (68.65%)
+
+## Postgres
+  ĐẠT  pg_isready | postgres:5432 - accepting connections
+  ĐẠT  SHOW wal_level = logical | logical
+  ĐẠT  đủ 5 database | agent, airflow, capstone, langfuse, litellm
+  ĐẠT  schema crm, erp, serving
+  ĐẠT  extension vector trong capstone | 1.0.0
+  ĐẠT  7 role, chỉ cdc có REPLICATION, không role nào có quyền quản trị | agent_app|t|f|f agent_state|t|f|f airflow|t|f|f cdc|t|t|f ingest|t|f|f langfuse|t|f|f litellm|t|f|f
+  ĐẠT  cdc đăng nhập capstone
+  ĐẠT  ingest đăng nhập capstone
+  ĐẠT  agent_app đăng nhập capstone
+  ĐẠT  airflow đăng nhập airflow
+  ĐẠT  litellm đăng nhập litellm
+  ĐẠT  langfuse đăng nhập langfuse
+  ĐẠT  agent_state đăng nhập agent
+  ĐẠT  mỗi role chỉ CONNECT được database của mình | agent_app:capstone agent_state:agent airflow:airflow cdc:capstone ingest:capstone langfuse:langfuse litellm:litellm
+
+## MinIO và Qdrant
+  ĐẠT  MinIO API live từ host
+  ĐẠT  MinIO console từ host
+  ĐẠT  đủ ba bucket | artifacts, lake, langfuse
+  ĐẠT  truy cập ẩn danh lake bị chặn | HTTP 403
+  ĐẠT  truy cập ẩn danh artifacts bị chặn | HTTP 403
+  ĐẠT  truy cập ẩn danh langfuse bị chặn | HTTP 403
+  ĐẠT  Qdrant readyz từ host
+  ĐẠT  Qdrant /collections, không có api-key | HTTP 401
+  ĐẠT  Qdrant /collections, api-key sai | HTTP 401
+  ĐẠT  Qdrant /collections, api-key đúng | HTTP 200
+
+## LiteLLM và embedding
+  ĐẠT  /health/liveliness
+  ĐẠT  LiteLLM nối được database | connected
+  ĐẠT  không có key gọi /v1/models trả 401 | HTTP 401
+  ĐẠT  không có key gọi /v1/embeddings trả 401 | HTTP 401
+  ĐẠT  key sai gọi /v1/models trả 401 | HTTP 401
+  ĐẠT  key sai gọi /v1/embeddings trả 401 | HTTP 401
+  ĐẠT  master key khác mọi virtual key
+  ĐẠT  virtual key agent-api | model ['llm'], ngân sách 1.0 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key research-agent | model ['llm'], ngân sách 0.5 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key pipeline | model ['embed'], ngân sách 0.1 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key mcp-knowledge | model ['embed'], ngân sách 0.1 USD, đã dùng 0.000000 USD
+  ĐẠT  mỗi alias đúng một key | agent-api|1 mcp-knowledge|1 pipeline|1 research-agent|1
+
+TỔNG KẾT: 75 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP2: verify
+
+## Kafka và Connect
+  ĐẠT  kafka healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  kafka đúng image | apache/kafka:3.9.1
+  ĐẠT  kafka mem_limit | 1.20 GiB
+  ĐẠT  kafka cổng host | không publish
+  ĐẠT  kafka mạng | core-net
+  ĐẠT  connect healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  connect đúng image | quay.io/debezium/connect:3.2.0.Final
+  ĐẠT  connect mem_limit | 1.30 GiB
+  ĐẠT  connect cổng host | {'28115': '8083'}
+  ĐẠT  connect mạng | core-net
+  ĐẠT  kafka dùng volume có tên | day28-ev-b_kafka-data
+  ĐẠT  RAM day28-ev-b-connect-1 dưới giới hạn | 517.7MiB / 1.3GiB (38.89%)
+  ĐẠT  RAM day28-ev-b-kafka-1 dưới giới hạn | 649.6MiB / 1.2GiB (52.87%)
+  ĐẠT  Kafka chạy KRaft, nút 1 là controller | LeaderId ['1']
+  ĐẠT  mọi topic có replication factor 1 | 8 topic
+  ĐẠT  day28_connect_configs một partition, dọn theo khóa
+  ĐẠT  day28_connect_offsets một partition, dọn theo khóa
+  ĐẠT  day28_connect_statuses một partition, dọn theo khóa
+  ĐẠT  GET /connectors từ máy host | HTTP 200
+  ĐẠT  Connect có plugin Debezium PostgreSQL | 3.2.0.Final
+  ĐẠT  topic cấu hình của Connect không chứa mật khẩu cdc | Processed a total of 4 messages
+
+## Tác vụ một lần
+  ĐẠT  seed-load thoát mã 0 | exited, mã 0
+  ĐẠT  register-cdc thoát mã 0 | exited, mã 0
+
+## Bảng nguồn và dữ liệu mẫu
+  ĐẠT  cột và kiểu dữ liệu đúng DATA-SPEC | 3 bảng
+  ĐẠT  đủ khóa chính, khóa ngoại, CHECK, UNIQUE | {'crm.accounts:c': 3, 'crm.accounts:p': 1, 'erp.orders:c': 2, 'erp.orders:p': 1, 'erp.orders:f': 1, 'erp.credit_requests:c': 2, 'erp.credit_requests:p': 1, 'erp.credit_requests:u': 1, 'erp.credit_requests:f': 1}
+  ĐẠT  có dấu nạp dữ liệu mẫu | seed 28
+  ĐẠT  lần nạp đủ số dòng của bộ sinh | 200|2000|300
+  ĐẠT  crm.accounts có dữ liệu | 200 dòng hiện tại
+  ĐẠT  erp.orders có dữ liệu | 2000 dòng hiện tại
+  ĐẠT  erp.credit_requests có dữ liệu | 300 dòng hiện tại
+
+## Publication, slot, connector, topic
+  ĐẠT  day28_publication do postgres sở hữu, phát insert, update, delete | t|f|postgres
+  ĐẠT  publication gồm đúng ba bảng nguồn | crm.accounts, erp.credit_requests, erp.orders
+  ĐẠT  không có publication tự sinh | day28_publication
+  ĐẠT  cdc có REPLICATION, không là superuser, không sở hữu bảng nào | t|f, 0 bảng
+  ĐẠT  đúng một slot bền vững, pgoutput, đang hoạt động | day28_slot|pgoutput|f|t|78880
+  ĐẠT  WAL bị slot giữ lại dưới 256 MiB | 0.08 MiB
+  ĐẠT  đúng một connector | ["vin-postgres"]
+  ĐẠT  connector RUNNING và task RUNNING | connector RUNNING, task ['RUNNING']
+  ĐẠT  REST API chỉ trả tham chiếu tới mật khẩu
+  ĐẠT  sự kiện heartbeat mới nhất trong Kafka chưa quá 45 giây | 9.5 giây trước
+  ĐẠT  đúng ba topic vin.* | vin.crm.accounts, vin.erp.credit_requests, vin.erp.orders
+  ĐẠT  vin.crm.accounts: snapshot đủ khóa, không trùng | 200 sự kiện op=r, 200 khóa, cần 200
+  ĐẠT  vin.erp.orders: snapshot đủ khóa, không trùng | 2000 sự kiện op=r, 2000 khóa, cần 2000
+  ĐẠT  vin.erp.credit_requests: snapshot đủ khóa, không trùng | 300 sự kiện op=r, 300 khóa, cần 300
+
+TỔNG KẾT: 44 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP3: verify
+
+## Airflow và tài khoản lake
+  ĐẠT  airflow healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  airflow đúng image | apache/airflow:2.11.1-python3.11
+  ĐẠT  airflow mem_limit | 1.80 GiB
+  ĐẠT  airflow cổng host | {'28102': '8080'}
+  ĐẠT  airflow mạng | core-net
+  ĐẠT  scheduler healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  scheduler đúng image | apache/airflow:2.11.1-python3.11
+  ĐẠT  scheduler mem_limit | 1.80 GiB
+  ĐẠT  scheduler cổng host | không publish
+  ĐẠT  scheduler mạng | core-net
+  ĐẠT  airflow dùng volume có tên | day28-ev-b_airflow-logs
+  ĐẠT  scheduler dùng volume có tên | day28-ev-b_airflow-logs
+  ĐẠT  RAM day28-ev-b-airflow-1 dưới giới hạn | 789.2MiB / 1.8GiB (42.82%)
+  ĐẠT  RAM day28-ev-b-scheduler-1 dưới giới hạn | 345.8MiB / 1.8GiB (18.76%)
+  ĐẠT  airflow-init thoát mã 0 | exited, mã 0
+  ĐẠT  minio-init thoát mã 0 | exited, mã 0
+  ĐẠT  Airflow nối được metadata | HTTP 200
+  ĐẠT  scheduler còn gửi heartbeat | 5 giây trước
+  ĐẠT  REST API, mật khẩu sai | HTTP 403
+  ĐẠT  REST API, mật khẩu trong .env | HTTP 200
+  ĐẠT  REST API từ chối khi không đăng nhập | HTTP 403
+  ĐẠT  không có lỗi import DAG | HTTP 200, {'import_errors': [], 'total_entries': 0}
+  ĐẠT  metadata nằm trong Postgres, bảng thuộc role airflow | 48 bảng
+  ĐẠT  đúng một tài khoản, có role Admin | admin:Admin
+  ĐẠT  scheduler chạy LocalExecutor, 4 tiến trình | LocalExecutor 4
+  ĐẠT  chỉ scheduler giữ PIPELINE_TOKEN
+  ĐẠT  day28-pipeline đọc ghi được bucket lake
+  ĐẠT  day28-pipeline không ghi được bucket artifacts | e targets. Insufficient permissions to access this path `http://127.0.0.1:9000/artifacts/cp3-probe`.
+  ĐẠT  day28-pipeline không ghi được bucket langfuse | re targets. Insufficient permissions to access this path `http://127.0.0.1:9000/langfuse/cp3-probe`.
+  ĐẠT  day28-pipeline không có quyền quản trị MinIO
+
+## Pipeline nghiệp vụ
+  ĐẠT  pipeline healthy | running, healthy
+  ĐẠT  pipeline chỉ mở 127.0.0.1:28116, giới hạn 2 GiB | {'28116': '127.0.0.1'}
+  ĐẠT  pipeline nối core-net và agents-net, không vào mạng models | agents-net, core-net
+  ĐẠT  RAM day28-ev-b-pipeline-1 dưới giới hạn | 311MiB / 2GiB (15.18%)
+  ĐẠT  mọi đường dẫn trả 401 khi thiếu token | {401}
+  ĐẠT  mọi đường dẫn trả 401 khi sai token | {401}
+  ĐẠT  /health không cần token
+  ĐẠT  bước không tồn tại trả 404
+  ĐẠT  khách không tồn tại trả 404
+  ĐẠT  lineage có START và COMPLETE cùng runId | 20 sự kiện, 10 COMPLETE
+  ĐẠT  sự kiện đọc qua API trùng tệp trong MinIO | lineage/20261216/092101169949-bronze-42a72411-COMPLETE.json
+  ĐẠT  đầu ra có version và rowCount
+  ĐẠT  gauge khớp manifest đã công bố | gold_version 0, cdc_delay 40.728
+  ĐẠT  bộ đếm bước Bronze có lần chạy ok | 2 lần từ khi container khởi động
+  ĐẠT  metrics không có mã khách hay mã lượt chạy
+  ĐẠT  pipeline dùng role ingest, không đọc được bảng nguồn
+  ĐẠT  agent_app đọc được serving.account_features nhưng không sửa được
+  ĐẠT  DAG nghiệp vụ đang bật, mỗi lúc một lượt | HTTP 200
+  ĐẠT  scheduler đã tự chạy thành công DAG nghiệp vụ | scheduled__2026-12-16T09:20:00+00:00
+  ĐẠT  Gold đã được công bố | gold_version 0, lúc 2026-12-16T09:20:43.697743+00:00
+  ĐẠT  Bronze không trùng (topic, offset) | [{'topic': 'vin.crm.accounts', 'n': 204, 'd': 204, 'last': 203}, {'topic': 'vin.erp.credit_requests', 'n': 300, 'd': 300, 'last': 299}, {'topic': 'vin.erp.orders', 'n': 2000, 'd': 2000, 'last': 1999}]
+  ĐẠT  silver/accounts v0 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v0 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v0 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v0 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 340 đơn confirmed, tổng 94,843,000,000 VND, 80 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 0 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+  ĐẠT  contract có từ 15 kiểm tra SQL | business.yaml 22, documents.yaml 8
+  ĐẠT  báo cáo contract gần nhất đạt, có đủ kiểm tra | lake/contracts/business/20261216/092041-cac6fa97-ad47-4c94-9ef3-5d5f351ccb46.json
+
+## Tài liệu và tìm kiếm
+  ĐẠT  có từ 40 tài liệu, đủ bảy nhóm và ba mức quyền | 46 tài liệu, {'viewer': 31, 'analyst': 11, 'admin': 4}
+  ĐẠT  DAG tài liệu đang bật và có lịch | 600 giây một lượt
+  ĐẠT  DAG tài liệu đã chạy thành công | scheduled__2026-12-16T09:10:00+00:00
+  ĐẠT  collection docs 384 chiều, Cosine, có index cho trường lọc | 46 điểm
+  ĐẠT  payload trong Qdrant khớp từng tệp, không thừa không thiếu | 46 điểm, 46 tệp
+  ĐẠT  manifest chỉ mục khớp Qdrant | {'silver/documents': 0}
+  ĐẠT  nội dung dài nhất dưới giới hạn 512 token và được đọc tới cuối | 124 token, đổi bốn từ cuối làm vector lệch 0.0332
+  ĐẠT  "Ai được phê duyệt hạn mức tín dụng?" trả DOC-CREDIT-04 ở hạng 1 | 1. DOC-CREDIT-04 0.708, 2. DOC-CREDIT-01 0.706, 3. DOC-CREDIT-03 0.602, 4. DOC-CREDIT-02 0.546, 5. DOC-ORDER-05 0.508
+  ĐẠT  nội dung trả về đúng tệp gốc và nêu analyst, admin | min_role viewer
+  ĐẠT  "Người nào có quyền duyệt yêu cầu nâng hạn mức?" (viewer) có DOC-CREDIT-04 trong 3 kết quả đầu | 1. DOC-CREDIT-04 0.658, 2. DOC-CREDIT-05 0.608, 3. DOC-CREDIT-02 0.572
+  ĐẠT  "Vai trò viewer có được duyệt hạn mức không?" (viewer, nhóm credit) có DOC-CREDIT-04 trong 3 kết quả đầu | 1. DOC-CREDIT-04 0.446, 2. DOC-CREDIT-05 0.43, 3. DOC-CREDIT-03 0.352
+  ĐẠT  "Hạn mức được tăng tối đa bao nhiêu phần trăm?" (viewer) có DOC-CREDIT-02 trong 3 kết quả đầu | 1. DOC-CREDIT-02 0.739, 2. DOC-CREDIT-01 0.451, 3. DOC-CREDIT-03 0.448
+  ĐẠT  "Trần hạn mức của khách enterprise là bao nhiêu?" (viewer, nhóm credit) có DOC-CREDIT-03 trong 3 kết quả đầu | 1. DOC-CREDIT-03 0.766, 2. DOC-CREDIT-09 0.671, 3. DOC-CREDIT-01 0.653
+  ĐẠT  "Doanh thu xác nhận có tính đơn đã thanh toán không?" (viewer, nhóm data) có DOC-DATA-02 trong 3 kết quả đầu | 1. DOC-DATA-02 0.679, 2. DOC-DATA-01 0.393, 3. DOC-DATA-03 0.366
+  ĐẠT  "Máy in được bảo hành mấy tháng?" (viewer) có DOC-VENDOR-02 trong 3 kết quả đầu | 1. DOC-VENDOR-02 0.775, 2. DOC-ORDER-04 0.526, 3. DOC-ORDER-03 0.485
+  ĐẠT  "Lộ dữ liệu khách hàng thì làm gì?" (admin) có DOC-PRIVACY-05 trong 3 kết quả đầu | 1. DOC-PRIVACY-05 0.782, 2. DOC-PRIVACY-01 0.75, 3. DOC-AGENT-01 0.73
+  ĐẠT  viewer chỉ tìm thấy tài liệu được phép | 31/46 tài liệu
+  ĐẠT  analyst chỉ tìm thấy tài liệu được phép | 42/46 tài liệu
+  ĐẠT  admin chỉ tìm thấy tài liệu được phép | 46/46 tài liệu
+  ĐẠT  lọc theo nhóm chỉ trả đúng nhóm | 7 tài liệu vendor
+
+TỔNG KẾT: 79 đạt, 0 rớt, 0 bỏ qua
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 55.6 giây
+
+D. Kiểm tra riêng từng mốc, mỗi mốc một clone sạch và volume trống. Chạy lúc 15 giờ 50 đến 16 giờ 03 cùng ngày, chỉ giữ các dòng tổng kết
+##### platform-cp3 2ef236f profile: core data
+SẴN SÀNG: 12 container sau 49 giây
+
+TỔNG KẾT: 16 đạt, 0 rớt, 0 bỏ qua
+  ĐẠT  day28-pipeline không có quyền quản trị MinIO
+
+TỔNG KẾT: 30 đạt, 0 rớt, 0 bỏ qua
+TỔNG KẾT: 44 đạt, 0 rớt, 0 bỏ qua
+TỔNG KẾT: 71 đạt, 0 rớt, 0 bỏ qua
+##### data-cp3 29e6919 profile: core data
+SẴN SÀNG: 13 container sau 51 giây
+
+TỔNG KẾT: 16 đạt, 0 rớt, 0 bỏ qua
+  ĐẠT  unit test của services/pipeline | Ran 23 tests in 47.874s; OK
+TỔNG KẾT: 1 đạt, 0 rớt, 0 bỏ qua
+TỔNG KẾT: 29 đạt, 0 rớt, 0 bỏ qua
+TỔNG KẾT: 44 đạt, 0 rớt, 0 bỏ qua
+TỔNG KẾT: 71 đạt, 0 rớt, 0 bỏ qua
+##### documents-cp3 75ce980 profile: core data agents
+SẴN SÀNG: 16 container sau 55 giây
+
+TỔNG KẾT: 16 đạt, 0 rớt, 0 bỏ qua
+  ĐẠT  unit test của services/pipeline | Ran 34 tests in 48.848s; OK
+TỔNG KẾT: 1 đạt, 0 rớt, 0 bỏ qua
+TỔNG KẾT: 29 đạt, 0 rớt, 0 bỏ qua
+TỔNG KẾT: 20 đạt, 0 rớt, 0 bỏ qua
+TỔNG KẾT: 9 đạt, 0 rớt, 0 bỏ qua
+TỔNG KẾT: 44 đạt, 0 rớt, 0 bỏ qua
+TỔNG KẾT: 71 đạt, 0 rớt, 0 bỏ qua
+TỔNG KẾT: 75 đạt, 0 rớt, 0 bỏ qua
+TỔNG KẾT: 77 đạt, 0 rớt, 1 bỏ qua

@@ -8,6 +8,7 @@ from pathlib import Path
 import pyarrow as pa
 
 from .. import vector_index
+from ..index_schema import revision
 from ..lake import query
 from ..registry import step
 
@@ -39,9 +40,8 @@ def parse(raw):
         errors += [f"trường lạ {name}" for name in fields if name not in FIELDS]
         errors += [f"{name} phải là chuỗi" for name in FIELDS if name in fields and not isinstance(fields[name], str)]
     # Băm nội dung đã chuẩn hóa, nên chỉ đổi thụt dòng hay thứ tự khóa thì không thành bản mới.
-    canonical = raw if document is None else json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     text = {name: fields.get(name) if isinstance(fields.get(name), str) else None for name in FIELDS}
-    return {"revision": hashlib.sha256(canonical).hexdigest(), "doc_id": text.pop("id"), **text, "schema_error": "; ".join(errors) or None}
+    return {"revision": hashlib.sha256(raw).hexdigest() if document is None else revision(document), "doc_id": text.pop("id"), **text, "schema_error": "; ".join(errors) or None}
 
 
 def current(lake):

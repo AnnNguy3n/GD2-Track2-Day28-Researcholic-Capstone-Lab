@@ -153,14 +153,18 @@ class Documents(unittest.TestCase):
             self.p.step("docs_bronze")
 
     def test_embedding_stops_halfway(self):
-        self.services.fail_after = 32  # ghi xong 16 tài liệu đầu thì LiteLLM lỗi
+        self.dag()
+        original = self.indexed()
+        for number in range(1, 21):
+            self.write({**document(number), "content": "Nội dung mới"})
+        self.services.fail_after = len(self.services.embedded) + 32
         with self.assertRaises(httpx.HTTPStatusError):
             self.dag()
-        self.assertEqual(len(self.services.points), 16)
+        self.assertEqual(self.indexed(), original)
         self.services.fail_after = None
         result = self.dag()
-        self.assertEqual((result["docs_bronze"]["changed"], result["docs_bronze"]["pending"], result["docs_embed"]["upserted"]), (False, True, 4))
-        self.assertEqual(len(self.indexed()), 20)
+        self.assertEqual((result["docs_bronze"]["changed"], result["docs_bronze"]["pending"], result["docs_embed"]["upserted"]), (False, True, 20))
+        self.assertEqual(set(self.indexed().values()), {"Nội dung mới"})
 
     def test_lost_collection_is_rebuilt(self):
         self.dag()

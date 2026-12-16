@@ -7,10 +7,10 @@ export PROFILES DATA_SEED
 
 .DEFAULT_GOAL := help
 .PHONY: help init-env models up verify test test-restart db-init status stop \
-        seed-data seed-load register-cdc test-cdc test-snapshot
+        seed-data seed-load register-cdc test-cdc test-snapshot test-lakehouse test-recovery
 
 help: ## Liệt kê các lệnh
-	@awk -F ':.*## ' '/^[a-z-]+:.*## /{printf "  make %-13s %s\n", $$1, $$2}' Makefile
+	@awk -F ':.*## ' '/^[a-z-]+:.*## /{printf "  make %-14s %s\n", $$1, $$2}' Makefile
 
 init-env: ## Sinh hoặc bổ sung bí mật còn thiếu trong .env
 	@$(PYTHON) scripts/init_env.py
@@ -21,18 +21,24 @@ models: ## Tải model embedding vào ./models (bỏ qua nếu đã đủ)
 up: ## Dựng hệ thống và chờ sẵn sàng. Không cần LLM: make up PROFILES="core data"
 	@$(PYTHON) scripts/up.py
 
-# Chạy hết cả hai bộ rồi mới trả mã lỗi, để lỗi ở CP1 không che kết quả của CP2.
-verify: ## Kiểm tra từng chặng đã làm (CP1, CP2), không gọi API tính phí
-	@status=0; $(PYTHON) tests/cp1/run.py verify || status=1; $(PYTHON) tests/cp2/run.py verify || status=1; exit $$status
+# Chạy hết các bộ rồi mới trả mã lỗi, để lỗi ở chặng trước không che kết quả của chặng sau.
+verify: ## Kiểm tra từng chặng đã làm (CP1 đến CP3), không gọi API tính phí
+	@status=0; for cp in cp1 cp2 cp3; do $(PYTHON) tests/$$cp/run.py verify || status=1; done; exit $$status
 
-test: ## Test tích hợp CP1 và CP2, gọi LLM một lần (SKIP_CHAT=1 để bỏ). Chưa phải 10 case của CP7
-	@status=0; $(PYTHON) tests/cp1/run.py test || status=1; $(PYTHON) tests/cp2/run.py test || status=1; exit $$status
+test: ## Test tích hợp CP1 đến CP3, gọi LLM một lần (SKIP_CHAT=1 để bỏ). Chưa phải 10 case của CP7
+	@status=0; for cp in cp1 cp2 cp3; do $(PYTHON) tests/$$cp/run.py test || status=1; done; exit $$status
 
-test-restart: ## Kiểm tra dữ liệu, key, model và CDC còn nguyên sau stop rồi up
-	@$(PYTHON) tests/cp2/run.py restart
+test-restart: ## Kiểm tra dữ liệu, key, model, CDC, Gold và chỉ mục còn nguyên sau stop rồi up
+	@$(PYTHON) tests/cp3/run.py restart
 
 test-cdc: ## Chỉ kiểm CP2, chạy được với PROFILES="core data"
 	@status=0; $(PYTHON) tests/cp2/run.py verify || status=1; $(PYTHON) tests/cp2/run.py test || status=1; exit $$status
+
+test-lakehouse: ## Chỉ kiểm CP3, chạy được với PROFILES="core data" (khi đó bỏ qua phần tài liệu)
+	@status=0; $(PYTHON) tests/cp3/run.py verify || status=1; $(PYTHON) tests/cp3/run.py test || status=1; exit $$status
+
+test-recovery: ## Diễn tập lỗi giữa chừng của CP3, có dừng dịch vụ trong lúc chạy
+	@$(PYTHON) tests/cp3/run.py recovery
 
 test-snapshot: ## So snapshot với PostgreSQL. Chỉ đúng ngay sau lần up đầu tiên
 	@$(PYTHON) tests/cp2/run.py first

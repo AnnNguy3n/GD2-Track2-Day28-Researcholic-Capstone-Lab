@@ -85,11 +85,16 @@ class KafkaSource:
             for message in self.consumer.consume(min(500, limit - len(records)), timeout=1.0):
                 error = message.error()
                 if error is None:
-                    if message.offset() < end:
-                        records.append((message.offset(), message.key(), message.value()))
-                        last = message.offset()
+                    # Kafka có thể nhận thêm bản ghi sau khi stable_ranges chốt end.
+                    # Không đánh dấu các offset ngoài [start, end) là đã xử lý.
+                    if message.offset() >= end:
+                        last = end - 1
+                        break
+                    records.append((message.offset(), message.key(), message.value()))
+                    last = message.offset()
                 elif error.code() == KafkaError._PARTITION_EOF:
-                    last = max(last, message.offset() - 1) if message.offset() != OFFSET_INVALID else last
+                    if message.offset() != OFFSET_INVALID:
+                        last = max(last, min(end, message.offset()) - 1)
                 else:
                     raise KafkaException(error)
         self.consumer.unassign()

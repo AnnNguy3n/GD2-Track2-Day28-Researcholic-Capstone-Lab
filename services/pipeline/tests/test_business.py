@@ -26,6 +26,28 @@ class Business(unittest.TestCase):
         self.assertEqual((latest["cdc_kind"], latest["cdc_delay_seconds"]), ("snapshot", None))
         self.assertEqual(set(self.p.serving), {"C-1", "C-2", "C-3"})
 
+    def test_failure_after_serving_before_manifest(self):
+        previous = self.p.latest()
+        self.p.kafka.send(ACCOUNTS, "u", account(1, 300_000_000))
+        put = self.p.lake.put
+
+        def fail_latest(path, value):
+            if path == "manifests/latest.json":
+                raise OSError("Không ghi được manifest")
+            return put(path, value)
+
+        with patch.object(self.p.lake, "put", fail_latest), self.assertRaises(OSError):
+            self.p.dag()
+        self.assertEqual(self.p.latest(), previous)
+        self.assertEqual(self.p.serving["C-1"]["credit_vnd"], 300_000_000)
+        version = self.p.serving["C-1"]["gold_version"]
+        self.assertGreater(version, previous["gold_version"])
+        retry = self.p.dag()
+        self.assertFalse(retry["bronze"]["changed"])
+        self.assertTrue(retry["bronze"]["pending"])
+        self.assertEqual(self.p.latest()["gold_version"], version)
+        self.assertEqual(self.p.facts()["C-1"]["credit_vnd"], 300_000_000)
+
     def test_join_does_not_multiply(self):
         facts = self.p.facts()
         # C-1 có 2 đơn confirmed, 1 đơn paid và 3 yêu cầu submitted.
