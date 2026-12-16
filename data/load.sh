@@ -11,6 +11,10 @@ sql() { psql -X -qAt -v ON_ERROR_STOP=1 "$@"; }
 cd /seed-data
 sha256sum --check --strict --quiet SHA256SUMS || fail "tệp dữ liệu không khớp SHA256SUMS. Sinh lại bằng make seed-data."
 seed=$(cat SEED)
+if [[ -n ${DATA_SEED:-} ]]; then
+    [[ $DATA_SEED =~ ^[0-9]{1,18}$ ]] || fail "DATA_SEED phải có từ 1 đến 18 chữ số"
+    DATA_SEED=$((10#$DATA_SEED))
+fi
 checksum=$(sha256sum SHA256SUMS | cut -d' ' -f1)
 [ -z "${DATA_SEED:-}" ] || [ "$DATA_SEED" = "$seed" ] || fail "DATA_SEED=$DATA_SEED nhưng tệp dữ liệu thuộc seed $seed."
 

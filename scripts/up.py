@@ -1,10 +1,12 @@
-"""make up: sinh .env, tải model, khởi động theo thứ tự phụ thuộc rồi chờ mọi dịch vụ và tác vụ một lần.
+"""make up: sinh .env, dữ liệu mẫu, tải model, khởi động theo thứ tự phụ thuộc rồi chờ mọi dịch vụ và tác vụ một lần.
 
 Không dùng `docker compose up --wait` vì lệnh này có thể treo hoặc báo lỗi khi có tác vụ chạy một lần.
 """
+import argparse
 import os
 import shutil
 import subprocess
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -13,6 +15,7 @@ from common import LLM_ENV_FILE, PROFILES, ROOT, compose, containers, die, http,
 from init_env import ensure_env
 
 CONFIG_DIR = ROOT / "config"
+SEED_DIR = ROOT / ".work" / "seed-data"
 TIMEOUT = int(os.environ.get("UP_TIMEOUT", "600"))
 # Kiểm từ máy host, bổ sung cho healthcheck bên trong container.
 HOST_PROBES = {
@@ -77,6 +80,32 @@ def restart_changed(services):
             compose("restart", name, capture_output=True)
 
 
+def stop_stale_connect():
+    """Nếu Kafka chết trong lúc Connect vẫn chạy, Debezium giữ lại phiên đọc WAL cũ và task mới bị kẹt dù báo RUNNING.
+    Dừng Connect ở đây để `compose up` mở lại nó sau khi Kafka sẵn sàng. Offset nằm trong Kafka nên không mất gì."""
+    found = containers()
+    kafka, connect = found.get("kafka"), found.get("connect")
+    if not connect or connect["status"] != "running":
+        return
+    if not kafka or kafka["status"] != "running" or datetime.fromisoformat(kafka["started"]) > datetime.fromisoformat(connect["started"]):
+        print("      connect: Kafka đã dừng hoặc mới khởi động lại, mở lại Connect")
+        compose("stop", "connect", capture_output=True)
+
+
+def ensure_dataset():
+    """Sinh lại mỗi lần chạy, vì cùng seed luôn cho cùng nội dung. Bước nạp tự bỏ qua nếu database đã có dữ liệu."""
+    sys.path.insert(0, str(ROOT / "data"))
+    import generate
+    requested = os.environ.get("DATA_SEED", "").strip()
+    try:
+        seed = generate.parse_seed(requested) if requested else generate.DEFAULT_SEED
+    except argparse.ArgumentTypeError as error:
+        die(f"DATA_SEED không hợp lệ: {error}")
+    os.environ["DATA_SEED"] = str(seed) if requested else ""
+    generate.write(seed, SEED_DIR)
+    return f"tệp của seed {seed}{'' if requested else ' (mặc định)'}, chỉ nạp khi database còn trống"
+
+
 def report_failure(services, states, reason):
     print(f"\nTHẤT BẠI: {reason}")
     for service in services:
@@ -91,12 +120,16 @@ def report_failure(services, states, reason):
 def main():
     check_prerequisites()
     created = ensure_env()
-    print(f"[1/4] .env: sinh mới {len(created)} biến" if created else "[1/4] .env: đã đủ, giữ nguyên")
+    print(f"[1/5] .env: sinh mới {len(created)} biến" if created else "[1/5] .env: đã đủ, giữ nguyên")
+    if {"core", "data"} & set(PROFILES):
+        print(f"[2/5] Dữ liệu mẫu: {ensure_dataset()}")
+    else:
+        print("[2/5] Bỏ qua dữ liệu mẫu (không bật profile core hoặc data)")
     if "agents" in PROFILES:
         from fetch_model import ensure_model
-        print(f"[2/4] Model embedding: {ensure_model()}")
+        print(f"[3/5] Model embedding: {ensure_model()}")
     else:
-        print("[2/4] Bỏ qua model embedding (không bật profile agents)")
+        print("[3/5] Bỏ qua model embedding (không bật profile agents)")
 
     selected = ",".join(PROFILES)
     listed = compose("config", "--services", profiles=selected, capture_output=True)
@@ -106,7 +139,7 @@ def main():
     if not services:
         die(f"không có dịch vụ nào thuộc profile: {selected}")
 
-    print(f"[3/4] Khởi động {len(services)} container, profile: {' '.join(PROFILES)}")
+    print(f"[4/5] Khởi động {len(services)} container, profile: {' '.join(PROFILES)}")
     # Tách bước kéo image khỏi thời gian chờ vì tốc độ mạng mỗi máy khác nhau.
     images = compose("config", "--images", profiles=selected, capture_output=True).stdout.split()
     if subprocess.run(["docker", "image", "inspect", *images], capture_output=True).returncode:
@@ -114,6 +147,7 @@ def main():
         if compose("pull", "--policy", "missing", profiles=selected).returncode:
             die("không kéo được image")
     restart_changed(services)
+    stop_stale_connect()
     started = time.monotonic()
     try:
         result = compose("up", "-d", "--quiet-pull", profiles=selected, capture_output=True, timeout=TIMEOUT)
@@ -125,7 +159,7 @@ def main():
         detail = redact(result.stderr.strip())[-1500:] if result else f"quá {TIMEOUT} giây"
         report_failure(services, states, f"docker compose up: {detail}")
 
-    print(f"[4/4] Chờ sẵn sàng (tối đa {TIMEOUT} giây)")
+    print(f"[5/5] Chờ sẵn sàng (tối đa {TIMEOUT} giây)")
     announced = set()
     while True:
         found = containers()

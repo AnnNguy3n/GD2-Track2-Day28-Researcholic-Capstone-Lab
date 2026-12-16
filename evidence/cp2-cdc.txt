@@ -1,0 +1,814 @@
+CP2 — Dữ liệu và CDC
+Máy tích hợp của An, macOS arm64. Hai bản clone local từ 158c86f, áp cùng bản sửa chưa commit.
+Hai project dùng volume mới. Image có sẵn. Python từ .venv của máy tích hợp.
+Các lệnh ghi qua scripts/record.py. Lệnh ở đầu mỗi phần chỉ áp dụng trong project đó.
+SHA-256 của các tệp mã thay đổi so với 158c86f
+2a31804acef2e7ac96b31201579f34d39780809c1b24695b079097a50dfb3a26  Makefile
+2259b97fa85096233006bc90ca75adc3c64aad06f9920d85b401c91b4b3e7111  compose.yaml
+93f58cfd1d83aaa9a3f702e8c33c36da985ce634169101d502ca589ef7a0491f  data/load.sh
+771237d5ede048548001f2a15f722c518e5cd32a0f35be5805ccdd644bf7b4b7  scripts/common.py
+bec5b6d7166d35587be6255f47ebc7f3a7dda2cfa1f225fd3feefe0484ea2c72  scripts/up.py
+2113040e99a92500f708b0060689b32201da46a1bf3745a11ad80d6e8c0d7529  tests/cp1/restart.py
+cea7359c4824c2c3f0e22f8235fbf0d1573a8bd3122658ee3dce7b92d62a07bf  tests/cp2/cdc.py
+b59630a053370ef7207acbade86ef41880b74ca1b635955989b44b03d3583828  tests/cp2/dataset.py
+024de755476fe9b063fda32586147e9ae6203ad3d75205def8a05383bac0f62e  tests/cp2/run.py
+
+A. cp2an-mmqp — core rồi core data, không có .llm.env hoặc model
+====================================================================================================
+Thời điểm : 2026-12-16 13:49:11 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make up PROFILES=core DATA_SEED=028
+----------------------------------------------------------------------------------------------------
+[1/5] .env: sinh mới 30 biến
+[2/5] Dữ liệu mẫu: tệp của seed 28, chỉ nạp khi database còn trống
+[3/5] Bỏ qua model embedding (không bật profile agents)
+[4/5] Khởi động 7 container, profile: core
+[5/5] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ kafka: healthy (7s)
+  ✓ minio: healthy (7s)
+  ✓ minio-init: exited, mã thoát 0 (7s)
+  ✓ postgres: healthy (7s)
+  ✓ postgres-init: exited, mã thoát 0 (7s)
+  ✓ qdrant: healthy (7s)
+  ✓ seed-load: exited, mã thoát 0 (7s)
+SẴN SÀNG: 7 container sau 7 giây
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 8.2 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 13:49:20 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make status
+----------------------------------------------------------------------------------------------------
+SERVICE         TRẠNG THÁI            RAM / GIỚI HẠN          CỔNG HOST
+kafka           running (healthy)     335.7MiB / 1.2GiB       -
+minio           running (healthy)     95.91MiB / 819.2MiB     127.0.0.1:28103, 127.0.0.1:28104
+minio-init      exited (mã 0)         -                       -
+postgres        running (healthy)     70.03MiB / 1GiB         -
+postgres-init   exited (mã 0)         -                       -
+qdrant          running (healthy)     237.4MiB / 1GiB         127.0.0.1:28107
+seed-load       exited (mã 0)         -                       -
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 2.3 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 13:49:22 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make seed-load DATA_SEED=028
+----------------------------------------------------------------------------------------------------
+Seed 28, ghi vào .work/seed-data
+  accounts.csv           200 dòng    23227 byte  sha256 7f63125f0ae26e78e375afb2d4b05181b2858494180ecee5de57874240c7c6f5
+  orders.csv            2000 dòng   103122 byte  sha256 a0fe668bfc7142b3c507d113b51ab6f8fcc81d970b92fca158fd1da6b8106fcb
+  credit_requests.csv    300 dòng    45091 byte  sha256 72945afa7fcd3d2a28c50d4cc51ee3fe436ac1b235059c0dd1ec5d016a364e57
+ Container cp2an-mmqp-postgres-1 Running
+ Container cp2an-mmqp-postgres-1 Waiting
+ Container cp2an-mmqp-postgres-1 Healthy
+ Container cp2an-mmqp-postgres-init-1 Starting
+ Container cp2an-mmqp-postgres-init-1 Started
+ Container cp2an-mmqp-postgres-init-1 Waiting
+ Container cp2an-mmqp-postgres-init-1 Exited
+ Container cp2an-mmqp-seed-load-run-d51ae504900e Creating
+ Container cp2an-mmqp-seed-load-run-d51ae504900e Created
+seed-load: đã có dữ liệu seed 28, không nạp lại
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 1.4 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 13:49:23 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make up PROFILES=core data
+----------------------------------------------------------------------------------------------------
+[1/5] .env: đã đủ, giữ nguyên
+[2/5] Dữ liệu mẫu: tệp của seed 28 (mặc định), chỉ nạp khi database còn trống
+[3/5] Bỏ qua model embedding (không bật profile agents)
+[4/5] Khởi động 9 container, profile: core data
+[5/5] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ connect: healthy (11s)
+  ✓ kafka: healthy (11s)
+  ✓ minio: healthy (11s)
+  ✓ minio-init: exited, mã thoát 0 (11s)
+  ✓ postgres: healthy (11s)
+  ✓ postgres-init: exited, mã thoát 0 (11s)
+  ✓ qdrant: healthy (11s)
+  ✓ seed-load: exited, mã thoát 0 (11s)
+  ✓ register-cdc: exited, mã thoát 0 (31s)
+SẴN SÀNG: 9 container sau 31 giây
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 32.1 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 13:49:56 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make test-snapshot
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP2: first
+
+## Dữ liệu vừa nạp
+  ĐẠT  crm.accounts khớp từng giá trị với bộ sinh | 200 dòng
+  ĐẠT  erp.orders khớp từng giá trị với bộ sinh | 2000 dòng
+  ĐẠT  erp.credit_requests khớp từng giá trị với bộ sinh | 300 dòng
+
+## Snapshot lần đầu
+  ĐẠT  vin.crm.accounts: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 200 dòng, Kafka {'r': 200}
+  ĐẠT  vin.crm.accounts: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.crm.accounts: đúng bảng nguồn | {('capstone', 'crm.accounts')}
+  ĐẠT  vin.crm.accounts: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  vin.erp.orders: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 2000 dòng, Kafka {'r': 2000}
+  ĐẠT  vin.erp.orders: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.erp.orders: đúng bảng nguồn | {('capstone', 'erp.orders')}
+  ĐẠT  vin.erp.orders: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  vin.erp.credit_requests: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 300 dòng, Kafka {'r': 300}
+  ĐẠT  vin.erp.credit_requests: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.erp.credit_requests: đúng bảng nguồn | {('capstone', 'erp.credit_requests')}
+  ĐẠT  vin.erp.credit_requests: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  việc đọc không tạo consumer group nào | 0 group
+
+TỔNG KẾT: 16 đạt, 0 rớt, 0 bỏ qua
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 16.7 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 13:50:12 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make test-cdc
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP2: verify
+
+## Kafka và Connect
+  ĐẠT  kafka healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  kafka đúng image | apache/kafka:3.9.1
+  ĐẠT  kafka mem_limit | 1.20 GiB
+  ĐẠT  kafka cổng host | không publish
+  ĐẠT  kafka mạng | core-net
+  ĐẠT  connect healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  connect đúng image | quay.io/debezium/connect:3.2.0.Final
+  ĐẠT  connect mem_limit | 1.30 GiB
+  ĐẠT  connect cổng host | {'28115': '8083'}
+  ĐẠT  connect mạng | core-net
+  ĐẠT  kafka dùng volume có tên | cp2an-mmqp_kafka-data
+  ĐẠT  RAM cp2an-mmqp-connect-1 dưới giới hạn | 532.5MiB / 1.3GiB (40.00%)
+  ĐẠT  RAM cp2an-mmqp-kafka-1 dưới giới hạn | 485.2MiB / 1.2GiB (39.48%)
+  ĐẠT  Kafka chạy KRaft, nút 1 là controller | LeaderId ['1']
+  ĐẠT  mọi topic có replication factor 1 | 8 topic
+  ĐẠT  day28_connect_configs một partition, dọn theo khóa
+  ĐẠT  day28_connect_offsets một partition, dọn theo khóa
+  ĐẠT  day28_connect_statuses một partition, dọn theo khóa
+  ĐẠT  GET /connectors từ máy host | HTTP 200
+  ĐẠT  Connect có plugin Debezium PostgreSQL | 3.2.0.Final
+  ĐẠT  topic cấu hình của Connect không chứa mật khẩu cdc | Processed a total of 4 messages
+
+## Tác vụ một lần
+  ĐẠT  seed-load thoát mã 0 | exited, mã 0
+  ĐẠT  register-cdc thoát mã 0 | exited, mã 0
+
+## Bảng nguồn và dữ liệu mẫu
+  ĐẠT  cột và kiểu dữ liệu đúng DATA-SPEC | 3 bảng
+  ĐẠT  đủ khóa chính, khóa ngoại, CHECK, UNIQUE | {'crm.accounts:c': 3, 'crm.accounts:p': 1, 'erp.orders:c': 2, 'erp.orders:p': 1, 'erp.orders:f': 1, 'erp.credit_requests:c': 2, 'erp.credit_requests:p': 1, 'erp.credit_requests:u': 1, 'erp.credit_requests:f': 1}
+  ĐẠT  có dấu nạp dữ liệu mẫu | seed 28
+  ĐẠT  lần nạp đủ số dòng của bộ sinh | 200|2000|300
+  ĐẠT  crm.accounts có dữ liệu | 200 dòng hiện tại
+  ĐẠT  erp.orders có dữ liệu | 2000 dòng hiện tại
+  ĐẠT  erp.credit_requests có dữ liệu | 300 dòng hiện tại
+
+## Publication, slot, connector, topic
+  ĐẠT  day28_publication do postgres sở hữu, phát insert, update, delete | t|f|postgres
+  ĐẠT  publication gồm đúng ba bảng nguồn | crm.accounts, erp.credit_requests, erp.orders
+  ĐẠT  không có publication tự sinh | day28_publication
+  ĐẠT  cdc có REPLICATION, không là superuser, không sở hữu bảng nào | t|f, 0 bảng
+  ĐẠT  đúng một slot bền vững, pgoutput, đang hoạt động | day28_slot|pgoutput|f|t|176
+  ĐẠT  WAL bị slot giữ lại dưới 256 MiB | 0.00 MiB
+  ĐẠT  đúng một connector | ["vin-postgres"]
+  ĐẠT  connector RUNNING và task RUNNING | connector RUNNING, task ['RUNNING']
+  ĐẠT  REST API chỉ trả tham chiếu tới mật khẩu
+  ĐẠT  sự kiện heartbeat mới nhất trong Kafka chưa quá 45 giây | 1.6 giây trước
+  ĐẠT  đúng ba topic vin.* | vin.crm.accounts, vin.erp.credit_requests, vin.erp.orders
+  ĐẠT  vin.crm.accounts: snapshot đủ khóa, không trùng | 200 sự kiện op=r, 200 khóa, cần 200
+  ĐẠT  vin.erp.orders: snapshot đủ khóa, không trùng | 2000 sự kiện op=r, 2000 khóa, cần 2000
+  ĐẠT  vin.erp.credit_requests: snapshot đủ khóa, không trùng | 300 sự kiện op=r, 300 khóa, cần 300
+
+TỔNG KẾT: 44 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP2: test
+
+## Bộ sinh dữ liệu
+  ĐẠT  hai lần chạy sinh cùng danh sách tệp | SEED, SHA256SUMS, accounts.csv, credit_requests.csv, orders.csv
+  ĐẠT  seed 28: SEED giống nhau từng byte | 3 byte, sha256 9961d158a7e0e2f990765971a9e490af826c0743b7d603020f34cc8944319fcb
+  ĐẠT  seed 28: SHA256SUMS giống nhau từng byte | 313 byte, sha256 cf135afc3fc911cefa651fd3e46c842c02c261a34c0519af8b8c553e666ce70d
+  ĐẠT  seed 28: accounts.csv giống nhau từng byte | 23227 byte, sha256 7f63125f0ae26e78e375afb2d4b05181b2858494180ecee5de57874240c7c6f5
+  ĐẠT  seed 28: credit_requests.csv giống nhau từng byte | 45091 byte, sha256 72945afa7fcd3d2a28c50d4cc51ee3fe436ac1b235059c0dd1ec5d016a364e57
+  ĐẠT  seed 28: orders.csv giống nhau từng byte | 103122 byte, sha256 a0fe668bfc7142b3c507d113b51ab6f8fcc81d970b92fca158fd1da6b8106fcb
+  ĐẠT  seed 20261216: accounts.csv khác seed 28 | sha256 53529ea4554518a34f8fec74de4568d185ec57de0fc3c0cf5e14f0f7d0fc8900
+  ĐẠT  seed 20261216: orders.csv khác seed 28 | sha256 89780c3e9bf9e5edfc82b55b0279740148cccefbeac1d814367a3044ab1c5764
+  ĐẠT  seed 20261216: credit_requests.csv khác seed 28 | sha256 d5597da8636030cbf21ee25a067af4c99aa12d80e2ba010e204dbe74c229fbf7
+  ĐẠT  seed 28: đủ quy mô tối thiểu | {'accounts': 200, 'orders': 2000, 'credit_requests': 300}
+  ĐẠT  seed 28: id C-<số> không trùng | C-1001 đến C-1200
+  ĐẠT  seed 28: id O-<số> không trùng | O-10001 đến O-12000
+  ĐẠT  seed 28: id R-<số> không trùng | R-1001 đến R-1300
+  ĐẠT  seed 28: đủ 8 vùng | {'Đông Nam Bộ': 48, 'Đồng bằng sông Hồng': 46, 'Đồng bằng sông Cửu Long': 24, 'Duyên hải Nam Trung Bộ': 24, 'Bắc Trung Bộ': 18, 'Đông Bắc Bộ': 16, 'Tây Nguyên': 14, 'Tây Bắc Bộ': 10}
+  ĐẠT  seed 28: tên công ty không trùng, không rỗng
+  ĐẠT  seed 28: accounts.segment đủ và đúng giá trị | {'mid': 56, 'sme': 124, 'enterprise': 20}
+  ĐẠT  seed 28: accounts.status đủ và đúng giá trị | {'active': 170, 'pending': 12, 'paused': 18}
+  ĐẠT  seed 28: orders.status đủ và đúng giá trị | {'paid': 1533, 'confirmed': 340, 'draft': 127}
+  ĐẠT  seed 28: credit_requests.status đủ và đúng giá trị | {'rejected': 90, 'approved': 130, 'submitted': 80}
+  ĐẠT  seed 28: hạn mức không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 28: mức đề nghị không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 28: mọi số tiền là bội của 1 triệu | từ 3 đến 10000 triệu
+  ĐẠT  seed 28: khóa ngoại đều tồn tại | 0 mồ côi
+  ĐẠT  seed 28: idempotency_key duy nhất, dài 8 đến 80 ký tự
+  ĐẠT  seed 20261216: đủ quy mô tối thiểu | {'accounts': 200, 'orders': 2000, 'credit_requests': 300}
+  ĐẠT  seed 20261216: id C-<số> không trùng | C-1001 đến C-1200
+  ĐẠT  seed 20261216: id O-<số> không trùng | O-10001 đến O-12000
+  ĐẠT  seed 20261216: id R-<số> không trùng | R-1001 đến R-1300
+  ĐẠT  seed 20261216: đủ 8 vùng | {'Đông Nam Bộ': 48, 'Đồng bằng sông Hồng': 46, 'Đồng bằng sông Cửu Long': 24, 'Duyên hải Nam Trung Bộ': 24, 'Bắc Trung Bộ': 18, 'Đông Bắc Bộ': 16, 'Tây Nguyên': 14, 'Tây Bắc Bộ': 10}
+  ĐẠT  seed 20261216: tên công ty không trùng, không rỗng
+  ĐẠT  seed 20261216: accounts.segment đủ và đúng giá trị | {'mid': 56, 'sme': 124, 'enterprise': 20}
+  ĐẠT  seed 20261216: accounts.status đủ và đúng giá trị | {'active': 170, 'paused': 18, 'pending': 12}
+  ĐẠT  seed 20261216: orders.status đủ và đúng giá trị | {'paid': 1549, 'confirmed': 351, 'draft': 100}
+  ĐẠT  seed 20261216: credit_requests.status đủ và đúng giá trị | {'approved': 130, 'rejected': 90, 'submitted': 80}
+  ĐẠT  seed 20261216: hạn mức không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 20261216: mức đề nghị không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 20261216: mọi số tiền là bội của 1 triệu | từ 3 đến 10000 triệu
+  ĐẠT  seed 20261216: khóa ngoại đều tồn tại | 0 mồ côi
+  ĐẠT  seed 20261216: idempotency_key duy nhất, dài 8 đến 80 ký tự
+
+## Ràng buộc và quyền trên bảng thật
+  ĐẠT  cho phép hạn mức vượt trần để CP3 kiểm contract
+  ĐẠT  chặn hạn mức âm | ERROR: new row for relation "accounts" violates check constraint "accounts_credit_vnd_check" DETAIL: Failing
+  ĐẠT  chặn phân khúc lạ | ERROR: new row for relation "accounts" violates check constraint "accounts_segment_check" DETAIL: Failing ro
+  ĐẠT  chặn đơn của khách không tồn tại | ERROR: insert or update on table "orders" violates foreign key constraint "orders_account_id_fkey" DETAIL: K
+  ĐẠT  chặn mức đề nghị bằng 0 | ERROR: new row for relation "credit_requests" violates check constraint "credit_requests_requested_vnd_check"
+  ĐẠT  chặn trạng thái yêu cầu lạ | ERROR: new row for relation "credit_requests" violates check constraint "credit_requests_status_check" DETAIL
+  ĐẠT  chặn trùng idempotency_key | ERROR: duplicate key value violates unique constraint "credit_requests_idempotency_key_key" DETAIL: Key (ide
+  ĐẠT  agent_app INSERT được erp.credit_requests thật (đã hoàn tác)
+  ĐẠT  cdc đọc được cả ba bảng thật | 2500 dòng
+  ĐẠT  agent_app đọc được cả ba bảng thật | 2500 dòng
+
+## Bộ nạp, thử trên database tạm
+  ĐẠT  tệp sai checksum: từ chối, không ghi dòng nào | seed-load: LỖI: tệp dữ liệu không khớp SHA256SUMS. Sinh lại bằng make seed-data.
+  ĐẠT  lỗi giữa chừng: hủy cả transaction | psql:/seed/load.sql:4: ERROR: new row for relation "orders" violates check constraint "orders_status_check" seed-load: LỖI: nạp không thành công, toàn bộ transaction đã được hủy
+  ĐẠT  nạp seed 99 vào database trống | seed-load: đã nạp seed 99: 200 khách, 2000 đơn, 300 yêu cầu hạn mức
+  ĐẠT  dữ liệu seed 99 khớp từng giá trị
+  ĐẠT  nạp lại, cùng seed: giữ nguyên dòng đã sửa và đã xóa | seed-load: đã có dữ liệu seed 99, không nạp lại
+  ĐẠT  nạp lại, seed có số 0 ở đầu: giữ nguyên dòng đã sửa và đã xóa | seed-load: đã có dữ liệu seed 99, không nạp lại
+  ĐẠT  nạp lại, không chỉ định seed: giữ nguyên dòng đã sửa và đã xóa | seed-load: đã có dữ liệu seed 99, không nạp lại
+  ĐẠT  nạp seed khác lên dữ liệu đã có: báo lỗi, không đổi gì | seed-load: LỖI: database đang chứa seed 99, không nạp chồng seed 100. Giữ dữ liệu hiện tại: bỏ DATA_SEED hoặc đặt DATA_SEED=99. Muốn seed 100: make stop rồi dựng môi trường riêng bằng COMPOSE_PROJECT_NAME=day28-seed100 make up DATA_SEED=100.
+  ĐẠT  dữ liệu có sẵn nhưng thiếu dấu nạp: báo lỗi kèm số dòng | seed-load: LỖI: bảng nguồn đã có dữ liệu nhưng không có dấu nạp trong public.seed_load (accounts, orders, credit_requests = 200 1999 300). Kiểm tra và xử lý các dòng này trước, script không tự xóa.
+
+## Sự kiện snapshot trong Kafka
+  ĐẠT  vin.crm.accounts: snapshot đủ khóa, không trùng | 200 sự kiện op=r, 200 khóa, cần 200
+  ĐẠT  vin.erp.orders: snapshot đủ khóa, không trùng | 2000 sự kiện op=r, 2000 khóa, cần 2000
+  ĐẠT  vin.erp.credit_requests: snapshot đủ khóa, không trùng | 300 sự kiện op=r, 300 khóa, cần 300
+
+## Đổi hạn mức rồi đọc lại từ Kafka
+  ĐẠT  C-1022 (mid): thấy op=u với hạn mức mới | 650,000,000 thành 660,000,000 VND, offset cuối trước khi sửa 199, transaction 862, sự kiện ở offset 200
+  ĐẠT  đọc được trong 5 giây kể từ lúc gửi UPDATE | 0.403 giây
+  ĐẠT  độ trễ từ lúc commit tới lúc vào Kafka | 161 ms (thời điểm ghi Kafka trừ source.ts_ms)
+  ĐẠT  trả lại hạn mức cũ cũng sinh sự kiện | offset 201
+  ĐẠT  dòng trong PostgreSQL trở về đúng như trước khi thử
+  ĐẠT  việc đọc không tạo consumer group nào | 0 group
+
+## Trùng mã khách
+  ĐẠT  INSERT lỗi không được xóa dòng có sẵn
+
+## Thêm và xóa khách thử
+  ĐẠT  thêm khách: op=c, before rỗng, after đủ dữ liệu | C-997100396, offset 202
+  ĐẠT  xóa khách: op=d, after rỗng, before.id là khóa | offset 203
+  ĐẠT  ngay sau đó là tombstone cùng khóa, giá trị null | offset 204
+
+TỔNG KẾT: 71 đạt, 0 rớt, 0 bỏ qua
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 63.7 giây
+
+B. cp2full-mmqp — core data agents, có .llm.env, tải model mới
+====================================================================================================
+Thời điểm : 2026-12-16 13:49:28 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make seed-data
+----------------------------------------------------------------------------------------------------
+Seed 28, ghi vào .work/seed-data
+  accounts.csv           200 dòng    23227 byte  sha256 7f63125f0ae26e78e375afb2d4b05181b2858494180ecee5de57874240c7c6f5
+  orders.csv            2000 dòng   103122 byte  sha256 a0fe668bfc7142b3c507d113b51ab6f8fcc81d970b92fca158fd1da6b8106fcb
+  credit_requests.csv    300 dòng    45091 byte  sha256 72945afa7fcd3d2a28c50d4cc51ee3fe436ac1b235059c0dd1ec5d016a364e57
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 0.3 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 13:49:28 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make seed-data
+----------------------------------------------------------------------------------------------------
+Seed 28, ghi vào .work/seed-data
+  accounts.csv           200 dòng    23227 byte  sha256 7f63125f0ae26e78e375afb2d4b05181b2858494180ecee5de57874240c7c6f5
+  orders.csv            2000 dòng   103122 byte  sha256 a0fe668bfc7142b3c507d113b51ab6f8fcc81d970b92fca158fd1da6b8106fcb
+  credit_requests.csv    300 dòng    45091 byte  sha256 72945afa7fcd3d2a28c50d4cc51ee3fe436ac1b235059c0dd1ec5d016a364e57
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 0.3 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 13:49:29 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make models
+----------------------------------------------------------------------------------------------------
+Tải 10 tệp (462 MiB) của sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 @ e8f8c211226b
+  ✓ 1_Pooling/config.json
+  ✓ config.json
+  ✓ config_sentence_transformers.json
+  ✓ model.safetensors
+  ✓ modules.json
+  ✓ sentence_bert_config.json
+  ✓ sentencepiece.bpe.model
+  ✓ special_tokens_map.json
+  ✓ tokenizer.json
+  ✓ tokenizer_config.json
+Model embedding: đã tải 10 tệp, đúng SHA-256
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 15.1 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 13:51:20 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make up
+----------------------------------------------------------------------------------------------------
+[1/5] .env: sinh mới 30 biến
+[2/5] Dữ liệu mẫu: tệp của seed 28 (mặc định), chỉ nạp khi database còn trống
+[3/5] Model embedding: đã đủ 10 tệp, không tải lại
+[4/5] Khởi động 12 container, profile: core data agents
+[5/5] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ connect: healthy (28s)
+  ✓ kafka: healthy (28s)
+  ✓ litellm: healthy (28s)
+  ✓ minio: healthy (28s)
+  ✓ minio-init: exited, mã thoát 0 (28s)
+  ✓ postgres: healthy (28s)
+  ✓ postgres-init: exited, mã thoát 0 (28s)
+  ✓ qdrant: healthy (28s)
+  ✓ seed-load: exited, mã thoát 0 (28s)
+  ✓ litellm-init: exited, mã thoát 0 (30s)
+  ✓ vllm-embedding: healthy (37s)
+  ✓ register-cdc: exited, mã thoát 0 (39s)
+SẴN SÀNG: 12 container sau 39 giây
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 40.2 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 13:52:00 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make test-snapshot
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP2: first
+
+## Dữ liệu vừa nạp
+  ĐẠT  crm.accounts khớp từng giá trị với bộ sinh | 200 dòng
+  ĐẠT  erp.orders khớp từng giá trị với bộ sinh | 2000 dòng
+  ĐẠT  erp.credit_requests khớp từng giá trị với bộ sinh | 300 dòng
+
+## Snapshot lần đầu
+  ĐẠT  vin.crm.accounts: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 200 dòng, Kafka {'r': 200}
+  ĐẠT  vin.crm.accounts: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.crm.accounts: đúng bảng nguồn | {('capstone', 'crm.accounts')}
+  ĐẠT  vin.crm.accounts: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  vin.erp.orders: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 2000 dòng, Kafka {'r': 2000}
+  ĐẠT  vin.erp.orders: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.erp.orders: đúng bảng nguồn | {('capstone', 'erp.orders')}
+  ĐẠT  vin.erp.orders: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  vin.erp.credit_requests: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 300 dòng, Kafka {'r': 300}
+  ĐẠT  vin.erp.credit_requests: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.erp.credit_requests: đúng bảng nguồn | {('capstone', 'erp.credit_requests')}
+  ĐẠT  vin.erp.credit_requests: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  việc đọc không tạo consumer group nào | 0 group
+
+TỔNG KẾT: 16 đạt, 0 rớt, 0 bỏ qua
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 16.9 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 13:52:17 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make db-init
+----------------------------------------------------------------------------------------------------
+ Container cp2full-mmqp-postgres-1 Running
+ Container cp2full-mmqp-postgres-1 Waiting
+ Container cp2full-mmqp-postgres-1 Healthy
+ Container cp2full-mmqp-postgres-init-run-73a034874296 Creating
+ Container cp2full-mmqp-postgres-init-run-73a034874296 Created
+postgres-init: đã áp role, database, bảng nguồn, quyền và publication
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 0.7 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 13:52:18 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make verify
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP1: verify
+
+## Container, mạng, cổng, RAM
+  ĐẠT  postgres healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  postgres đúng image | pgvector/pgvector:pg16
+  ĐẠT  postgres mem_limit | 1.00 GiB
+  ĐẠT  postgres cổng host | không publish
+  ĐẠT  postgres mạng | core-net
+  ĐẠT  minio healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  minio đúng image | pgsty/silo:RELEASE.2026-12-07T07-00-00Z
+  ĐẠT  minio mem_limit | 0.80 GiB
+  ĐẠT  minio cổng host | {'28103': '9000', '28104': '9001'}
+  ĐẠT  minio mạng | core-net
+  ĐẠT  qdrant healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  qdrant đúng image | qdrant/qdrant:v1.20.3
+  ĐẠT  qdrant mem_limit | 1.00 GiB
+  ĐẠT  qdrant cổng host | {'28107': '6333'}
+  ĐẠT  qdrant mạng | core-net
+  ĐẠT  vllm-embedding healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  vllm-embedding đúng image | vllm/vllm-openai-cpu:v0.35.0
+  ĐẠT  vllm-embedding mem_limit | 5.00 GiB
+  ĐẠT  vllm-embedding cổng host | không publish
+  ĐẠT  vllm-embedding mạng | models
+  ĐẠT  litellm healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  litellm đúng image | ghcr.io/berriai/litellm:v1.111.0
+  ĐẠT  litellm mem_limit | 2.00 GiB
+  ĐẠT  litellm cổng host | {'28108': '4000'}
+  ĐẠT  litellm mạng | agents-net, core-net, models
+  ĐẠT  postgres dùng volume có tên | cp2full-mmqp_postgres-data
+  ĐẠT  minio dùng volume có tên | cp2full-mmqp_minio-data
+  ĐẠT  qdrant dùng volume có tên | cp2full-mmqp_qdrant-data
+  ĐẠT  không sinh volume ẩn danh | 4 volume
+  ĐẠT  model mount chỉ đọc
+  ĐẠT  litellm-init thoát mã 0 | exited, mã 0
+  ĐẠT  minio-init thoát mã 0 | exited, mã 0
+  ĐẠT  postgres-init thoát mã 0 | exited, mã 0
+  ĐẠT  chỉ litellm nhận LLM_API_KEY | ['litellm']
+  ĐẠT  RAM cp2full-mmqp-litellm-1 dưới giới hạn | 1020MiB / 2GiB (49.79%)
+  ĐẠT  RAM cp2full-mmqp-minio-1 dưới giới hạn | 91.38MiB / 819.2MiB (11.16%)
+  ĐẠT  RAM cp2full-mmqp-postgres-1 dưới giới hạn | 96.28MiB / 1GiB (9.40%)
+  ĐẠT  RAM cp2full-mmqp-qdrant-1 dưới giới hạn | 235.4MiB / 1GiB (22.99%)
+  ĐẠT  RAM cp2full-mmqp-vllm-embedding-1 dưới giới hạn | 3.439GiB / 5GiB (68.79%)
+
+## Postgres
+  ĐẠT  pg_isready | postgres:5432 - accepting connections
+  ĐẠT  SHOW wal_level = logical | logical
+  ĐẠT  đủ 5 database | agent, airflow, capstone, langfuse, litellm
+  ĐẠT  schema crm, erp, serving
+  ĐẠT  extension vector trong capstone | 1.0.0
+  ĐẠT  7 role, chỉ cdc có REPLICATION, không role nào có quyền quản trị | agent_app|t|f|f agent_state|t|f|f airflow|t|f|f cdc|t|t|f ingest|t|f|f langfuse|t|f|f litellm|t|f|f
+  ĐẠT  cdc đăng nhập capstone
+  ĐẠT  ingest đăng nhập capstone
+  ĐẠT  agent_app đăng nhập capstone
+  ĐẠT  airflow đăng nhập airflow
+  ĐẠT  litellm đăng nhập litellm
+  ĐẠT  langfuse đăng nhập langfuse
+  ĐẠT  agent_state đăng nhập agent
+  ĐẠT  mỗi role chỉ CONNECT được database của mình | agent_app:capstone agent_state:agent airflow:airflow cdc:capstone ingest:capstone langfuse:langfuse litellm:litellm
+
+## MinIO và Qdrant
+  ĐẠT  MinIO API live từ host
+  ĐẠT  MinIO console từ host
+  ĐẠT  đủ ba bucket | artifacts, lake, langfuse
+  ĐẠT  truy cập ẩn danh lake bị chặn | HTTP 403
+  ĐẠT  truy cập ẩn danh artifacts bị chặn | HTTP 403
+  ĐẠT  truy cập ẩn danh langfuse bị chặn | HTTP 403
+  ĐẠT  Qdrant readyz từ host
+  ĐẠT  Qdrant /collections, không có api-key | HTTP 401
+  ĐẠT  Qdrant /collections, api-key sai | HTTP 401
+  ĐẠT  Qdrant /collections, api-key đúng | HTTP 200
+
+## LiteLLM và embedding
+  ĐẠT  /health/liveliness
+  ĐẠT  LiteLLM nối được database | connected
+  ĐẠT  không có key gọi /v1/models trả 401 | HTTP 401
+  ĐẠT  không có key gọi /v1/embeddings trả 401 | HTTP 401
+  ĐẠT  key sai gọi /v1/models trả 401 | HTTP 401
+  ĐẠT  key sai gọi /v1/embeddings trả 401 | HTTP 401
+  ĐẠT  master key khác mọi virtual key
+  ĐẠT  virtual key agent-api | model ['llm'], ngân sách 1.0 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key research-agent | model ['llm'], ngân sách 0.5 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key pipeline | model ['embed'], ngân sách 0.1 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key mcp-knowledge | model ['embed'], ngân sách 0.1 USD, đã dùng 0.000000 USD
+  ĐẠT  mỗi alias đúng một key | agent-api|1 mcp-knowledge|1 pipeline|1 research-agent|1
+
+TỔNG KẾT: 75 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP2: verify
+
+## Kafka và Connect
+  ĐẠT  kafka healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  kafka đúng image | apache/kafka:3.9.1
+  ĐẠT  kafka mem_limit | 1.20 GiB
+  ĐẠT  kafka cổng host | không publish
+  ĐẠT  kafka mạng | core-net
+  ĐẠT  connect healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  connect đúng image | quay.io/debezium/connect:3.2.0.Final
+  ĐẠT  connect mem_limit | 1.30 GiB
+  ĐẠT  connect cổng host | {'28115': '8083'}
+  ĐẠT  connect mạng | core-net
+  ĐẠT  kafka dùng volume có tên | cp2full-mmqp_kafka-data
+  ĐẠT  RAM cp2full-mmqp-connect-1 dưới giới hạn | 818.4MiB / 1.3GiB (61.48%)
+  ĐẠT  RAM cp2full-mmqp-kafka-1 dưới giới hạn | 437.1MiB / 1.2GiB (35.58%)
+  ĐẠT  Kafka chạy KRaft, nút 1 là controller | LeaderId ['1']
+  ĐẠT  mọi topic có replication factor 1 | 8 topic
+  ĐẠT  day28_connect_configs một partition, dọn theo khóa
+  ĐẠT  day28_connect_offsets một partition, dọn theo khóa
+  ĐẠT  day28_connect_statuses một partition, dọn theo khóa
+  ĐẠT  GET /connectors từ máy host | HTTP 200
+  ĐẠT  Connect có plugin Debezium PostgreSQL | 3.2.0.Final
+  ĐẠT  topic cấu hình của Connect không chứa mật khẩu cdc | Processed a total of 4 messages
+
+## Tác vụ một lần
+  ĐẠT  seed-load thoát mã 0 | exited, mã 0
+  ĐẠT  register-cdc thoát mã 0 | exited, mã 0
+
+## Bảng nguồn và dữ liệu mẫu
+  ĐẠT  cột và kiểu dữ liệu đúng DATA-SPEC | 3 bảng
+  ĐẠT  đủ khóa chính, khóa ngoại, CHECK, UNIQUE | {'crm.accounts:c': 3, 'crm.accounts:p': 1, 'erp.orders:c': 2, 'erp.orders:p': 1, 'erp.orders:f': 1, 'erp.credit_requests:c': 2, 'erp.credit_requests:p': 1, 'erp.credit_requests:u': 1, 'erp.credit_requests:f': 1}
+  ĐẠT  có dấu nạp dữ liệu mẫu | seed 28
+  ĐẠT  lần nạp đủ số dòng của bộ sinh | 200|2000|300
+  ĐẠT  crm.accounts có dữ liệu | 200 dòng hiện tại
+  ĐẠT  erp.orders có dữ liệu | 2000 dòng hiện tại
+  ĐẠT  erp.credit_requests có dữ liệu | 300 dòng hiện tại
+
+## Publication, slot, connector, topic
+  ĐẠT  day28_publication do postgres sở hữu, phát insert, update, delete | t|f|postgres
+  ĐẠT  publication gồm đúng ba bảng nguồn | crm.accounts, erp.credit_requests, erp.orders
+  ĐẠT  không có publication tự sinh | day28_publication
+  ĐẠT  cdc có REPLICATION, không là superuser, không sở hữu bảng nào | t|f, 0 bảng
+  ĐẠT  đúng một slot bền vững, pgoutput, đang hoạt động | day28_slot|pgoutput|f|t|55592
+  ĐẠT  WAL bị slot giữ lại dưới 256 MiB | 0.05 MiB
+  ĐẠT  đúng một connector | ["vin-postgres"]
+  ĐẠT  connector RUNNING và task RUNNING | connector RUNNING, task ['RUNNING']
+  ĐẠT  REST API chỉ trả tham chiếu tới mật khẩu
+  ĐẠT  sự kiện heartbeat mới nhất trong Kafka chưa quá 45 giây | 9.5 giây trước
+  ĐẠT  đúng ba topic vin.* | vin.crm.accounts, vin.erp.credit_requests, vin.erp.orders
+  ĐẠT  vin.crm.accounts: snapshot đủ khóa, không trùng | 200 sự kiện op=r, 200 khóa, cần 200
+  ĐẠT  vin.erp.orders: snapshot đủ khóa, không trùng | 2000 sự kiện op=r, 2000 khóa, cần 2000
+  ĐẠT  vin.erp.credit_requests: snapshot đủ khóa, không trùng | 300 sự kiện op=r, 300 khóa, cần 300
+
+TỔNG KẾT: 44 đạt, 0 rớt, 0 bỏ qua
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 38.3 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 13:52:57 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : env SKIP_CHAT=1 make test
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP1: test (chưa phải 10 case chấp nhận của CP7)
+
+## Quyền Postgres, thử bằng role thật
+  ĐẠT  cdc bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  ingest bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  agent_app bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  airflow bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  litellm bị từ chối vào capstone | permission denied for database "capstone" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  langfuse bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  agent_state bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  mật khẩu sai bị từ chối
+  ĐẠT  cdc tạo được logical replication slot | cp1_probe|0/3157E60|00000003-0000015E-1|pgoutput
+  ĐẠT  agent_app không dùng được replication | sender DETAIL: Only roles with the REPLICATION attribute may start a WAL sender process.
+  ĐẠT  LiteLLM tự tạo được bảng trong database của mình | 117 bảng
+  ĐẠT  SQL chạy được khi chưa có bảng nghiệp vụ
+  ĐẠT  trước bước cấp riêng: agent_app chưa INSERT được credit_requests
+  ĐẠT  chạy lại SQL khi đã có bảng
+  ĐẠT  cp1_probe_a15e9a698d: đọc đủ ma trận quyền
+  ĐẠT  cp1_probe_a15e9a698d: agent_app trên crm.accounts | SELECT
+  ĐẠT  cp1_probe_a15e9a698d: cdc trên crm.accounts | SELECT
+  ĐẠT  cp1_probe_a15e9a698d: agent_app trên erp.orders | SELECT
+  ĐẠT  cp1_probe_a15e9a698d: cdc trên erp.orders | SELECT
+  ĐẠT  cp1_probe_a15e9a698d: agent_app trên erp.credit_requests | INSERT, SELECT
+  ĐẠT  cp1_probe_a15e9a698d: cdc trên erp.credit_requests | SELECT
+  ĐẠT  cdc được: SELECT * FROM crm.accounts
+  ĐẠT  cdc được: SELECT * FROM erp.orders
+  ĐẠT  cdc KHÔNG được: INSERT INTO crm.accounts VALUES ('C-2', 1)
+  ĐẠT  cdc KHÔNG được: SELECT * FROM serving.account_features
+  ĐẠT  ingest được: INSERT INTO serving.account_features VALUES ('C-1', '[1,2,3]')
+  ĐẠT  ingest được: DELETE FROM serving.account_features WHERE account_id = 'C-9'
+  ĐẠT  ingest KHÔNG được: SELECT * FROM crm.accounts
+  ĐẠT  ingest KHÔNG được: INSERT INTO erp.credit_requests VALUES ('R-9', 'k9')
+  ĐẠT  agent_app được: SELECT * FROM crm.accounts
+  ĐẠT  agent_app được: SELECT * FROM erp.orders
+  ĐẠT  agent_app được: SELECT embedding <-> '[1,2,3]' FROM serving.account_features
+  ĐẠT  agent_app được: INSERT INTO erp.credit_requests VALUES ('R-2', 'k2') ON CONFLI
+  ĐẠT  agent_app được: INSERT INTO erp.credit_requests VALUES ('R-2', 'k2') ON CONFLI
+  ĐẠT  agent_app KHÔNG được: UPDATE erp.credit_requests SET id = 'R-3'
+  ĐẠT  agent_app KHÔNG được: DELETE FROM erp.credit_requests
+  ĐẠT  agent_app KHÔNG được: INSERT INTO erp.orders VALUES ('O-2', 1)
+  ĐẠT  agent_app KHÔNG được: UPDATE crm.accounts SET credit_vnd = 2
+  ĐẠT  agent_app KHÔNG được: INSERT INTO serving.account_features VALUES ('C-3', NULL)
+  ĐẠT  agent_app KHÔNG được: CREATE TABLE erp.x (id int)
+  ĐẠT  agent_app KHÔNG được: CREATE TABLE public.x (id int)
+  ĐẠT  gửi lại cùng idempotency_key vẫn một dòng | 1 dòng
+  ĐẠT  capstone: đọc đủ ma trận quyền
+  ĐẠT  capstone: agent_app trên crm.accounts | SELECT
+  ĐẠT  capstone: cdc trên crm.accounts | SELECT
+  ĐẠT  capstone: agent_app trên erp.orders | SELECT
+  ĐẠT  capstone: cdc trên erp.orders | SELECT
+  ĐẠT  capstone: agent_app trên erp.credit_requests | INSERT, SELECT
+  ĐẠT  capstone: cdc trên erp.credit_requests | SELECT
+
+## MinIO đọc ghi
+  ĐẠT  ghi object
+  ĐẠT  đọc lại đúng nội dung
+  ĐẠT  đọc object ẩn danh bị chặn | HTTP 403
+  ĐẠT  mật khẩu sai bị từ chối
+
+## Qdrant đọc ghi
+  ĐẠT  tạo collection 384 chiều | HTTP 200
+  ĐẠT  ghi điểm
+  ĐẠT  truy vấn trả đúng điểm gần nhất | HTTP 200
+  ĐẠT  ghi không có api-key bị từ chối | HTTP 401
+
+## Cô lập mạng
+  ĐẠT  postgres không tới được vllm-embedding
+  ĐẠT  đối chứng: postgres tới được qdrant
+  ĐẠT  vllm-embedding không ra được Internet | curl: (6) Could not resolve host: huggingface.co
+  ĐẠT  litellm tới được vllm-embedding
+
+## Embedding qua LiteLLM
+  ĐẠT  POST /v1/embeddings, 3 câu tiếng Việt | HTTP 200
+  ĐẠT  đúng số vector | 3
+  ĐẠT  mỗi vector 384 chiều | [384, 384, 384]
+  ĐẠT  mọi giá trị hữu hạn và khác 0
+  ĐẠT  câu cùng nghĩa gần hơn câu khác nghĩa | 0.536 so với -0.022
+  ĐẠT  key mcp-knowledge cho cùng vector với pipeline | HTTP 200
+  ĐẠT  embed có bản ghi spend, chi phí 0 | 41 token, chờ 11 giây
+  ĐẠT  spend gắn đúng virtual key
+
+## Virtual key và ngân sách
+  ĐẠT  key chỉ dùng embed không gọi được llm | HTTP 403
+  ĐẠT  virtual key không tạo được key khác | HTTP 401
+  ĐẠT  tạo key tạm để thử ngân sách | HTTP 200
+  ĐẠT  vượt ngân sách thì bị chặn | HTTP 422, budget_exceeded
+  ĐẠT  xóa key tạm
+
+## Chat qua alias llm
+  BỎ QUA chat thật qua alias llm | SKIP_CHAT=1
+
+## Metrics
+  ĐẠT  /metrics/ có chuỗi litellm_* | 54 tên, ví dụ litellm_accounting_batch_deliveries, litellm_accounting_batch_seconds_bucket, litellm_accounting_batch_seconds_count
+  ĐẠT  /metrics/ có số liệu của alias embed
+  ĐẠT  /metrics/ không lộ bí mật | []
+
+TỔNG KẾT: 77 đạt, 0 rớt, 1 bỏ qua
+  CHƯA KIỂM: chat thật qua alias llm
+KIỂM TRA CP2: test
+
+## Bộ sinh dữ liệu
+  ĐẠT  hai lần chạy sinh cùng danh sách tệp | SEED, SHA256SUMS, accounts.csv, credit_requests.csv, orders.csv
+  ĐẠT  seed 28: SEED giống nhau từng byte | 3 byte, sha256 9961d158a7e0e2f990765971a9e490af826c0743b7d603020f34cc8944319fcb
+  ĐẠT  seed 28: SHA256SUMS giống nhau từng byte | 313 byte, sha256 cf135afc3fc911cefa651fd3e46c842c02c261a34c0519af8b8c553e666ce70d
+  ĐẠT  seed 28: accounts.csv giống nhau từng byte | 23227 byte, sha256 7f63125f0ae26e78e375afb2d4b05181b2858494180ecee5de57874240c7c6f5
+  ĐẠT  seed 28: credit_requests.csv giống nhau từng byte | 45091 byte, sha256 72945afa7fcd3d2a28c50d4cc51ee3fe436ac1b235059c0dd1ec5d016a364e57
+  ĐẠT  seed 28: orders.csv giống nhau từng byte | 103122 byte, sha256 a0fe668bfc7142b3c507d113b51ab6f8fcc81d970b92fca158fd1da6b8106fcb
+  ĐẠT  seed 20261216: accounts.csv khác seed 28 | sha256 53529ea4554518a34f8fec74de4568d185ec57de0fc3c0cf5e14f0f7d0fc8900
+  ĐẠT  seed 20261216: orders.csv khác seed 28 | sha256 89780c3e9bf9e5edfc82b55b0279740148cccefbeac1d814367a3044ab1c5764
+  ĐẠT  seed 20261216: credit_requests.csv khác seed 28 | sha256 d5597da8636030cbf21ee25a067af4c99aa12d80e2ba010e204dbe74c229fbf7
+  ĐẠT  seed 28: đủ quy mô tối thiểu | {'accounts': 200, 'orders': 2000, 'credit_requests': 300}
+  ĐẠT  seed 28: id C-<số> không trùng | C-1001 đến C-1200
+  ĐẠT  seed 28: id O-<số> không trùng | O-10001 đến O-12000
+  ĐẠT  seed 28: id R-<số> không trùng | R-1001 đến R-1300
+  ĐẠT  seed 28: đủ 8 vùng | {'Đông Nam Bộ': 48, 'Đồng bằng sông Hồng': 46, 'Đồng bằng sông Cửu Long': 24, 'Duyên hải Nam Trung Bộ': 24, 'Bắc Trung Bộ': 18, 'Đông Bắc Bộ': 16, 'Tây Nguyên': 14, 'Tây Bắc Bộ': 10}
+  ĐẠT  seed 28: tên công ty không trùng, không rỗng
+  ĐẠT  seed 28: accounts.segment đủ và đúng giá trị | {'mid': 56, 'sme': 124, 'enterprise': 20}
+  ĐẠT  seed 28: accounts.status đủ và đúng giá trị | {'active': 170, 'pending': 12, 'paused': 18}
+  ĐẠT  seed 28: orders.status đủ và đúng giá trị | {'paid': 1533, 'confirmed': 340, 'draft': 127}
+  ĐẠT  seed 28: credit_requests.status đủ và đúng giá trị | {'rejected': 90, 'approved': 130, 'submitted': 80}
+  ĐẠT  seed 28: hạn mức không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 28: mức đề nghị không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 28: mọi số tiền là bội của 1 triệu | từ 3 đến 10000 triệu
+  ĐẠT  seed 28: khóa ngoại đều tồn tại | 0 mồ côi
+  ĐẠT  seed 28: idempotency_key duy nhất, dài 8 đến 80 ký tự
+  ĐẠT  seed 20261216: đủ quy mô tối thiểu | {'accounts': 200, 'orders': 2000, 'credit_requests': 300}
+  ĐẠT  seed 20261216: id C-<số> không trùng | C-1001 đến C-1200
+  ĐẠT  seed 20261216: id O-<số> không trùng | O-10001 đến O-12000
+  ĐẠT  seed 20261216: id R-<số> không trùng | R-1001 đến R-1300
+  ĐẠT  seed 20261216: đủ 8 vùng | {'Đông Nam Bộ': 48, 'Đồng bằng sông Hồng': 46, 'Đồng bằng sông Cửu Long': 24, 'Duyên hải Nam Trung Bộ': 24, 'Bắc Trung Bộ': 18, 'Đông Bắc Bộ': 16, 'Tây Nguyên': 14, 'Tây Bắc Bộ': 10}
+  ĐẠT  seed 20261216: tên công ty không trùng, không rỗng
+  ĐẠT  seed 20261216: accounts.segment đủ và đúng giá trị | {'mid': 56, 'sme': 124, 'enterprise': 20}
+  ĐẠT  seed 20261216: accounts.status đủ và đúng giá trị | {'active': 170, 'paused': 18, 'pending': 12}
+  ĐẠT  seed 20261216: orders.status đủ và đúng giá trị | {'paid': 1549, 'confirmed': 351, 'draft': 100}
+  ĐẠT  seed 20261216: credit_requests.status đủ và đúng giá trị | {'approved': 130, 'rejected': 90, 'submitted': 80}
+  ĐẠT  seed 20261216: hạn mức không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 20261216: mức đề nghị không vượt trần phân khúc | 0 vi phạm
+  ĐẠT  seed 20261216: mọi số tiền là bội của 1 triệu | từ 3 đến 10000 triệu
+  ĐẠT  seed 20261216: khóa ngoại đều tồn tại | 0 mồ côi
+  ĐẠT  seed 20261216: idempotency_key duy nhất, dài 8 đến 80 ký tự
+
+## Ràng buộc và quyền trên bảng thật
+  ĐẠT  cho phép hạn mức vượt trần để CP3 kiểm contract
+  ĐẠT  chặn hạn mức âm | ERROR: new row for relation "accounts" violates check constraint "accounts_credit_vnd_check" DETAIL: Failing
+  ĐẠT  chặn phân khúc lạ | ERROR: new row for relation "accounts" violates check constraint "accounts_segment_check" DETAIL: Failing ro
+  ĐẠT  chặn đơn của khách không tồn tại | ERROR: insert or update on table "orders" violates foreign key constraint "orders_account_id_fkey" DETAIL: K
+  ĐẠT  chặn mức đề nghị bằng 0 | ERROR: new row for relation "credit_requests" violates check constraint "credit_requests_requested_vnd_check"
+  ĐẠT  chặn trạng thái yêu cầu lạ | ERROR: new row for relation "credit_requests" violates check constraint "credit_requests_status_check" DETAIL
+  ĐẠT  chặn trùng idempotency_key | ERROR: duplicate key value violates unique constraint "credit_requests_idempotency_key_key" DETAIL: Key (ide
+  ĐẠT  agent_app INSERT được erp.credit_requests thật (đã hoàn tác)
+  ĐẠT  cdc đọc được cả ba bảng thật | 2500 dòng
+  ĐẠT  agent_app đọc được cả ba bảng thật | 2500 dòng
+
+## Bộ nạp, thử trên database tạm
+  ĐẠT  tệp sai checksum: từ chối, không ghi dòng nào | seed-load: LỖI: tệp dữ liệu không khớp SHA256SUMS. Sinh lại bằng make seed-data.
+  ĐẠT  lỗi giữa chừng: hủy cả transaction | psql:/seed/load.sql:4: ERROR: new row for relation "orders" violates check constraint "orders_status_check" seed-load: LỖI: nạp không thành công, toàn bộ transaction đã được hủy
+  ĐẠT  nạp seed 99 vào database trống | seed-load: đã nạp seed 99: 200 khách, 2000 đơn, 300 yêu cầu hạn mức
+  ĐẠT  dữ liệu seed 99 khớp từng giá trị
+  ĐẠT  nạp lại, cùng seed: giữ nguyên dòng đã sửa và đã xóa | seed-load: đã có dữ liệu seed 99, không nạp lại
+  ĐẠT  nạp lại, seed có số 0 ở đầu: giữ nguyên dòng đã sửa và đã xóa | seed-load: đã có dữ liệu seed 99, không nạp lại
+  ĐẠT  nạp lại, không chỉ định seed: giữ nguyên dòng đã sửa và đã xóa | seed-load: đã có dữ liệu seed 99, không nạp lại
+  ĐẠT  nạp seed khác lên dữ liệu đã có: báo lỗi, không đổi gì | seed-load: LỖI: database đang chứa seed 99, không nạp chồng seed 100. Giữ dữ liệu hiện tại: bỏ DATA_SEED hoặc đặt DATA_SEED=99. Muốn seed 100: make stop rồi dựng môi trường riêng bằng COMPOSE_PROJECT_NAME=day28-seed100 make up DATA_SEED=100.
+  ĐẠT  dữ liệu có sẵn nhưng thiếu dấu nạp: báo lỗi kèm số dòng | seed-load: LỖI: bảng nguồn đã có dữ liệu nhưng không có dấu nạp trong public.seed_load (accounts, orders, credit_requests = 200 1999 300). Kiểm tra và xử lý các dòng này trước, script không tự xóa.
+
+## Sự kiện snapshot trong Kafka
+  ĐẠT  vin.crm.accounts: snapshot đủ khóa, không trùng | 200 sự kiện op=r, 200 khóa, cần 200
+  ĐẠT  vin.erp.orders: snapshot đủ khóa, không trùng | 2000 sự kiện op=r, 2000 khóa, cần 2000
+  ĐẠT  vin.erp.credit_requests: snapshot đủ khóa, không trùng | 300 sự kiện op=r, 300 khóa, cần 300
+
+## Đổi hạn mức rồi đọc lại từ Kafka
+  ĐẠT  C-1130 (sme): thấy op=u với hạn mức mới | 170,000,000 thành 180,000,000 VND, offset cuối trước khi sửa 199, transaction 1952, sự kiện ở offset 200
+  ĐẠT  đọc được trong 5 giây kể từ lúc gửi UPDATE | 0.566 giây
+  ĐẠT  độ trễ từ lúc commit tới lúc vào Kafka | 322 ms (thời điểm ghi Kafka trừ source.ts_ms)
+  ĐẠT  trả lại hạn mức cũ cũng sinh sự kiện | offset 201
+  ĐẠT  dòng trong PostgreSQL trở về đúng như trước khi thử
+  ĐẠT  việc đọc không tạo consumer group nào | 0 group
+
+## Trùng mã khách
+  ĐẠT  INSERT lỗi không được xóa dòng có sẵn
+
+## Thêm và xóa khách thử
+  ĐẠT  thêm khách: op=c, before rỗng, after đủ dữ liệu | C-912294590, offset 202
+  ĐẠT  xóa khách: op=d, after rỗng, before.id là khóa | offset 203
+  ĐẠT  ngay sau đó là tombstone cùng khóa, giá trị null | offset 204
+
+TỔNG KẾT: 71 đạt, 0 rớt, 0 bỏ qua
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 55.7 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 13:53:52 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make status
+----------------------------------------------------------------------------------------------------
+SERVICE         TRẠNG THÁI            RAM / GIỚI HẠN          CỔNG HOST
+connect         running (healthy)     827.1MiB / 1.3GiB       127.0.0.1:28115
+kafka           running (healthy)     637.4MiB / 1.2GiB       -
+litellm         running (healthy)     1.002GiB / 2GiB         127.0.0.1:28108
+litellm-init    exited (mã 0)         -                       -
+minio           running (healthy)     94.51MiB / 819.2MiB     127.0.0.1:28103, 127.0.0.1:28104
+minio-init      exited (mã 0)         -                       -
+postgres        running (healthy)     111.2MiB / 1GiB         -
+postgres-init   exited (mã 0)         -                       -
+qdrant          running (healthy)     270.1MiB / 1GiB         127.0.0.1:28107
+register-cdc    exited (mã 0)         -                       -
+seed-load       exited (mã 0)         -                       -
+vllm-embedding  running (healthy)     3.441GiB / 5GiB         -
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 2.3 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 13:53:55 +0700
+Mã nguồn  : integration-cp2 @ 158c86f (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile;  M compose.yaml;  M data/load.sh;  M scripts/common.py;  M scripts/up.py;  M tests/cp1/restart.py;  M tests/cp2/cdc.py;  M tests/cp2/dataset.py; ?? tests/cp2/run.py)
+Lệnh      : make test-restart
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP2: restart
+
+## Giữ trạng thái sau stop rồi up
+  ĐẠT  ghi dữ liệu đánh dấu vào Postgres, MinIO, Qdrant | [True, True, True, True]
+  ĐẠT  có đủ dữ liệu để so sánh | {'.env': 64, 'virtual key': 418, 'bucket': 3, 'tệp model': 10, 'volume': 4, 'role và database': 205, 'từng dòng của ba bảng nguồn': 156, 'dấu nạp dữ liệu mẫu': 113, 'quyền trên ba bảng nguồn': 225, 'publication và slot': 44, 'cấu hình connector': 1069, 'số sự kiện trong từng topic vin.*': 3}
+  ĐẠT  make up khi hệ đang chạy | SẴN SÀNG: 12 container sau 10 giây
+  ĐẠT  up lần hai không đổi .env
+  ĐẠT  up lần hai không đổi virtual key
+  ĐẠT  up lần hai không đổi bucket
+  ĐẠT  up lần hai không đổi tệp model
+  ĐẠT  up lần hai không đổi volume
+  ĐẠT  up lần hai không đổi role và database
+  ĐẠT  up lần hai không đổi từng dòng của ba bảng nguồn
+  ĐẠT  up lần hai không đổi dấu nạp dữ liệu mẫu
+  ĐẠT  up lần hai không đổi quyền trên ba bảng nguồn
+  ĐẠT  up lần hai không đổi publication và slot
+  ĐẠT  up lần hai không đổi cấu hình connector
+  ĐẠT  up lần hai không đổi số sự kiện trong từng topic vin.*
+  ĐẠT  make stop
+  ĐẠT  không còn container nào chạy | []
+  ĐẠT  make up sau stop | SẴN SÀNG: 12 container sau 39 giây
+  ĐẠT  stop rồi up không đổi .env
+  ĐẠT  stop rồi up không đổi virtual key
+  ĐẠT  stop rồi up không đổi bucket
+  ĐẠT  stop rồi up không đổi tệp model
+  ĐẠT  stop rồi up không đổi volume
+  ĐẠT  stop rồi up không đổi role và database
+  ĐẠT  stop rồi up không đổi từng dòng của ba bảng nguồn
+  ĐẠT  stop rồi up không đổi dấu nạp dữ liệu mẫu
+  ĐẠT  stop rồi up không đổi quyền trên ba bảng nguồn
+  ĐẠT  stop rồi up không đổi publication và slot
+  ĐẠT  stop rồi up không đổi cấu hình connector
+  ĐẠT  stop rồi up không đổi số sự kiện trong từng topic vin.*
+  ĐẠT  Postgres đọc lại được | còn nguyên
+  ĐẠT  MinIO đọc lại được | còn nguyên
+  ĐẠT  Qdrant đọc lại được | HTTP 200
+  ĐẠT  lần up cuối không nạp lại dữ liệu mẫu | seed-load: đã có dữ liệu seed 28, không nạp lại
+
+## CDC nhận thay đổi mới sau khi dựng lại
+  ĐẠT  C-1149 (sme): thấy op=u với hạn mức mới | 230,000,000 thành 240,000,000 VND, offset cuối trước khi sửa 204, transaction 2002, sự kiện ở offset 205
+  ĐẠT  đọc được trong 5 giây kể từ lúc gửi UPDATE | 0.468 giây
+  ĐẠT  độ trễ từ lúc commit tới lúc vào Kafka | 230 ms (thời điểm ghi Kafka trừ source.ts_ms)
+  ĐẠT  trả lại hạn mức cũ cũng sinh sự kiện | offset 206
+  ĐẠT  dòng trong PostgreSQL trở về đúng như trước khi thử
+  ĐẠT  việc đọc không tạo consumer group nào | 0 group
+
+TỔNG KẾT: 40 đạt, 0 rớt, 0 bỏ qua
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 78.6 giây
