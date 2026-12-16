@@ -1,0 +1,36 @@
+# Gateway duy nhất cho mọi lời gọi model. Tên model và khóa nhà cung cấp lấy từ .llm.env qua biến môi trường.
+model_list:
+  # Đổi model hoặc nhà cung cấp: sửa LLM_MODEL và LLM_API_KEY trong .llm.env rồi chạy make up.
+  - model_name: llm
+    litellm_params:
+      model: os.environ/LLM_MODEL
+      api_key: os.environ/LLM_API_KEY
+      max_retries: 0
+
+  # vLLM chạy nội bộ trên mạng models, không xác thực vì chỉ LiteLLM vào được mạng này.
+  - model_name: embed
+    litellm_params:
+      model: hosted_vllm/embed
+      api_base: http://vllm-embedding:8000/v1
+      api_key: none
+    model_info:
+      mode: embedding
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
+litellm_settings:
+  callbacks: [prometheus]
+  # Bản này mặc định đòi key khi đọc /metrics/. Mở để Prometheus (CP6) không phải giữ key quản trị.
+  # Metrics có tên key và số tiền đã tiêu, không có giá trị key. Cổng chỉ publish trên 127.0.0.1.
+  require_auth_for_metrics_endpoint: false
+  # Nhà cung cấp khác nhau hỗ trợ tham số khác nhau. Bỏ tham số không hỗ trợ thay vì báo lỗi.
+  drop_params: true
+  telemetry: false
+
+router_settings:
+  # Không tự gọi lại để tránh trả tiền nhiều lần cho một yêu cầu lỗi.
+  num_retries: 0
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
