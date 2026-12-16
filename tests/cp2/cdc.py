@@ -113,9 +113,11 @@ class Tail:
 def transaction(sql):
     """Chạy một transaction, trả (mã transaction, thời điểm ngay trước khi gửi lệnh)."""
     sent = time.monotonic()
-    result = admin_sql("capstone", f"BEGIN; {sql}; SELECT 'xid=' || pg_current_xact_id()::xid; COMMIT;")
+    result = admin_sql("capstone", f"BEGIN; {sql} RETURNING 1; SELECT 'xid=' || pg_current_xact_id()::xid; COMMIT;")
     if result.returncode:
         raise RuntimeError(result.stderr.strip()[:300])
+    if result.stdout.splitlines()[:1] != ["1"]:
+        raise RuntimeError("Dòng đã thay đổi hoặc không tồn tại, dừng phép thử CDC")
     return int(next(line for line in result.stdout.splitlines() if line.startswith("xid="))[4:]), sent
 
 
@@ -202,7 +204,9 @@ def test_update(t):
     chosen = random.choice(customers)
     key, old = chosen["id"], chosen["credit_vnd"]
     new = old + 10**7 if old + 10**7 <= SEGMENT_CAP[chosen["segment"]] else old - 10**7
-    original = admin_sql("capstone", f"SELECT updated_at FROM crm.accounts WHERE id = '{key}'").stdout.strip()
+    if not key.startswith("C-") or not key[2:].isascii() or not key[2:].isdigit():
+        raise ValueError("Mã khách không đúng dạng C-<số>")
+    original, version = admin_sql("capstone", f"SELECT updated_at, xmin FROM crm.accounts WHERE id = '{key}'").stdout.strip().split("|")
     groups = consumer_groups()
 
     def matches(xid, credit):
@@ -210,8 +214,9 @@ def test_update(t):
                           and r["value"]["source"]["txId"] == xid and r["value"]["after"]["credit_vnd"] == credit)
 
     with Tail(topic) as tail:
+        xid, sent = transaction(f"UPDATE crm.accounts SET credit_vnd = {new}, updated_at = now() "
+                                f"WHERE id = '{key}' AND credit_vnd = {old} AND xmin = '{version}'")
         try:
-            xid, sent = transaction(f"UPDATE crm.accounts SET credit_vnd = {new}, updated_at = now() WHERE id = '{key}' AND credit_vnd = {old}")
             event = tail.next(matches(xid, new), 60)
             if t.check(f"{key} ({chosen['segment']}): thấy op=u với hạn mức mới", event is not None,
                        f"{old:,} thành {new:,} VND, offset cuối trước khi sửa {tail.start - 1}, transaction {xid}"
@@ -222,7 +227,7 @@ def test_update(t):
                 t.check("độ trễ từ lúc commit tới lúc vào Kafka", 0 <= event["created_ms"] - source <= LIMIT_SECONDS * 1000,
                         f"{event['created_ms'] - source} ms (thời điểm ghi Kafka trừ source.ts_ms)")
         finally:
-            xid, _ = transaction(f"UPDATE crm.accounts SET credit_vnd = {old}, updated_at = '{original}' WHERE id = '{key}' AND credit_vnd = {new}")
+            xid, _ = transaction(f"UPDATE crm.accounts SET credit_vnd = {old}, updated_at = '{original}' WHERE id = '{key}' AND xmin = '{xid}'")
         event = tail.next(matches(xid, old), 60)
         t.check("trả lại hạn mức cũ cũng sinh sự kiện", event is not None, event and f"offset {event['offset']}")
     t.check("dòng trong PostgreSQL trở về đúng như trước khi thử", database_rows("accounts")[key] == chosen)
@@ -234,20 +239,37 @@ def test_insert_delete(t):
     topic, key = TOPICS["accounts"], f"C-{random.randrange(900_000_000, 1_000_000_000)}"
     with Tail(topic) as tail:
         mine = lambda op: lambda r: r["key"] == key and (r["value"] or {}).get("op") == op  # noqa: E731
+        # Chỉ dọn phiên bản dòng vừa tạo thành công, kể cả khi đọc Kafka bị lỗi.
+        xid, _ = transaction("INSERT INTO crm.accounts (id, display_name, region, segment, status, credit_vnd) "
+                             f"VALUES ('{key}', 'Công ty thử CDC', 'Tây Nguyên', 'sme', 'pending', 50000000)")
         try:
-            transaction("INSERT INTO crm.accounts (id, display_name, region, segment, status, credit_vnd) "
-                        f"VALUES ('{key}', 'Công ty thử CDC', 'Tây Nguyên', 'sme', 'pending', 50000000)")
             event = tail.next(mine("c"), 30)
             t.check("thêm khách: op=c, before rỗng, after đủ dữ liệu", event and event["value"]["before"] is None
                     and event["value"]["after"]["display_name"] == "Công ty thử CDC", event and f"{key}, offset {event['offset']}")
         finally:
-            transaction(f"DELETE FROM crm.accounts WHERE id = '{key}'")
+            transaction(f"DELETE FROM crm.accounts WHERE id = '{key}' AND xmin = '{xid}'")
         deleted = tail.next(mine("d"), 30)
         t.check("xóa khách: op=d, after rỗng, before.id là khóa", deleted and deleted["value"]["after"] is None
                 and deleted["value"]["before"]["id"] == key, deleted and f"offset {deleted['offset']}")
         tombstone = tail.next(lambda r: r["key"] == key, 30)
         t.check("ngay sau đó là tombstone cùng khóa, giá trị null", tombstone and tombstone["value"] is None
                 and tombstone["offset"] == deleted["offset"] + 1, tombstone and f"offset {tombstone['offset']}")
+
+
+def test_duplicate(t):
+    """Mô phỏng ID đã có để không mạo hiểm xóa khách thật nếu có lỗi."""
+    from unittest.mock import patch
+
+    with patch.object(sys.modules[__name__], "Tail"), patch.object(
+        sys.modules[__name__], "transaction", side_effect=RuntimeError("trùng khóa")
+    ) as query:
+        try:
+            test_insert_delete(t)
+        except RuntimeError as error:
+            if str(error) != "trùng khóa":
+                raise
+        t.check("INSERT lỗi không được xóa dòng có sẵn", query.call_count == 1
+                and query.call_args.args[0].startswith("INSERT"))
 
 
 def test_live(t):

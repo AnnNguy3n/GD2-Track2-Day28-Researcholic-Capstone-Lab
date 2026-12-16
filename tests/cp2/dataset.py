@@ -217,7 +217,7 @@ def test_loader(t):
             state = lambda: "".join(admin_sql(probe, f"SELECT id, ctid, xmin, x FROM {table} x ORDER BY id").stdout  # noqa: E731
                                     for table in TABLES.values())
             before = state()
-            for label, data, seed in (("cùng seed", "99", "99"), ("không chỉ định seed", "100", "")):
+            for label, data, seed in (("cùng seed", "99", "99"), ("seed có số 0 ở đầu", "99", "0099"), ("không chỉ định seed", "100", "")):
                 code, message = run_loader(probe, folder / data, seed)
                 t.check(f"nạp lại, {label}: giữ nguyên dòng đã sửa và đã xóa", code == 0 and before and before == state(), message)
             code, message = run_loader(probe, folder / "100", "100")

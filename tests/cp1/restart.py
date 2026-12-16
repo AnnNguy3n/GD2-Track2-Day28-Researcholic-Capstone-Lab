@@ -29,7 +29,9 @@ def make(target):
                           capture_output=True, text=True)
 
 
-def run(t):
+def run(t, more=dict):
+    """more: hàm trả thêm các trạng thái không được đổi, để chặng sau dùng lại cùng một lần dừng và dựng lại."""
+    state = lambda: snapshot() | more()  # noqa: E731
     name, headers = unique("cp1_restart").replace("-", "_"), {"api-key": SECRETS["QDRANT_API_KEY"]}
     collection = f"{QDRANT}/collections/{name}"
     try:
@@ -40,12 +42,12 @@ def run(t):
             http("PUT", f"{collection}/points?wait=true", {"points": [{"id": 7, "vector": [1, 2, 3, 4]}]}, headers)[0] == 200,
         ]
         t.check("ghi dữ liệu đánh dấu vào Postgres, MinIO, Qdrant", all(marked), marked)
-        before = snapshot()
+        before = state()
         t.check("có đủ dữ liệu để so sánh", all(before.values()), {k: len(v) for k, v in before.items()})
 
         repeated = make("up")
         t.check("make up khi hệ đang chạy", repeated.returncode == 0, repeated.stdout.strip().splitlines()[-1])
-        after = snapshot()
+        after = state()
         for key in before:
             t.check(f"up lần hai không đổi {key}", before[key] == after[key])
 
@@ -54,7 +56,7 @@ def run(t):
         t.check("không còn container nào chạy", not running, running)
         again = make("up")
         t.check("make up sau stop", again.returncode == 0, again.stdout.strip().splitlines()[-1])
-        after = snapshot()
+        after = state()
         for key in before:
             t.check(f"stop rồi up không đổi {key}", before[key] == after[key])
 

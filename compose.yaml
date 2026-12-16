@@ -1,4 +1,5 @@
-# Hệ Day 28. CP1 có 5 dịch vụ thường trực và 3 tác vụ khởi tạo, CP2 thêm Kafka và Kafka Connect.
+# Hệ Day 28. CP1 có 5 dịch vụ thường trực và 3 tác vụ khởi tạo. CP2 thêm Kafka, Kafka Connect, seed-load và register-cdc.
+# Thứ tự CP2 do depends_on quyết định: postgres-init tạo bảng và quyền -> seed-load nạp dữ liệu -> register-cdc chụp snapshot.
 # Dùng `make up` thay vì gọi thẳng docker compose: script sinh .env, tải model và chờ sẵn sàng.
 name: vin-day28
 
@@ -59,6 +60,30 @@ services:
     mem_limit: 128m
     depends_on:
       postgres: { condition: service_healthy }
+
+  # Nạp dữ liệu mẫu do scripts/up.py sinh sẵn trong .work/seed-data. Đã nạp rồi thì không làm gì.
+  seed-load:
+    <<: *oneshot
+    image: pgvector/pgvector:pg16
+    profiles: [core, data]
+    entrypoint: [bash, /seed/load.sh]
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${PG_ADMIN_PASSWORD:?chạy make init-env}
+      DATA_SEED: ${DATA_SEED:-}
+    volumes:
+      - ./data:/seed:ro
+      - type: bind
+        source: ./.work/seed-data
+        target: /seed-data
+        read_only: true
+        bind: { create_host_path: false }
+    tmpfs: [/var/lib/postgresql/data]
+    networks: [core-net]
+    mem_limit: 128m
+    depends_on:
+      postgres-init: { condition: service_completed_successfully }
 
   minio:
     <<: *service
@@ -203,6 +228,22 @@ services:
       timeout: 5s
       retries: 24
       start_period: 60s
+
+  # Đăng ký connector sau khi dữ liệu đã nạp xong, nhờ vậy snapshot ban đầu có đủ cả ba bảng.
+  register-cdc:
+    <<: *oneshot
+    image: quay.io/debezium/connect:3.2.0.Final
+    profiles: [data]
+    entrypoint: [python3, -u, /config/register.py]
+    environment:
+      CONNECT_URL: http://connect:8083
+    volumes: ["./config/connect:/config:ro"]
+    tmpfs: [/kafka/config, /kafka/data, /kafka/logs]
+    networks: [core-net]
+    mem_limit: 128m
+    depends_on:
+      connect: { condition: service_healthy }
+      seed-load: { condition: service_completed_successfully }
 
   vllm-embedding:
     <<: *service
