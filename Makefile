@@ -15,7 +15,7 @@ init-env: ## Sinh hoặc bổ sung bí mật còn thiếu trong .env
 models: ## Tải model embedding vào ./models (bỏ qua nếu đã đủ)
 	@$(PYTHON) scripts/fetch_model.py
 
-up: ## Dựng hệ thống và chờ sẵn sàng. Một phần: make up PROFILES=core
+up: ## Dựng hệ thống và chờ sẵn sàng. Không cần LLM: make up PROFILES="core data"
 	@$(PYTHON) scripts/up.py
 
 verify: ## Kiểm tra CP1, không gọi API tính phí

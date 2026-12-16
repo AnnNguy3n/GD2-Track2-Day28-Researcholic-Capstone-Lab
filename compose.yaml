@@ -1,4 +1,4 @@
-# Hệ Day 28. CP1 mới có 5 dịch vụ thường trực và 3 tác vụ khởi tạo chạy một lần.
+# Hệ Day 28. CP1 có 5 dịch vụ thường trực và 3 tác vụ khởi tạo, CP2 thêm Kafka và Kafka Connect.
 # Dùng `make up` thay vì gọi thẳng docker compose: script sinh .env, tải model và chờ sẵn sàng.
 name: vin-day28
 
@@ -20,7 +20,7 @@ services:
   postgres:
     <<: *service
     image: pgvector/pgvector:pg16
-    profiles: [core, agents]
+    profiles: [core, data, agents]
     command: [postgres, -c, wal_level=logical]
     environment:
       POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?chạy make init-env}
@@ -39,7 +39,7 @@ services:
   postgres-init:
     <<: *oneshot
     image: pgvector/pgvector:pg16
-    profiles: [core, agents]
+    profiles: [core, data, agents]
     entrypoint: [bash, /config/apply.sh]
     environment:
       PGHOST: postgres
@@ -118,6 +118,91 @@ services:
       timeout: 3s
       retries: 12
       start_period: 20s
+
+  # Một nút vừa là broker vừa là controller (KRaft). Chỉ dịch vụ trong core-net nối được, không mở cổng ra máy.
+  kafka:
+    <<: *service
+    image: apache/kafka:3.9.1
+    profiles: [core, data]
+    environment:
+      # Cố định để broker nhận lại đúng volume cũ. Đây là mã định danh, không phải bí mật.
+      CLUSTER_ID: ZGF5MjgtdmluLWNkYy0wMQ
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@127.0.0.1:9093
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://127.0.0.1:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      # CP3 lưu offset theo topic nên mỗi topic nguồn chỉ có một partition.
+      KAFKA_NUM_PARTITIONS: "1"
+      # Tắt để consumer gõ sai tên không âm thầm tạo topic mới. Connect tự tạo topic của mình qua admin API.
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      # Mặc định Kafka xóa sự kiện sau 7 ngày. Giữ lại để CP3 dựng lại Bronze từ đầu được.
+      KAFKA_LOG_RETENTION_MS: "-1"
+      KAFKA_HEAP_OPTS: -Xms384m -Xmx512m
+    volumes: ["kafka-data:/var/lib/kafka/data"]
+    tmpfs: [/etc/kafka/secrets, /mnt/shared/config]  # hai VOLUME không dùng của image, lý do như postgres-init
+    networks: [core-net]
+    mem_limit: 1.2g
+    stop_grace_period: 30s
+    healthcheck:
+      # Đặt lại heap vì công cụ dòng lệnh cũng đọc KAFKA_HEAP_OPTS của broker.
+      test: [CMD-SHELL, "KAFKA_HEAP_OPTS=-Xmx96m /opt/kafka/bin/kafka-topics.sh --bootstrap-server 127.0.0.1:9092 --list"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 40s
+
+  # Kafka Connect kèm Debezium. Cấu hình connector, offset và trạng thái nằm trong ba topic của Kafka.
+  connect:
+    <<: *service
+    image: quay.io/debezium/connect:3.2.0.Final
+    profiles: [data]
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: day28-connect
+      CONFIG_STORAGE_TOPIC: day28_connect_configs
+      OFFSET_STORAGE_TOPIC: day28_connect_offsets
+      STATUS_STORAGE_TOPIC: day28_connect_statuses
+      CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: "1"
+      CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: "1"
+      CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: "1"
+      CONNECT_OFFSET_STORAGE_PARTITIONS: "1"
+      CONNECT_STATUS_STORAGE_PARTITIONS: "1"
+      # Mặc định của image là 60 giây. Ghi offset thường hơn để ít sự kiện bị gửi lặp nếu container bị tắt đột ngột.
+      OFFSET_FLUSH_INTERVAL_MS: "5000"
+      REST_HOST_NAME: 0.0.0.0
+      ADVERTISED_HOST_NAME: connect
+      # Cấu hình connector chỉ ghi ${env:CDC_PASSWORD}, nên REST API và topic cấu hình không chứa mật khẩu.
+      CDC_PASSWORD: ${CDC_PASSWORD:?chạy make init-env}
+      CONNECT_CONFIG_PROVIDERS: env
+      CONNECT_CONFIG_PROVIDERS_ENV_CLASS: org.apache.kafka.common.config.provider.EnvVarConfigProvider
+      CONNECT_CONFIG_PROVIDERS_ENV_PARAM_ALLOWLIST_PATTERN: CDC_PASSWORD
+      HEAP_OPTS: -Xms256m -Xmx768m
+    ports: ["127.0.0.1:28115:8083"]
+    # Ba VOLUME của image. uid 1001 là người dùng kafka trong image, cần ghi được vào các thư mục này.
+    tmpfs:
+      - /kafka/config:uid=1001,gid=1001,mode=0755
+      - /kafka/data:uid=1001,gid=1001,mode=0755
+      - /kafka/logs:uid=1001,gid=1001,mode=0755
+    networks: [core-net]
+    mem_limit: 1.3g
+    stop_grace_period: 30s
+    depends_on:
+      kafka: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, curl, -fsS, -o, /dev/null, "http://127.0.0.1:8083/connectors"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 60s
 
   vllm-embedding:
     <<: *service
@@ -213,3 +298,4 @@ volumes:
   postgres-data:
   minio-data:
   qdrant-data:
+  kafka-data:
