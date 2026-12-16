@@ -20,6 +20,8 @@ KEYS = {
     "pipeline": ("LITELLM_KEY_PIPELINE", ["embed"], 0.1),
     "mcp-knowledge": ("LITELLM_KEY_MCP_KNOWLEDGE", ["embed"], 0.1),
 }
+# Chỉ agent-api gọi MCP qua gateway. Key khác dùng /mcp sẽ không thấy server nào.
+MCP_SERVERS = {"agent-api": ["mcp_actions", "mcp_data", "mcp_knowledge"]}
 
 
 def call(method, path, body=None):
@@ -33,17 +35,22 @@ def call(method, path, body=None):
         return error.code, {}
 
 
+def matches(info, wanted):
+    servers = sorted((info.get("object_permission") or {}).get("mcp_servers") or [])
+    return servers == wanted["object_permission"]["mcp_servers"] and all(info.get(k) == v for k, v in wanted.items() if k != "object_permission")
+
+
 for alias, (variable, models, budget) in KEYS.items():
-    wanted = {"key_alias": alias, "models": models, "max_budget": budget}
+    wanted = {"key_alias": alias, "models": models, "max_budget": budget, "object_permission": {"mcp_servers": MCP_SERVERS.get(alias, [])}}
     status, found = call("GET", "/key/info?" + urllib.parse.urlencode({"key": os.environ[variable]}))
     if status == 404:
         status, _ = call("POST", "/key/generate", {"key": os.environ[variable], **wanted})
         action = "đã tạo"
-    elif status == 200 and any(found["info"].get(name) != value for name, value in wanted.items()):
+    elif status == 200 and not matches(found["info"], wanted):
         status, _ = call("POST", "/key/update", {"key": os.environ[variable], **wanted})
         action = "đã cập nhật"
     else:
         action = "đã có, giữ nguyên"
     if status != 200:
         sys.exit(f"{alias}: LiteLLM trả HTTP {status}")
-    print(f"{alias}: {action} (model {', '.join(models)}, ngân sách {budget} USD)")
+    print(f"{alias}: {action} (model {', '.join(models)}, ngân sách {budget} USD, MCP: {', '.join(MCP_SERVERS.get(alias, [])) or 'không'})")

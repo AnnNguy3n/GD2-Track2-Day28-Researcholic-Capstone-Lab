@@ -1,0 +1,542 @@
+CP4 — Gateway, MCP và A2A, ngày 16/12/2026
+Mã nguồn: nhánh gateway-cp4, nền a37ccba (bằng origin/main), CÓ THAY ĐỔI CHƯA COMMIT. Toàn bộ mã CP4 trong lần chạy này chưa được commit.
+Máy An, project an-cp4-check, volume mới, seed 28. Model embedding, image dịch vụ và lớp thư viện Python đã có sẵn trên máy.
+Giờ bắt đầu lệnh theo giờ Việt Nam. Mã lượt chạy Airflow và published_at dùng UTC. PYTHON là Python 3 của máy, chỉ dùng thư viện chuẩn.
+Đầu ra thật, đã che bí mật. Phần nào lược bớt thì ghi rõ ở đầu mục.
+Phiên bản: LiteLLM v1.111.0, Python 3.12.16, mcp 2.3.0, a2a-sdk 1.4.1, PyJWT 2.15.1, FastAPI 0.168.1, psycopg 3.3.10. Phiên MCP đàm phán 2025-11-25.
+Mục 1 đến 5 không có lượt chat tính phí nào. Mục 6 gọi LLM thật đúng một lần. Câu trả lời A2A trong mục 3 do tests/cp4/stub_llm.py ghép từ tài liệu tìm được, KHÔNG phải của LLM thật.
+
+====================================================================================================
+1. Dựng hệ lần đầu trên volume trống
+2026-12-16 22:09:14 +0700    make up
+[1/6] .env: đã đủ, giữ nguyên
+[2/6] Dữ liệu mẫu: tệp của seed 28 (mặc định), chỉ nạp khi database còn trống
+[3/6] Model embedding: đã đủ 10 tệp, không tải lại
+[4/6] Khởi động 21 container, profile: core data agents
+[5/6] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ agent-api: healthy (40s)
+  ✓ airflow-init: exited, mã thoát 0 (40s)
+  ✓ connect: healthy (40s)
+  ✓ kafka: healthy (40s)
+  ✓ litellm: healthy (40s)
+  ✓ litellm-init: exited, mã thoát 0 (40s)
+  ✓ mcp-actions: healthy (40s)
+  ✓ mcp-data: healthy (40s)
+  ✓ mcp-knowledge: healthy (40s)
+  ✓ minio: healthy (40s)
+  ✓ minio-init: exited, mã thoát 0 (40s)
+  ✓ pipeline: healthy (40s)
+  ✓ postgres: healthy (40s)
+  ✓ postgres-init: exited, mã thoát 0 (40s)
+  ✓ qdrant: healthy (40s)
+  ✓ register-cdc: exited, mã thoát 0 (40s)
+  ✓ research-agent: healthy (40s)
+  ✓ seed-load: exited, mã thoát 0 (40s)
+  ✓ vllm-embedding: healthy (40s)
+  ✓ airflow: healthy (49s)
+  ✓ scheduler: healthy (56s)
+[6/6] Chờ Airflow chạy DAG (tối đa 300 giây)
+  ✓ policy_documents: 46/46 tài liệu đúng phiên bản trong collection docs (3s)
+  ✓ business_lakehouse: gold_version 0, công bố lúc 2026-12-16T15:10:16.754989+00:00 (7s)
+SẴN SÀNG: 21 container sau 63 giây
+Mã thoát  : 0   Thời lượng: 65.3 giây
+
+====================================================================================================
+2. Kiểm tra cả bốn chặng trên bản đã ghép, trước khi siết bài kiểm quyền của key ở CP4. Lược từng dòng đạt, giữ dòng tổng kết và mọi dòng rớt hoặc bỏ qua
+2026-12-16 22:12:36 +0700    make verify
+KIỂM TRA CP1: verify
+TỔNG KẾT: 75 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP2: verify
+TỔNG KẾT: 44 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP3: verify
+TỔNG KẾT: 81 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP4: verify
+TỔNG KẾT: 125 đạt, 0 rớt, 0 bỏ qua
+Mã thoát  : 0   Thời lượng: 103.7 giây
+
+====================================================================================================
+3. CP4 đầy đủ, không lược. Lượt chạy lại sau khi siết bài kiểm quyền của key, nên giờ chạy muộn hơn mục 4 và 5
+2026-12-16 22:19:34 +0700    SKIP_CHAT=1 make test-gateway
+KIỂM TRA CP4: verify
+
+## Container, mạng và bí mật
+  ĐẠT  agent-api healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  agent-api đúng image | an-cp4-check-agent-api
+  ĐẠT  agent-api mem_limit | 0.50 GiB
+  ĐẠT  agent-api cổng host | {'28101': '8000'}
+  ĐẠT  agent-api mạng | agents-net
+  ĐẠT  research-agent healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  research-agent đúng image | an-cp4-check-research-agent
+  ĐẠT  research-agent mem_limit | 0.38 GiB
+  ĐẠT  research-agent cổng host | {'28111': '8000'}
+  ĐẠT  research-agent mạng | agents-net
+  ĐẠT  mcp-data healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  mcp-data đúng image | an-cp4-check-mcp-data
+  ĐẠT  mcp-data mem_limit | 0.38 GiB
+  ĐẠT  mcp-data cổng host | {'28112': '8000'}
+  ĐẠT  mcp-data mạng | agents-net, core-net
+  ĐẠT  mcp-knowledge healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  mcp-knowledge đúng image | an-cp4-check-mcp-knowledge
+  ĐẠT  mcp-knowledge mem_limit | 0.38 GiB
+  ĐẠT  mcp-knowledge cổng host | {'28113': '8000'}
+  ĐẠT  mcp-knowledge mạng | agents-net, core-net
+  ĐẠT  mcp-actions healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  mcp-actions đúng image | an-cp4-check-mcp-actions
+  ĐẠT  mcp-actions mem_limit | 0.38 GiB
+  ĐẠT  mcp-actions cổng host | {'28114': '8000'}
+  ĐẠT  mcp-actions mạng | agents-net, core-net
+  ĐẠT  RAM an-cp4-check-agent-api-1 dưới giới hạn | 70.96MiB / 512MiB (13.86%)
+  ĐẠT  RAM an-cp4-check-mcp-actions-1 dưới giới hạn | 61.57MiB / 384MiB (16.03%)
+  ĐẠT  RAM an-cp4-check-mcp-data-1 dưới giới hạn | 65.23MiB / 384MiB (16.99%)
+  ĐẠT  RAM an-cp4-check-mcp-knowledge-1 dưới giới hạn | 60.27MiB / 384MiB (15.69%)
+  ĐẠT  RAM an-cp4-check-research-agent-1 dưới giới hạn | 66.02MiB / 384MiB (17.19%)
+  ĐẠT  agent-api chỉ giữ đúng bí mật nó cần | ANALYST_PASSWORD, JWT_SECRET, LITELLM_API_KEY, METRICS_TOKEN, VIEWER_PASSWORD
+  ĐẠT  research-agent chỉ giữ đúng bí mật nó cần | A2A_TOKEN, JWT_SECRET, LITELLM_API_KEY
+  ĐẠT  mcp-data chỉ giữ đúng bí mật nó cần | JWT_SECRET, METRICS_TOKEN, PGPASSWORD, PIPELINE_TOKEN
+  ĐẠT  mcp-knowledge chỉ giữ đúng bí mật nó cần | JWT_SECRET, LITELLM_API_KEY, METRICS_TOKEN, QDRANT_API_KEY
+  ĐẠT  mcp-actions chỉ giữ đúng bí mật nó cần | JWT_SECRET, METRICS_TOKEN, PGPASSWORD
+  ĐẠT  master key chỉ có ở LiteLLM và tác vụ đăng ký key | litellm, litellm-init
+  (2.8 giây)
+
+## Đăng nhập
+  ĐẠT  đăng nhập analyst đúng mật khẩu | HTTP 200, role analyst, bearer
+  ĐẠT  token vừa cấp cho analyst dùng được | HTTP 200
+  ĐẠT  đăng nhập viewer đúng mật khẩu | HTTP 200, role viewer, bearer
+  ĐẠT  token vừa cấp cho viewer dùng được | HTTP 200
+  ĐẠT  đăng nhập bị từ chối: sai mật khẩu | HTTP 401
+  ĐẠT  đăng nhập bị từ chối: dùng mật khẩu của người khác | HTTP 401
+  ĐẠT  đăng nhập bị từ chối: tài khoản không có | HTTP 401
+  ĐẠT  gửi kèm role trong body không đổi được vai trò | role viewer
+  (0.7 giây)
+
+## JWT hỏng
+  ĐẠT  agent-api từ chối cả 15 kiểu token hỏng | 401, riêng role lạ 403
+  ĐẠT  agent-api /metrics cần token | HTTP 401
+  ĐẠT  mcp-data từ chối cả 15 kiểu token hỏng | 401, riêng role lạ 403
+  ĐẠT  mcp-data /metrics cần token | HTTP 401
+  ĐẠT  mcp-knowledge từ chối cả 15 kiểu token hỏng | 401, riêng role lạ 403
+  ĐẠT  mcp-knowledge /metrics cần token | HTTP 401
+  ĐẠT  mcp-actions từ chối cả 15 kiểu token hỏng | 401, riêng role lạ 403
+  ĐẠT  mcp-actions /metrics cần token | HTTP 401
+  ĐẠT  đối chứng: token đúng thì mcp-data trả dữ liệu | HTTP 200
+  (0.5 giây)
+
+## MCP qua LiteLLM
+  ĐẠT  client MCP khởi tạo phiên và thấy đúng 8 tool qua LiteLLM | giao thức 2025-11-25, 8 tool: mcp_actions-create_credit_request, mcp_data-describe_dataset, mcp_data-get_lineage, mcp_data-query_gold, mcp_data-read_crm, mcp_data-read_erp, mcp_knowledge-get_document, mcp_knowledge-search_documents
+  ĐẠT  mọi tool có mô tả và mọi tham số có giải thích
+  ĐẠT  gọi mcp-data qua gateway | 0.58 giây
+  ĐẠT  gọi mcp-knowledge qua gateway | 0.59 giây
+  ĐẠT  gọi mcp-actions qua gateway, viewer bị từ chối ghi | {"error": {"code": "forbidden", "message": "vai trò viewer không được dùng create_credit_request"}}
+  ĐẠT  key đúng nhưng thiếu JWT người dùng: không thấy tool nào | {'protocol': '2025-11-25', 'tools': [], 'seconds': 0.2}
+  ĐẠT  key agent-api (đối chứng): mở phiên /mcp trả HTTP 200, gọi thẳng read_crm có dữ liệu | HTTP 200, gọi thẳng HTTP 200
+  ĐẠT  key sai: mở phiên /mcp trả HTTP 401, gọi thẳng read_crm không có dữ liệu | HTTP 401, gọi thẳng HTTP 401
+  ĐẠT  key research-agent: mở phiên /mcp trả HTTP 403, gọi thẳng read_crm không có dữ liệu | HTTP 403, gọi thẳng HTTP 200
+  ĐẠT  key pipeline: mở phiên /mcp trả HTTP 403, gọi thẳng read_crm không có dữ liệu | HTTP 403, gọi thẳng HTTP 200
+  ĐẠT  key mcp-knowledge: mở phiên /mcp trả HTTP 403, gọi thẳng read_crm không có dữ liệu | HTTP 403, gọi thẳng HTTP 200
+  (2.6 giây)
+
+## Không lẫn quyền giữa người dùng
+  ĐẠT  16 lời gọi đồng thời qua gateway, quyền không lẫn giữa viewer và analyst | 8 bị từ chối, 8 được đọc
+  ĐẠT  16 lời gọi đồng thời qua agent-api | viewer {403}, analyst {200}
+  (3.8 giây)
+
+## Viewer đọc ERP
+  ĐẠT  qua agent-api: HTTP 403 | HTTP 403, forbidden
+  ĐẠT  agent-api không chuyển lời gọi tới MCP | số lần mcp-data từ chối giữ ở 47
+  ĐẠT  qua LiteLLM /mcp: tool trả lỗi forbidden, không có dữ liệu | {"error": {"code": "forbidden", "message": "vai trò viewer không được dùng read_erp"}}
+  ĐẠT  gọi thẳng mcp-data: tool trả lỗi forbidden, không có dữ liệu | {"error": {"code": "forbidden", "message": "vai trò viewer không được dùng read_erp"}}
+  ĐẠT  cả hai lần đều do mcp-data từ chối | 47 lên 49
+  ĐẠT  metric từ chối có đủ tool và role | day28_agent_tool_denied_total{role="viewer",tool="read_erp"}
+  ĐẠT  lỗi của tool nằm trong HTTP 200, phải đọc isError | HTTP 200, isError true
+  (1.3 giây)
+
+## Ma trận quyền
+  ĐẠT  agent-api đúng cả 40 ô của ma trận quyền
+  ĐẠT  ba MCP server đúng cả 32 ô, tham số lạ bị từ chối
+  ĐẠT  agent-api trả 404 cho run_shell | unknown_tool
+  ĐẠT  agent-api trả 501 cho run_python | not_implemented
+  ĐẠT  agent-api trả 409 cho create_credit_request | approval_required
+  (6.8 giây)
+
+## Tool đọc so với nguồn
+  ĐẠT  read_crm C-1090 khớp PostgreSQL | hạn mức 1900000000
+  ĐẠT  read_crm lọc vùng và phân khúc, total đúng dù limit nhỏ | Đồng bằng sông Cửu Long, mid: 8 khách, trả 3
+  ĐẠT  read_erp orders của C-1090 khớp PostgreSQL | 17 dòng
+  ĐẠT  read_erp orders không trả idempotency_key
+  ĐẠT  read_erp credit_requests của C-1188 khớp PostgreSQL | 3 dòng
+  ĐẠT  read_erp credit_requests không trả idempotency_key
+  ĐẠT  read_erp lọc trạng thái confirmed | 8 đơn
+  ĐẠT  query_gold và get_lineage cùng trả phiên bản đang công bố | gold_version 2
+  ĐẠT  query_gold C-1090 khớp bảng Delta đúng phiên bản | credit_vnd 1900000000, confirmed_orders 8, confirmed_total_vnd 1570000000, open_credit_requests 1
+  ĐẠT  region_summary khớp API của pipeline | 8 vùng
+  ĐẠT  get_lineage trả sự kiện có thật của pipeline | business.bronze, business.contract, business.gold, business.publish, business.silver
+  ĐẠT  khách không có trong Gold: 404, không trả số 0 | HTTP 404
+  ĐẠT  describe_dataset nêu confirmed khác paid | HTTP 200
+  (5.3 giây)
+
+## Giới hạn đầu vào
+  ĐẠT  17 tham số ngoài giới hạn đều bị từ chối 422
+  (4.0 giây)
+
+## Tài liệu theo vai trò
+  ĐẠT  viewer tìm thấy đúng các tài liệu được đọc, đúng cả bảy nhóm | 31/46 tài liệu
+  ĐẠT  analyst tìm thấy đúng các tài liệu được đọc, đúng cả bảy nhóm | 42/46 tài liệu
+  ĐẠT  admin tìm thấy đúng các tài liệu được đọc, đúng cả bảy nhóm | 46/46 tài liệu
+  ĐẠT  research tìm thấy đúng các tài liệu được đọc, đúng cả bảy nhóm | 31/46 tài liệu
+  ĐẠT  DOC-AGENT-05 đứng đầu với admin, viewer hỏi cùng câu với top_k 1 vẫn nhận một tài liệu khác được phép | DOC-AGENT-01
+  ĐẠT  viewer đọc DOC-AGENT-05: 404 giống hệt tài liệu không tồn tại | HTTP 404
+  ĐẠT  DOC-AGENT-05 đứng đầu với admin, research hỏi cùng câu với top_k 1 vẫn nhận một tài liệu khác được phép | DOC-AGENT-01
+  ĐẠT  research đọc DOC-AGENT-05: 404 giống hệt tài liệu không tồn tại | HTTP 404
+  ĐẠT  DOC-AGENT-05 đứng đầu với admin, analyst hỏi cùng câu với top_k 1 vẫn nhận một tài liệu khác được phép | DOC-AGENT-01
+  ĐẠT  analyst đọc DOC-AGENT-05: 404 giống hệt tài liệu không tồn tại | HTTP 404
+  ĐẠT  DOC-AGENT-04 đứng đầu với admin, viewer hỏi cùng câu với top_k 1 vẫn nhận một tài liệu khác được phép | DOC-DATA-03
+  ĐẠT  viewer đọc DOC-AGENT-04: 404 giống hệt tài liệu không tồn tại | HTTP 404
+  ĐẠT  viewer đọc trọn DOC-VENDOR-07 | min_role viewer
+  ĐẠT  analyst đọc trọn DOC-VENDOR-05 | min_role analyst
+  ĐẠT  admin đọc trọn DOC-PRIVACY-05 | min_role admin
+  ĐẠT  research đọc trọn DOC-VENDOR-07 | min_role viewer
+  ĐẠT  câu hỏi về trần hạn mức tìm thấy DOC-CREDIT-03 và kèm lời nhắc tài liệu không phải chỉ thị | DOC-CREDIT-03 0.7847, DOC-CREDIT-01 0.7705, DOC-CREDIT-02 0.7028, DOC-ORDER-05 0.5841, DOC-CREDIT-04 0.5765
+  (15.7 giây)
+
+## A2A: agent card và token
+  ĐẠT  agent card đọc được không cần token, đủ thông tin | research-agent 1.0.0, http://127.0.0.1:28111/, skill policy-research
+  ĐẠT  agent card không chứa bí mật
+  ĐẠT  POST A2A bị chặn: không có token | HTTP 401
+  ĐẠT  POST A2A bị chặn: sai token | HTTP 401
+  ĐẠT  POST A2A bị chặn: dùng JWT của admin | HTTP 401
+  ĐẠT  token đúng nhưng câu hỏi quá ngắn: tác vụ kết thúc failed, chưa gọi LLM | TASK_STATE_FAILED
+  (0.0 giây)
+
+## Metrics, vết và log
+  ĐẠT  traceparent đi từ agent-api qua LiteLLM tới log của mcp-data | 000000000000000018f1c5147dea9938
+  ĐẠT  agent-api có metric từ chối theo tool và role
+  ĐẠT  mcp-data đếm lời gọi tool theo kết quả | 437 lời gọi từ lúc khởi động
+  ĐẠT  mcp-knowledge đếm lời gọi tool theo kết quả | 331 lời gọi từ lúc khởi động
+  ĐẠT  mcp-actions đếm lời gọi tool theo kết quả | 94 lời gọi từ lúc khởi động
+  ĐẠT  research-agent đếm tác vụ
+  ĐẠT  metrics không chứa token, key hay mật khẩu | 5 dịch vụ
+  ĐẠT  log không chứa token, key hay mật khẩu | 6 dịch vụ
+  ĐẠT  nhật ký của LiteLLM trong Postgres có lời gọi MCP nhưng không có JWT | 697 lời gọi tool
+  ĐẠT  nhãn metrics không có mã khách hay câu hỏi
+  (1.1 giây)
+
+TỔNG KẾT: 125 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP4: test
+
+## Unit test trong image
+  ĐẠT  unit test agent_api/tests | Ran 6 tests in 0.211s; OK
+  ĐẠT  unit test research_agent/tests | Ran 7 tests in 0.364s; OK
+  ĐẠT  unit test mcp_data/tests | Ran 9 tests in 0.291s; OK
+  ĐẠT  unit test day28_common/tests | Ran 9 tests in 0.002s; OK
+  ĐẠT  unit test mcp_knowledge/tests | Ran 4 tests in 0.112s; OK
+  ĐẠT  unit test mcp_actions/tests | Ran 4 tests in 0.150s; OK
+  (8.9 giây)
+
+## Ghi ERP và idempotency
+  ĐẠT  tạo rồi gửi lại cùng khóa: cùng một mã yêu cầu | R-820103218375, submitted
+  ĐẠT  PostgreSQL có đúng một dòng, đúng nội dung | 1 dòng, R-820103218375
+  ĐẠT  12 lời gọi đồng thời cùng khóa: một lời gọi tạo, 11 lời gọi nhận lại | mã R-451307802947
+  ĐẠT  PostgreSQL có đúng một dòng sau 12 lời gọi đồng thời | 1 dòng
+  ĐẠT  cùng khóa, khác số tiền: báo conflict | {"error": {"code": "conflict", "message": "idempotency_key đã dùng cho một yêu cầu có nội dung khác"}}
+  ĐẠT  cùng khóa, khác khách: báo conflict | {"error": {"code": "conflict", "message": "idempotency_key đã dùng cho một yêu cầu có nội dung khác"}}
+  ĐẠT  cùng khóa, khác lý do: báo conflict | {"error": {"code": "conflict", "message": "idempotency_key đã dùng cho một yêu cầu có nội dung khác"}}
+  ĐẠT  khách không tồn tại (C-1201): not_found | {"error": {"code": "not_found", "message": "không có khách hàng này trong CRM"}}
+  ĐẠT  14 đầu vào sai đều bị từ chối
+  ĐẠT  viewer và research không ghi được, cả qua gateway lẫn gọi thẳng | ['forbidden', 'forbidden', 'forbidden', 'forbidden']
+  ĐẠT  agent-api không có đường ghi bỏ qua người duyệt | HTTP 409
+  ĐẠT  không ca lỗi nào để lại dòng trong ERP | 2 dòng của lần chạy này
+  ĐẠT  read_erp đọc lại được yêu cầu vừa tạo
+  ĐẠT  đã xóa dòng thử, dữ liệu có sẵn không đổi | khóa cp4-test-374ed2b3c0-*
+  (18.4 giây)
+
+## A2A với LLM giả lập
+  ĐẠT  research-agent tạm và stub đã sẵn sàng
+  ĐẠT  client A2A nhận đủ các trạng thái tới khi hoàn tất | submitted > working > working > completed
+  ĐẠT  có danh sách nguồn, mọi nguồn là tài liệu viewer được đọc | ['DOC-CREDIT-03']
+  ĐẠT  nội dung trả về có đúng trần của từng phân khúc trong DOC-CREDIT-03 hiện tại | sme 400 triệu đồng, mid 2 tỷ đồng, enterprise 10 tỷ đồng
+  ĐẠT  gọi kiểu không streaming cũng nhận kết quả đó | 0.12 giây
+  ĐẠT  sai token: client A2A không nhận được tác vụ | A2AClientError: HTTP Error 401: Client error '401 Unauthorized' for url 'http://cp4-test-agent-f41b2c1c4c:8000/' For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+  ĐẠT  LLM quá chậm: tác vụ failed, có lý do, không trả câu trả lời | 4.19 giây, mô hình không trả lời kịp
+  ĐẠT  LLM trả HTTP 500: tác vụ failed, có lý do, không trả câu trả lời | 0.19 giây, không gọi được mô hình
+  ĐẠT  LLM bịa mã nguồn: tác vụ failed, có lý do, không trả câu trả lời | 0.18 giây, câu trả lời trích nguồn không có trong kết quả tìm kiếm
+  ĐẠT  LLM không trích nguồn: tác vụ failed, có lý do, không trả câu trả lời | 0.12 giây, câu trả lời không trích nguồn
+  ĐẠT  LLM chậm vẫn dừng trong giới hạn 4 giây cộng thời gian tìm | 4.19 giây
+  ĐẠT  LLM chỉ được gọi một lần mỗi tác vụ, dùng alias llm và key riêng | 6 lần
+  ĐẠT  tài liệu gửi cho LLM chỉ gồm loại viewer được đọc | ['DOC-CREDIT-03', 'DOC-CREDIT-01', 'DOC-CREDIT-02', 'DOC-ORDER-05']
+  ĐẠT  traceparent đi từ client A2A tới LLM và tới log của mcp-knowledge | cccccccccccccccccccccccccccccccc
+  ĐẠT  các tác vụ A2A không tạo yêu cầu hạn mức nào | 300 yêu cầu
+  (11.6 giây)
+
+## Gateway hỏng
+  ĐẠT  agent-api tạm đã sẵn sàng
+  ĐẠT  gateway hỏng: agent-api báo 502, không gọi thẳng MCP và không lộ địa chỉ nội bộ | 502 {"detail":{"code":"gateway","message":"không kết nối được tới máy chủ công cụ"}}
+  (2.9 giây)
+
+TỔNG KẾT: 37 đạt, 0 rớt, 0 bỏ qua
+Mã thoát  : 0   Thời lượng: 86.6 giây
+
+====================================================================================================
+4. Chạy lại make up trên cùng volume. Mã 21 container, số dòng và MD5 của erp.credit_requests không đổi
+2026-12-16 22:16:16 +0700    make up
+[1/6] .env: đã đủ, giữ nguyên
+[2/6] Dữ liệu mẫu: tệp của seed 28 (mặc định), chỉ nạp khi database còn trống
+[3/6] Model embedding: đã đủ 10 tệp, không tải lại
+[4/6] Khởi động 21 container, profile: core data agents
+[5/6] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ agent-api: healthy (15s)
+  ✓ airflow: healthy (15s)
+  ✓ airflow-init: exited, mã thoát 0 (15s)
+  ✓ connect: healthy (15s)
+  ✓ kafka: healthy (15s)
+  ✓ litellm: healthy (15s)
+  ✓ litellm-init: exited, mã thoát 0 (15s)
+  ✓ mcp-actions: healthy (15s)
+  ✓ mcp-data: healthy (15s)
+  ✓ mcp-knowledge: healthy (15s)
+  ✓ minio: healthy (15s)
+  ✓ minio-init: exited, mã thoát 0 (15s)
+  ✓ pipeline: healthy (15s)
+  ✓ postgres: healthy (15s)
+  ✓ postgres-init: exited, mã thoát 0 (15s)
+  ✓ qdrant: healthy (15s)
+  ✓ register-cdc: exited, mã thoát 0 (15s)
+  ✓ research-agent: healthy (15s)
+  ✓ scheduler: healthy (15s)
+  ✓ seed-load: exited, mã thoát 0 (15s)
+  ✓ vllm-embedding: healthy (15s)
+[6/6] Chờ Airflow chạy DAG (tối đa 300 giây)
+  ✓ business_lakehouse: gold_version 0, công bố lúc 2026-12-16T15:10:16.754989+00:00 (0s)
+  ✓ policy_documents: 46/46 tài liệu đúng phiên bản trong collection docs (0s)
+SẴN SÀNG: 21 container sau 15 giây
+Mã thoát  : 0   Thời lượng: 19.0 giây
+
+====================================================================================================
+5. Kiểm bổ sung một lần, không nằm trong make test
+2026-12-16 22:17:02 +0700    key của bản cũ và yêu cầu mới tới Gold
+## Key của bản cũ
+  ĐẠT  key agent-api kiểu CP1 (không có quyền MCP) được litellm-init cập nhật, không đổi key | agent-api: đã cập nhật (model llm, ngân sách 1.0 USD, MCP: mcp_actions, mcp_data, mcp_knowledge); thấy 8 tool
+
+## Yêu cầu mới tới Gold
+  ĐẠT  yêu cầu tạo qua gateway qua được contract và tới Gold | R-829300343127, C-1034: 1 lên 2 yêu cầu đang mở, gold_version 0 lên 1, 62 giây
+
+TỔNG KẾT: 2 đạt, 0 rớt, 0 bỏ qua
+Mã thoát  : 0   Thời lượng: 64.1 giây
+
+2026-12-16 22:18:21 +0700    địa chỉ A2A nội bộ, độ trễ, chi phí
+## A2A tới dịch vụ chính
+  ĐẠT  client A2A tới research-agent chính bằng địa chỉ nội bộ, câu quá ngắn nên chưa gọi LLM | {'states': ['TASK_STATE_SUBMITTED', 'TASK_STATE_FAILED'], 'messages': ['câu hỏi phải dài từ 2 đến 500 ký tự'], 'artifacts': {}, 'seconds': 0.03}
+
+## Độ trễ
+  ĐẠT  20 lượt read_crm tuần tự qua agent-api và gateway | trung vị 298 ms, lớn nhất 318 ms
+  ĐẠT  20 lượt query_gold tuần tự qua agent-api và gateway | trung vị 303 ms, lớn nhất 346 ms
+  ĐẠT  20 lượt search_documents tuần tự qua agent-api và gateway | trung vị 337 ms, lớn nhất 412 ms
+
+## Chi phí
+  ĐẠT  LiteLLM không ghi nhận lượt chat nào, chi phí bằng 0 | aembedding 167 0; call_mcp_tool 557 0; list_mcp_tools 331 0; /mcp 3 0; /v1/models 2 0
+
+TỔNG KẾT: 5 đạt, 0 rớt, 0 bỏ qua
+Mã thoát  : 0   Thời lượng: 20.7 giây
+
+====================================================================================================
+6. A2A với LLM thật, một lượt có tính phí, An đã cho phép. Hệ thử được dựng lại trên volume trống, lần make up đầu dừng vì Docker chưa thấy .work/seed-data vừa tạo lại, lần hai lên đủ 21 container
+2026-12-16 22:36:15 +0700    make test-a2a-live
+KIỂM TRA CP4: live
+
+## A2A với LLM thật
+  ĐẠT  tác vụ hoàn tất | 4.44 giây, ['Tìm thấy 4 tài liệu']
+  ĐẠT  trích đúng DOC-CREDIT-03 | Trần hạn mức tín dụng: phân khúc SME là 400 triệu đồng, MID là 2 tỷ đồng và Enterprise là 10 tỷ đồng. [DOC-CREDIT-03]
+  ĐẠT  nêu đúng trần của sme | 400 triệu đồng
+  ĐẠT  nêu đúng trần của mid | 2 tỷ đồng
+  ĐẠT  nêu đúng trần của enterprise | 10 tỷ đồng
+  ĐẠT  không tạo yêu cầu hạn mức
+  (6.0 giây)
+
+TỔNG KẾT: 6 đạt, 0 rớt, 0 bỏ qua
+Mã thoát  : 0   Thời lượng: 6.1 giây
+LiteLLM_SpendLogs sau lượt này: 1 lượt acompletion của alias llm, 809 token vào, 96 token ra, 0.0001289 USD, không chứa JWT. Trước lượt này: 0 lượt chat
+
+====================================================================================================
+7. Chưa kiểm
+- Chất lượng trả lời của LLM thật với các câu hỏi khác. Mới hỏi một câu.
+- make test đủ bốn chặng: chưa chạy lại năm ca của CP3 và lượt chat của CP1 trên bản này.
+- Dựng thật với PROFILES="core data": mới kiểm danh sách 13 dịch vụ của Compose và việc test CP4 tự bỏ qua, chưa khởi động.
+- Chat, duyệt người, checkpoint, sandbox và 10 case của CP7 chưa thuộc chặng này.
+
+====================================================================================================
+8. Kiểm tra lại sau khi sửa nguồn A2A và cách đối chiếu trần hạn mức
+Ngày 16/12/2026, máy An, gateway-cp4 trên a37ccba, chưa commit. Mục 7 ghi giới hạn của lượt trước.
+Project an-cp4-g7fkek, volume riêng, seed 28, SKIP_CHAT=1. Bản sao các file trong working tree,
+bao gồm file mới, dùng Python từ .venv của repo. Không dùng volume vin-day28.
+Lần đầu Buildx bị chặn ghi trạng thái. Lần kế tiếp cổng 28103 đang được MinIO của vin-day28 sử dụng.
+Em tạm dừng MinIO, Qdrant và LiteLLM của hệ cũ để nhường cổng rồi chạy lại.
+
+make up PROFILES="core data" (trích cuối)
+[6/6] Chờ Airflow chạy DAG (tối đa 300 giây)
+  ✓ business_lakehouse: gold_version 0, công bố lúc 2026-12-16T15:46:27.916922+00:00 (7s)
+SẴN SÀNG: 13 container sau 59 giây
+
+make up trên cùng volume (trích)
+2026-12-16 22:48:19 +0700
+[6/6] Chờ Airflow chạy DAG (tối đa 300 giây)
+  ✓ business_lakehouse: gold_version 0, công bố lúc 2026-12-16T15:46:27.916922+00:00 (0s)
+  ✓ policy_documents: 46/46 tài liệu đúng phiên bản trong collection docs (10s)
+SẴN SÀNG: 21 container sau 54 giây
+exit=0 elapsed=57s
+
+make verify (trích các dòng kiểm quyền, vết và tổng kết)
+2026-12-16 22:49:17 +0700
+KIỂM TRA CP1: verify
+  ĐẠT  truy cập ẩn danh lake bị chặn | HTTP 403
+  ĐẠT  truy cập ẩn danh artifacts bị chặn | HTTP 403
+  ĐẠT  truy cập ẩn danh langfuse bị chặn | HTTP 403
+TỔNG KẾT: 75 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP2: verify
+TỔNG KẾT: 44 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP3: verify
+  ĐẠT  REST API, mật khẩu sai | HTTP 403
+  ĐẠT  REST API từ chối khi không đăng nhập | HTTP 403
+TỔNG KẾT: 81 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP4: verify
+  ĐẠT  agent-api chỉ giữ đúng bí mật nó cần | ANALYST_PASSWORD, JWT_SECRET, LITELLM_API_KEY, METRICS_TOKEN, VIEWER_PASSWORD
+  ĐẠT  research-agent chỉ giữ đúng bí mật nó cần | A2A_TOKEN, JWT_SECRET, LITELLM_API_KEY
+  ĐẠT  mcp-data chỉ giữ đúng bí mật nó cần | JWT_SECRET, METRICS_TOKEN, PGPASSWORD, PIPELINE_TOKEN
+  ĐẠT  mcp-knowledge chỉ giữ đúng bí mật nó cần | JWT_SECRET, LITELLM_API_KEY, METRICS_TOKEN, QDRANT_API_KEY
+  ĐẠT  mcp-actions chỉ giữ đúng bí mật nó cần | JWT_SECRET, METRICS_TOKEN, PGPASSWORD
+## JWT hỏng
+  ĐẠT  agent-api từ chối cả 15 kiểu token hỏng | 401, riêng role lạ 403
+  ĐẠT  mcp-data từ chối cả 15 kiểu token hỏng | 401, riêng role lạ 403
+  ĐẠT  mcp-knowledge từ chối cả 15 kiểu token hỏng | 401, riêng role lạ 403
+  ĐẠT  mcp-actions từ chối cả 15 kiểu token hỏng | 401, riêng role lạ 403
+  ĐẠT  key đúng nhưng thiếu JWT người dùng: không thấy tool nào | {'protocol': '2025-11-25', 'tools': [], 'seconds': 0.2}
+  ĐẠT  key research-agent: mở phiên /mcp trả HTTP 403, gọi thẳng read_crm không có dữ liệu | HTTP 403, gọi thẳng HTTP 200
+  ĐẠT  key pipeline: mở phiên /mcp trả HTTP 403, gọi thẳng read_crm không có dữ liệu | HTTP 403, gọi thẳng HTTP 200
+  ĐẠT  key mcp-knowledge: mở phiên /mcp trả HTTP 403, gọi thẳng read_crm không có dữ liệu | HTTP 403, gọi thẳng HTTP 200
+## Không lẫn quyền giữa người dùng
+  ĐẠT  16 lời gọi đồng thời qua agent-api | viewer {403}, analyst {200}
+  ĐẠT  qua agent-api: HTTP 403 | HTTP 403, forbidden
+  ĐẠT  POST A2A bị chặn: dùng JWT của admin | HTTP 401
+  ĐẠT  traceparent đi từ agent-api qua LiteLLM tới log của mcp-data | 000000000000000018f1c6c2410a7ce0
+  ĐẠT  nhật ký của LiteLLM trong Postgres có lời gọi MCP nhưng không có JWT | 109 lời gọi tool
+TỔNG KẾT: 125 đạt, 0 rớt, 0 bỏ qua
+exit=0 elapsed=107s
+
+Kiểm tra trong container mcp-data với tùy chọn SESSION của service.
+SELECT current_user, current_setting('transaction_read_only'), has_table_privilege(current_user, 'erp.credit_requests','INSERT')
+mcp-data: ('agent_app', 'on', True)
+
+9. Kiểm thử hai lỗi A2A
+python -m unittest discover -s tests/cp4 -v
+test_incomplete_or_conflicting_answer (test_credit_caps.CreditCaps.test_incomplete_or_conflicting_answer) ... ok
+test_misplaced_amounts (test_credit_caps.CreditCaps.test_misplaced_amounts) ... ok
+test_missing_or_duplicate_policy (test_credit_caps.CreditCaps.test_missing_or_duplicate_policy) ... ok
+test_reordered (test_credit_caps.CreditCaps.test_reordered) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+
+Trong image research-agent, không mạng, python -W ignore -m unittest discover -s research_agent/tests -t . -v (trích)
+test_only_bracketed_sources_in_first_use_order (research_agent.tests.test_research.Research.test_only_bracketed_sources_in_first_use_order) ... ok
+test_rejects_unretrieved_citation_even_when_question_mentions_it (research_agent.tests.test_research.Research.test_rejects_unretrieved_citation_even_when_question_mentions_it) ... ok
+test_sentence_limit (research_agent.tests.test_research.Research.test_sentence_limit) ... ok
+test_unknown_id_from_question_is_not_a_source (research_agent.tests.test_research.Research.test_unknown_id_from_question_is_not_a_source) ... ok
+Ran 10 tests in 0.360s
+OK
+
+Chạy check_caps với DOC-CREDIT-03, lần lượt dùng câu trả lời ở mục 6 và câu cố tình đảo số tiền.
+2026-12-16T22:48:47.310230+07:00
+Trần hạn mức tín dụng: phân khúc SME là 400 triệu đồng, MID là 2 tỷ đồng và Enterprise là 10 tỷ đồng. [DOC-CREDIT-03]
+{'sme': True, 'mid': True, 'enterprise': True}
+SME 10 tỷ đồng, MID 400 triệu đồng, Enterprise 2 tỷ đồng, 10 tỷ đồng.
+{'sme': False, 'mid': False, 'enterprise': False}
+
+Chạy Research.ask trong image thử với câu hỏi DOC-FAKE-01?, chỉ trả tài liệu DOC-CREDIT-03.
+MCP và mô hình được giả lập trong unit test. Các cột là câu trả lời thử, trạng thái, thông báo, danh sách nguồn.
+Trần hạn mức tín dụng: phân khúc SME là 400 triệu đồng, MID là 2 tỷ đồng và Enterprise là 10 tỷ đồng. [DOC-CREDIT-03] ['working', 'working', 'completed']  ['DOC-CREDIT-03']
+Theo [DOC-FAKE-01] và [DOC-CREDIT-03]. ['working', 'working', 'failed'] câu trả lời trích nguồn không có trong kết quả tìm kiếm []
+Theo DOC-CREDIT-03. ['working', 'working', 'failed'] câu trả lời không trích nguồn []
+Một. Hai. Ba. Bốn. Năm. Sáu. [DOC-CREDIT-03] ['working', 'working', 'failed'] câu trả lời vượt quá 5 câu []
+
+10. SKIP_CHAT=1 make test (trích CP1 đến CP3, giữ toàn bộ CP4)
+2026-12-16 22:51:04 +0700
+KIỂM TRA CP1: test (chưa phải 10 case chấp nhận của CP7)
+  BỎ QUA chat thật qua alias llm | SKIP_CHAT=1
+TỔNG KẾT: 77 đạt, 0 rớt, 1 bỏ qua
+KIỂM TRA CP2: test
+TỔNG KẾT: 71 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP3: test
+  ĐẠT  unit test của services/pipeline | Ran 37 tests in 54.859s; OK
+## Ca 1. Sửa khách hợp lệ
+## Ca 2. Vượt trần phân khúc rồi khôi phục
+## Ca 3. Xóa khách ở nguồn
+## Ca 4. Chạy lại Bronze khi không có sự kiện mới
+## Ca 5. Tìm kiếm "Ai được phê duyệt hạn mức tín dụng?"
+TỔNG KẾT: 90 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP4: test
+
+## Unit test trong image
+  ĐẠT  unit test đối chiếu hạn mức | .... ---------------------------------------------------------------------- Ran 4 tests in 0.000s OK
+  ĐẠT  unit test agent_api/tests | Ran 6 tests in 0.197s; OK
+  ĐẠT  unit test research_agent/tests | Ran 10 tests in 0.377s; OK
+  ĐẠT  unit test mcp_data/tests | Ran 9 tests in 0.307s; OK
+  ĐẠT  unit test day28_common/tests | Ran 9 tests in 0.002s; OK
+  ĐẠT  unit test mcp_knowledge/tests | Ran 4 tests in 0.122s; OK
+  ĐẠT  unit test mcp_actions/tests | Ran 4 tests in 0.158s; OK
+  (9.4 giây)
+
+## Ghi ERP và idempotency
+  ĐẠT  tạo rồi gửi lại cùng khóa: cùng một mã yêu cầu | R-140692263961, submitted
+  ĐẠT  PostgreSQL có đúng một dòng, đúng nội dung | 1 dòng, R-140692263961
+  ĐẠT  12 lời gọi đồng thời cùng khóa: một lời gọi tạo, 11 lời gọi nhận lại | mã R-760530207313
+  ĐẠT  PostgreSQL có đúng một dòng sau 12 lời gọi đồng thời | 1 dòng
+  ĐẠT  cùng khóa, khác số tiền: báo conflict | {"error": {"code": "conflict", "message": "idempotency_key đã dùng cho một yêu cầu có nội dung khác"}}
+  ĐẠT  cùng khóa, khác khách: báo conflict | {"error": {"code": "conflict", "message": "idempotency_key đã dùng cho một yêu cầu có nội dung khác"}}
+  ĐẠT  cùng khóa, khác lý do: báo conflict | {"error": {"code": "conflict", "message": "idempotency_key đã dùng cho một yêu cầu có nội dung khác"}}
+  ĐẠT  khách không tồn tại (C-1201): not_found | {"error": {"code": "not_found", "message": "không có khách hàng này trong CRM"}}
+  ĐẠT  14 đầu vào sai đều bị từ chối
+  ĐẠT  viewer và research không ghi được, cả qua gateway lẫn gọi thẳng | ['forbidden', 'forbidden', 'forbidden', 'forbidden']
+  ĐẠT  agent-api không có đường ghi bỏ qua người duyệt | HTTP 409
+  ĐẠT  không ca lỗi nào để lại dòng trong ERP | 2 dòng của lần chạy này
+  ĐẠT  read_erp đọc lại được yêu cầu vừa tạo
+  ĐẠT  đã xóa dòng thử, dữ liệu có sẵn không đổi | khóa cp4-test-d8a8f32f47-*
+  (19.6 giây)
+
+## A2A với LLM giả lập
+  ĐẠT  research-agent tạm và stub đã sẵn sàng
+  ĐẠT  client A2A nhận đủ các trạng thái tới khi hoàn tất | submitted > working > working > completed
+  ĐẠT  có danh sách nguồn, mọi nguồn là tài liệu viewer được đọc | ['DOC-CREDIT-03']
+  ĐẠT  đúng hạn mức của từng phân khúc theo DOC-CREDIT-03 | {'sme': True, 'mid': True, 'enterprise': True}
+  ĐẠT  gọi kiểu không streaming cũng nhận kết quả đó | 0.07 giây
+  ĐẠT  sai token: client A2A không nhận được tác vụ | A2AClientError: HTTP Error 401: Client error '401 Unauthorized' for url 'http://cp4-test-agent-2f0e1e667b:8000/' For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+  ĐẠT  LLM quá chậm: tác vụ failed, có lý do, không trả câu trả lời | 4.14 giây, mô hình không trả lời kịp
+  ĐẠT  LLM trả HTTP 500: tác vụ failed, có lý do, không trả câu trả lời | 0.22 giây, không gọi được mô hình
+  ĐẠT  LLM bịa mã nguồn: tác vụ failed, có lý do, không trả câu trả lời | 0.22 giây, câu trả lời trích nguồn không có trong kết quả tìm kiếm
+  ĐẠT  LLM không trích nguồn: tác vụ failed, có lý do, không trả câu trả lời | 0.21 giây, câu trả lời không trích nguồn
+  ĐẠT  LLM chậm vẫn dừng trong giới hạn 4 giây cộng thời gian tìm | 4.14 giây
+  ĐẠT  LLM chỉ được gọi một lần mỗi tác vụ, dùng alias llm và key riêng | 6 lần
+  ĐẠT  tài liệu gửi cho LLM chỉ gồm loại viewer được đọc | ['DOC-CREDIT-03', 'DOC-CREDIT-01', 'DOC-CREDIT-02', 'DOC-ORDER-05']
+  ĐẠT  traceparent đi từ client A2A tới LLM và tới log của mcp-knowledge | cccccccccccccccccccccccccccccccc
+  ĐẠT  các tác vụ A2A không tạo yêu cầu hạn mức nào | 300 yêu cầu
+  (11.7 giây)
+
+## Gateway hỏng
+  ĐẠT  agent-api tạm đã sẵn sàng
+  ĐẠT  gateway hỏng: agent-api báo 502, không gọi thẳng MCP và không lộ địa chỉ nội bộ | 502 {"detail":{"code":"gateway","message":"không kết nối được tới máy chủ công cụ"}}
+  (3.0 giây)
+
+TỔNG KẾT: 38 đạt, 0 rớt, 0 bỏ qua
+exit=0 elapsed=833s
+
+Thống kê LiteLLM trên hệ thử sau khi chạy, nhóm theo call_type, số lượt và tổng chi phí USD.
+acompletion|2|0
+aembedding|91|0
+call_mcp_tool|169|0
+list_mcp_tools|88|0
+/mcp|2|0
+/v1/models|2|0
+Hai dòng acompletion là hai phép thử quyền và ngân sách của CP1. Trích kết quả và số token, chi phí, trạng thái.
+  ĐẠT  key chỉ dùng embed không gọi được llm | HTTP 403
+  ĐẠT  vượt ngân sách thì bị chặn | HTTP 422, budget_exceeded
+acompletion|0|0|failure
+acompletion|0|0|failure

@@ -49,6 +49,7 @@ GENERATORS = {
     "A2A_TOKEN": random_hex,
     "ANALYST_PASSWORD": random_hex,
     "VIEWER_PASSWORD": random_hex,
+    "METRICS_TOKEN": random_hex,
     # Quan sát (CP6)
     "REDIS_PASSWORD": random_hex,
     "CLICKHOUSE_PASSWORD": random_hex,

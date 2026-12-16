@@ -46,6 +46,7 @@ def redact(text):
         text = text.replace(secret, "***")
     text = re.sub(r"(://[^\s:/@]+:)[^\s@]+@", r"\1***@", text)
     text = re.sub(r"(?i)(bearer\s+)[^\s\"']+", r"\1***", text)
+    text = re.sub(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*", "***", text)  # JWT
     return re.sub(r"\b(?:sk|pk)-[A-Za-z0-9_*.-]{6,}", "***", text)
 
 

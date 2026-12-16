@@ -31,6 +31,11 @@ HOST_PROBES = {
     "airflow": "http://127.0.0.1:28102/health",
     "pipeline": "http://127.0.0.1:28116/health",
     "litellm": "http://127.0.0.1:28108/health/liveliness",
+    "agent-api": "http://127.0.0.1:28101/health",
+    "research-agent": "http://127.0.0.1:28111/health",
+    "mcp-data": "http://127.0.0.1:28112/health",
+    "mcp-knowledge": "http://127.0.0.1:28113/health",
+    "mcp-actions": "http://127.0.0.1:28114/health",
 }
 
 
