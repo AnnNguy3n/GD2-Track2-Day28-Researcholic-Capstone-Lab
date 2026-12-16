@@ -12,4 +12,5 @@ run capstone 30-capstone.sql
 run capstone 35-source-tables.sql
 run capstone 40-credit-requests.sql
 run capstone 50-publication.sql
-echo "postgres-init: đã áp role, database, bảng nguồn, quyền và publication"
+run capstone 60-serving.sql
+echo "postgres-init: đã áp role, database, bảng nguồn, quyền, publication và bảng serving"
