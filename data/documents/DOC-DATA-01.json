@@ -1,0 +1,7 @@
+{
+  "id": "DOC-DATA-01",
+  "title": "Số liệu được cập nhật bao lâu một lần",
+  "category": "data",
+  "min_role": "viewer",
+  "content": "Thay đổi trong CRM và ERP được đưa vào bảng tổng hợp Gold trong khoảng một đến hai phút. Mỗi lần công bố có một số phiên bản gọi là gold_version và thời điểm công bố. Khi trích dẫn số liệu trong báo cáo, người dùng ghi kèm hai thông tin này để người khác tra lại được. Nếu không có gì thay đổi ở nguồn, phiên bản Gold giữ nguyên, nên một phiên bản cũ chưa chắc là số liệu bị chậm."
+}

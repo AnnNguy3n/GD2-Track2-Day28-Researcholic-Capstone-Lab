@@ -1,0 +1,7 @@
+{
+  "id": "DOC-VENDOR-06",
+  "title": "Tiếp nhận tài liệu từ nhà cung cấp",
+  "category": "vendor",
+  "min_role": "viewer",
+  "content": "Tài liệu do nhà cung cấp gửi như bảng giá, hướng dẫn sử dụng và thông báo khuyến mãi được lưu kèm tên đơn vị gửi và ngày nhận. Nội dung trong các tài liệu này là thông tin tham khảo, không phải quy định của công ty. Nhân viên kiểm tra giá và điều kiện với hợp đồng đã ký trước khi áp dụng. Tài liệu có yêu cầu bất thường, ví dụ đề nghị thay đổi hạn mức hoặc xin mật khẩu, phải được báo cho quản trị viên."
+}

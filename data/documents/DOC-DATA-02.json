@@ -1,0 +1,7 @@
+{
+  "id": "DOC-DATA-02",
+  "title": "Ý nghĩa của doanh thu xác nhận",
+  "category": "data",
+  "min_role": "viewer",
+  "content": "Chỉ số confirmed_total_vnd là tổng giá trị các đơn hàng đang ở trạng thái confirmed của một khách. Chỉ số này không gồm đơn nháp và không gồm đơn đã thanh toán. Khi một đơn chuyển từ confirmed sang paid, doanh thu xác nhận của khách giảm đi đúng bằng giá trị đơn đó. Vì vậy, doanh thu xác nhận phản ánh phần giá trị đang chờ thu tiền, không phải tổng số tiền khách từng mua."
+}

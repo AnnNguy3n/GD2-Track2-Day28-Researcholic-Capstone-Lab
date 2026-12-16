@@ -1,0 +1,7 @@
+{
+  "id": "DOC-ORDER-01",
+  "title": "Các trạng thái của đơn hàng",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Đơn hàng có ba trạng thái. Draft là đơn nháp, khách chưa chốt nên chưa giữ hàng trong kho. Confirmed là đơn đã được hai bên xác nhận, công ty giữ hàng và bắt đầu giao. Paid là đơn khách đã thanh toán đủ. Đơn chỉ đi theo một chiều từ draft sang confirmed rồi sang paid. Doanh thu xác nhận trong báo cáo chỉ cộng các đơn đang ở trạng thái confirmed. Đơn paid được theo dõi ở một chỉ số riêng và dùng khi xét điều kiện nâng hạn mức."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "DOC-PRIVACY-05",
+  "title": "Xử lý khi lộ dữ liệu khách hàng",
+  "category": "privacy",
+  "min_role": "admin",
+  "content": "Khi nghi ngờ lộ dữ liệu, người phát hiện báo ngay cho quản trị viên, không tự xóa dấu vết. Quản trị viên thu hồi mã truy cập liên quan trong 1 giờ, lưu lại nhật ký và xác định số khách bị ảnh hưởng. Ban giám đốc được báo trong 24 giờ. Cơ quan chức năng và khách hàng bị ảnh hưởng được thông báo trong 72 giờ. Báo cáo sau sự cố nêu nguyên nhân gốc và việc cần làm để tránh lặp lại, hoàn thành trong 10 ngày làm việc."
+}

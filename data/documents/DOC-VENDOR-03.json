@@ -1,0 +1,7 @@
+{
+  "id": "DOC-VENDOR-03",
+  "title": "Thanh toán cho nhà cung cấp",
+  "category": "vendor",
+  "min_role": "analyst",
+  "content": "Công ty thanh toán cho nhà cung cấp trong 30 ngày kể từ khi nhận đủ hàng và hóa đơn hợp lệ. Hồ sơ thanh toán gồm đơn đặt hàng, biên bản nhận hàng và hóa đơn, số lượng trên ba chứng từ phải khớp nhau. Khoản trên 500 triệu đồng cần hai người ký duyệt. Khi nhà cung cấp báo đổi số tài khoản ngân hàng, kế toán gọi lại theo số điện thoại đã lưu trước đó để xác minh, không dùng số ghi trong email báo đổi."
+}

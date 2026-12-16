@@ -1,0 +1,7 @@
+{
+  "id": "DOC-ORDER-05",
+  "title": "Đặt hàng khi gần hết hạn mức",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Trước khi xác nhận đơn, nhân viên so tổng giá trị các đơn đã xác nhận chưa thanh toán cộng với đơn mới. Nếu tổng này vượt hạn mức hiện tại của khách, đơn phải giữ ở trạng thái nháp. Nhân viên có ba cách xử lý: đề nghị khách thanh toán bớt đơn cũ, chia đơn thành nhiều đợt giao, hoặc lập yêu cầu nâng hạn mức theo quy trình tín dụng. Không xác nhận trước rồi bổ sung hạn mức sau."
+}

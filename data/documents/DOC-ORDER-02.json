@@ -1,0 +1,7 @@
+{
+  "id": "DOC-ORDER-02",
+  "title": "Xác nhận đơn hàng và giữ hàng trong kho",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Nhân viên bán hàng xác nhận đơn sau khi khách đồng ý bằng email hoặc chữ ký trên báo giá. Kho giữ hàng trong 5 ngày làm việc kể từ lúc đơn được xác nhận. Quá thời hạn này mà khách chưa sắp xếp được lịch nhận, kho có thể chuyển hàng cho đơn khác và phải báo cho nhân viên phụ trách. Đơn nháp không được giữ hàng. Đơn nháp không có cập nhật trong 14 ngày sẽ được nhân viên phụ trách liên hệ lại với khách để chốt hoặc bỏ."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "DOC-AGENT-05",
+  "title": "Quản lý ngân sách gọi mô hình ngôn ngữ",
+  "category": "agent",
+  "min_role": "admin",
+  "content": "Mỗi dịch vụ có khóa truy cập mô hình riêng và hạn mức chi tiêu riêng. Khi một khóa dùng hết 80% hạn mức, quản trị viên xem lại số lượt gọi và nội dung bất thường. Không tăng hạn mức chi tiêu chỉ để vượt qua cảnh báo. Khóa quản trị chỉ dùng để cấp khóa cho dịch vụ, không đặt vào mã nguồn và không dùng để gọi mô hình. Khóa bị nghi lộ phải được thu hồi ngay và thay bằng khóa mới."
+}

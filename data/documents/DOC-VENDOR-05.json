@@ -1,0 +1,7 @@
+{
+  "id": "DOC-VENDOR-05",
+  "title": "Điều khoản bắt buộc trong hợp đồng nhà cung cấp",
+  "category": "vendor",
+  "min_role": "analyst",
+  "content": "Hợp đồng với nhà cung cấp phải có điều khoản về thời hạn giao hàng, mức phạt chậm giao, thời gian bảo hành và bảo mật thông tin khách hàng. Mức phạt chậm giao là 0,5% giá trị phần hàng chậm cho mỗi ngày, tối đa 8%. Nhà cung cấp không được dùng danh sách khách hàng của công ty để chào hàng trực tiếp. Hợp đồng trên 1 tỷ đồng phải có bộ phận pháp lý đọc trước khi ký."
+}

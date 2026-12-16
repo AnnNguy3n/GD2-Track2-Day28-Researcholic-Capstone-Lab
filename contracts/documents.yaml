@@ -1,0 +1,67 @@
+# Data contract của tài liệu chính sách, cùng quy ước với business.yaml.
+# Chạy trong DAG policy_documents, tách khỏi nghiệp vụ để lỗi tài liệu không chặn Gold và ngược lại.
+apiVersion: v3.0.2
+kind: DataContract
+id: day28-documents
+name: Tài liệu chính sách nội bộ
+version: 1.0.0
+status: active
+domain: policy
+description:
+  purpose: Chặn tài liệu sai cấu trúc hoặc thiếu phân quyền đi vào chỉ mục tìm kiếm.
+  usage: Bước docs_contract kiểm tra silver/documents trước khi docs_embed được chạy.
+
+schema:
+  - name: documents
+    physicalName: silver/documents
+    description: Bản hiện hành của mỗi tệp trong data/documents
+    properties:
+      - {name: doc_id, logicalType: string, required: true, primaryKey: true}
+      - {name: title, logicalType: string, required: true}
+      - {name: category, logicalType: string, required: true}
+      - {name: min_role, logicalType: string, required: true}
+      - {name: content, logicalType: string, required: true}
+      - {name: revision, logicalType: string, required: true}
+      - {name: source_file, logicalType: string, required: true, unique: true}
+      - {name: schema_error, logicalType: string, required: false}
+    quality:
+      - name: documents_not_empty
+        description: Phải có ít nhất một tài liệu
+        type: sql
+        query: SELECT count(*) AS violations FROM (SELECT count(*) AS total FROM documents) WHERE total = 0
+        mustBe: 0
+      - name: documents_schema
+        description: Tệp là JSON hợp lệ, có đúng năm trường id, title, category, min_role, content kiểu chuỗi
+        type: sql
+        query: SELECT count(*) AS violations FROM documents WHERE schema_error IS NOT NULL
+        mustBe: 0
+      - name: documents_id_format
+        description: Mã có dạng DOC-<NHÓM>-<NN>
+        type: sql
+        query: SELECT count(*) AS violations FROM documents WHERE doc_id IS NULL OR NOT regexp_full_match(doc_id, 'DOC-[A-Z]+-[0-9]{2,}')
+        mustBe: 0
+      - name: documents_id_unique
+        description: Không có hai tệp cùng mã tài liệu
+        type: sql
+        query: SELECT count(*) AS violations FROM (SELECT doc_id, count(*) AS copies, string_agg(source_file, ', ' ORDER BY source_file) AS source_files FROM documents GROUP BY doc_id) WHERE copies > 1
+        mustBe: 0
+      - name: documents_title_not_blank
+        description: Tiêu đề không được trống
+        type: sql
+        query: SELECT count(*) AS violations FROM documents WHERE coalesce(trim(title), '') = ''
+        mustBe: 0
+      - name: documents_content_not_blank
+        description: Nội dung không được trống
+        type: sql
+        query: SELECT count(*) AS violations FROM documents WHERE coalesce(trim(content), '') = ''
+        mustBe: 0
+      - name: documents_category_domain
+        description: Nhóm thuộc credit, order, data, ops, privacy, agent, vendor
+        type: sql
+        query: SELECT count(*) AS violations FROM documents WHERE category IS NULL OR category NOT IN ('credit', 'order', 'data', 'ops', 'privacy', 'agent', 'vendor')
+        mustBe: 0
+      - name: documents_min_role_domain
+        description: Vai trò tối thiểu thuộc viewer, analyst, admin
+        type: sql
+        query: SELECT count(*) AS violations FROM documents WHERE min_role IS NULL OR min_role NOT IN ('viewer', 'analyst', 'admin')
+        mustBe: 0

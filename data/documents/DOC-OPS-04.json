@@ -1,0 +1,7 @@
+{
+  "id": "DOC-OPS-04",
+  "title": "Khởi động lại dịch vụ dữ liệu",
+  "category": "ops",
+  "min_role": "admin",
+  "content": "Người có vai trò admin được khởi động lại dịch vụ dữ liệu khi quy trình bị treo quá 20 phút. Trước khi khởi động lại, ghi lại thời điểm, lượt chạy đang dở và phiên bản Gold hiện tại. Không xóa vùng lưu trữ và không xóa lịch sử sự kiện. Sau khi khởi động lại, kiểm tra phiên bản Gold không giảm và số dòng sự kiện gốc không bị trùng. Ghi kết quả vào nhật ký vận hành trong ngày."
+}

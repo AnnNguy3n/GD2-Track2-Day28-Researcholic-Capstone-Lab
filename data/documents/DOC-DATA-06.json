@@ -1,0 +1,7 @@
+{
+  "id": "DOC-DATA-06",
+  "title": "Thay đổi quy tắc kiểm tra dữ liệu",
+  "category": "data",
+  "min_role": "admin",
+  "content": "Chỉ người có vai trò admin được duyệt thay đổi trong bộ quy tắc data contract. Đề nghị thay đổi phải nêu quy tắc cũ, quy tắc mới, lý do nghiệp vụ và số dòng hiện có sẽ bị ảnh hưởng. Thay đổi được xem xét qua pull request và cần một người khác ngoài tác giả đồng ý. Không được tắt quy tắc về trần hạn mức, kể cả tạm thời. Phiên bản của bộ quy tắc phải tăng sau mỗi lần thay đổi."
+}

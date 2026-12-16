@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-04",
+  "title": "Người có quyền phê duyệt hạn mức tín dụng",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Chỉ người có vai trò analyst hoặc admin được phê duyệt yêu cầu nâng hạn mức tín dụng. Người có vai trò viewer chỉ được xem thông tin, không được tạo và không được duyệt yêu cầu. Trợ lý dữ liệu không có quyền tự phê duyệt: trợ lý chỉ soạn đề xuất rồi dừng lại chờ người duyệt xác nhận. Người duyệt chịu trách nhiệm kiểm tra lịch sử thanh toán, trần phân khúc và lý do đề nghị trước khi đồng ý."
+}
