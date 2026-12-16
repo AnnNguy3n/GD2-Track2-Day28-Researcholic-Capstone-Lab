@@ -7,10 +7,11 @@ export PROFILES DATA_SEED
 
 .DEFAULT_GOAL := help
 .PHONY: help init-env models up verify test test-restart db-init status stop \
-        seed-data seed-load register-cdc test-cdc test-snapshot test-lakehouse test-recovery
+        seed-data seed-load register-cdc test-cdc test-snapshot test-lakehouse test-recovery \
+        verify-gateway test-gateway test-a2a-live
 
 help: ## Liệt kê các lệnh
-	@awk -F ':.*## ' '/^[a-z-]+:.*## /{printf "  make %-14s %s\n", $$1, $$2}' Makefile
+	@awk -F ':.*## ' '/^[a-z0-9-]+:.*## /{printf "  make %-15s %s\n", $$1, $$2}' Makefile
 
 init-env: ## Sinh hoặc bổ sung bí mật còn thiếu trong .env
 	@$(PYTHON) scripts/init_env.py
@@ -22,11 +23,11 @@ up: ## Dựng hệ thống và chờ sẵn sàng. Không cần LLM: make up PROF
 	@$(PYTHON) scripts/up.py
 
 # Chạy hết các bộ rồi mới trả mã lỗi, để lỗi ở chặng trước không che kết quả của chặng sau.
-verify: ## Kiểm tra từng chặng đã làm (CP1 đến CP3), không gọi API tính phí
-	@status=0; for cp in cp1 cp2 cp3; do $(PYTHON) tests/$$cp/run.py verify || status=1; done; exit $$status
+verify: ## Kiểm tra từng chặng đã làm (CP1 đến CP4), không gọi API tính phí
+	@status=0; for cp in cp1 cp2 cp3 cp4; do $(PYTHON) tests/$$cp/run.py verify || status=1; done; exit $$status
 
-test: ## Test tích hợp CP1 đến CP3, gọi LLM một lần (SKIP_CHAT=1 để bỏ). Chưa phải 10 case của CP7
-	@status=0; for cp in cp1 cp2 cp3; do $(PYTHON) tests/$$cp/run.py test || status=1; done; exit $$status
+test: ## Test tích hợp CP1 đến CP4, gọi LLM một lần (SKIP_CHAT=1 để bỏ). Chưa phải 10 case của CP7
+	@status=0; for cp in cp1 cp2 cp3 cp4; do $(PYTHON) tests/$$cp/run.py test || status=1; done; exit $$status
 
 test-restart: ## Kiểm tra dữ liệu, key, model, CDC, Gold và chỉ mục còn nguyên sau stop rồi up
 	@$(PYTHON) tests/cp3/run.py restart
@@ -36,6 +37,15 @@ test-cdc: ## Chỉ kiểm CP2, chạy được với PROFILES="core data"
 
 test-lakehouse: ## Chỉ kiểm CP3, chạy được với PROFILES="core data" (khi đó bỏ qua phần tài liệu)
 	@status=0; $(PYTHON) tests/cp3/run.py verify || status=1; $(PYTHON) tests/cp3/run.py test || status=1; exit $$status
+
+verify-gateway: ## Kiểm nhanh CP4, chỉ đọc, khoảng nửa phút
+	@$(PYTHON) tests/cp4/run.py verify
+
+test-gateway: ## Kiểm CP4 đầy đủ. Có ghi vài yêu cầu thử vào ERP, không gọi LLM tính phí
+	@status=0; $(PYTHON) tests/cp4/run.py verify || status=1; $(PYTHON) tests/cp4/run.py test || status=1; exit $$status
+
+test-a2a-live: ## Gửi MỘT câu hỏi tới research-agent bằng LLM thật, có tính phí. SKIP_CHAT=1 thì không gọi
+	@$(PYTHON) tests/cp4/run.py live
 
 test-recovery: ## Diễn tập lỗi giữa chừng của CP3, có dừng dịch vụ trong lúc chạy
 	@$(PYTHON) tests/cp3/run.py recovery

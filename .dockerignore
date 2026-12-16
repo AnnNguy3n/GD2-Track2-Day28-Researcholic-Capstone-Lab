@@ -8,3 +8,6 @@
 models
 evidence
 submission
+.work
+**/__pycache__
+**/*.pyc

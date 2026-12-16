@@ -18,6 +18,30 @@ model_list:
       input_cost_per_token: 0
       output_cost_per_token: 0
 
+# Ba MCP server phía sau một endpoint /mcp. Tool có tên dạng <server>-<tool>, ví dụ mcp_data-read_crm.
+# LiteLLM chỉ kiểm virtual key. JWT người dùng đi trong header x-mcp-<server>-authorization và được từng MCP server tự kiểm,
+# nên auth_type để none: gateway không giữ và không thêm danh tính nào của riêng nó.
+# Key nào được dùng /mcp khai báo trong register_keys.py, không mở cho mọi key.
+mcp_servers:
+  mcp_data:
+    url: http://mcp-data:8000/mcp
+    transport: http
+    auth_type: none
+    extra_headers: [traceparent]
+    timeout: 20
+  mcp_knowledge:
+    url: http://mcp-knowledge:8000/mcp
+    transport: http
+    auth_type: none
+    extra_headers: [traceparent]
+    timeout: 30
+  mcp_actions:
+    url: http://mcp-actions:8000/mcp
+    transport: http
+    auth_type: none
+    extra_headers: [traceparent]
+    timeout: 20
+
 litellm_settings:
   callbacks: [prometheus]
   # Bản này mặc định đòi key khi đọc /metrics/. Mở để Prometheus (CP6) không phải giữ key quản trị.
