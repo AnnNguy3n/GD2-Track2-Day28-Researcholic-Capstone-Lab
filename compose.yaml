@@ -1,0 +1,215 @@
+# Hệ Day 28. CP1 mới có 5 dịch vụ thường trực và 3 tác vụ khởi tạo chạy một lần.
+# Dùng `make up` thay vì gọi thẳng docker compose: script sinh .env, tải model và chờ sẵn sàng.
+name: vin-day28
+
+x-service: &service
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging: &logging
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+# scripts/up.py dựa vào nhãn này để chờ mã thoát 0 thay vì chờ healthy.
+x-oneshot: &oneshot
+  restart: "no"
+  security_opt: ["no-new-privileges:true"]
+  logging: *logging
+  labels: { day28.oneshot: "true" }
+
+services:
+  postgres:
+    <<: *service
+    image: pgvector/pgvector:pg16
+    profiles: [core, agents]
+    command: [postgres, -c, wal_level=logical]
+    environment:
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?chạy make init-env}
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    networks: [core-net]
+    mem_limit: 1g
+    healthcheck:
+      # -h 127.0.0.1: server tạm lúc khởi tạo volume chỉ nghe unix socket nên không bị báo sẵn sàng sớm.
+      test: [CMD, pg_isready, -q, -h, 127.0.0.1, -U, postgres, -d, postgres]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+
+  # Áp role, database, schema và quyền. Chạy lại được ở mọi lần up, không cần volume rỗng.
+  postgres-init:
+    <<: *oneshot
+    image: pgvector/pgvector:pg16
+    profiles: [core, agents]
+    entrypoint: [bash, /config/apply.sh]
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${PG_ADMIN_PASSWORD:?chạy make init-env}
+      CDC_PASSWORD: ${CDC_PASSWORD:?chạy make init-env}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:?chạy make init-env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?chạy make init-env}
+      AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD:?chạy make init-env}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD:?chạy make init-env}
+      LANGFUSE_DB_PASSWORD: ${LANGFUSE_DB_PASSWORD:?chạy make init-env}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:?chạy make init-env}
+    volumes: ["./config/postgres:/config:ro"]
+    # Image khai báo VOLUME ở đường dẫn này. Đè bằng tmpfs để không sinh volume ẩn danh sau mỗi lần tạo lại.
+    tmpfs: [/var/lib/postgresql/data]
+    networks: [core-net]
+    mem_limit: 128m
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  minio:
+    <<: *service
+    image: pgsty/silo:RELEASE.2026-12-07T07-00-00Z
+    profiles: [core]
+    command: [server, /data, --console-address, ":9001"]
+    environment:
+      MINIO_ROOT_USER: day28-admin
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?chạy make init-env}
+    ports: ["127.0.0.1:28103:9000", "127.0.0.1:28104:9001"]
+    volumes: ["minio-data:/data"]
+    networks: [core-net]
+    mem_limit: 0.8g
+    healthcheck:
+      test: [CMD, curl, -fsS, -o, /dev/null, "http://127.0.0.1:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+
+  minio-init:
+    <<: *oneshot
+    image: pgsty/silo:RELEASE.2026-12-07T07-00-00Z
+    profiles: [core]
+    entrypoint: [sh, -ec]
+    command:
+      - |
+        export MC_HOST_local="http://day28-admin:$$MINIO_ROOT_PASSWORD@minio:9000"
+        mc --quiet mb --ignore-existing local/lake local/artifacts local/langfuse
+    environment:
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?chạy make init-env}
+    tmpfs: [/data]  # lý do như postgres-init
+    networks: [core-net]
+    mem_limit: 256m
+    depends_on:
+      minio: { condition: service_healthy }
+
+  qdrant:
+    <<: *service
+    image: qdrant/qdrant:v1.20.3
+    profiles: [core]
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?chạy make init-env}
+      QDRANT__TELEMETRY_DISABLED: "true"
+    ports: ["127.0.0.1:28107:6333"]
+    volumes: ["qdrant-data:/qdrant/storage"]
+    networks: [core-net]
+    mem_limit: 1g
+    healthcheck:
+      # Image không có curl nên dùng /dev/tcp của bash. make up và make verify còn kiểm từ máy host.
+      test:
+        - CMD
+        - bash
+        - -c
+        - exec 3<>/dev/tcp/127.0.0.1/6333 && printf 'GET /readyz HTTP/1.0\r\n\r\n' >&3 && grep -q ' 200 OK' <&3
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+
+  vllm-embedding:
+    <<: *service
+    image: vllm/vllm-openai-cpu:v0.35.0
+    profiles: [agents]
+    command:
+      - /models/embed
+      - --runner
+      - pooling
+      - --served-model-name
+      - embed
+      - --max-model-len
+      - "512"
+    environment:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      VLLM_NO_USAGE_STATS: "1"
+      # Model khai báo max_seq_length=128 nên vLLM từ chối 512, dù kiến trúc có đủ 512 vị trí (max_position_embeddings).
+      VLLM_ALLOW_LONG_MAX_MODEL_LEN: "1"
+    volumes:
+      - type: bind
+        source: ./models/paraphrase-multilingual-MiniLM-L12-v2
+        target: /models/embed
+        read_only: true
+        bind: { create_host_path: false }
+    networks: [models]
+    mem_limit: 5g
+    # vLLM cần 160 MiB bộ nhớ chia sẻ giữa các tiến trình, Docker mặc định chỉ cho 64 MiB.
+    shm_size: 512m
+    healthcheck:
+      test: [CMD, curl, -fsS, -o, /dev/null, "http://127.0.0.1:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+
+  litellm:
+    <<: *service
+    image: ghcr.io/berriai/litellm:v1.111.0
+    profiles: [agents]
+    command: [--config, /app/config.yaml, --port, "4000"]
+    # Nơi duy nhất nhận khóa của nhà cung cấp. required: false để `--profile core` chạy được khi chưa có khóa;
+    # scripts/up.py báo lỗi nếu bật profile agents mà thiếu tệp.
+    env_file:
+      - { path: .llm.env, required: false }
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?chạy make init-env}
+      DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD:?chạy make init-env}@postgres:5432/litellm
+    ports: ["127.0.0.1:28108:4000"]
+    volumes: ["./config/litellm/config.yaml:/app/config.yaml:ro"]
+    networks: [core-net, agents-net, models]
+    mem_limit: 2g
+    depends_on:
+      postgres-init: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - import urllib.request as u; u.urlopen("http://127.0.0.1:4000/health/liveliness", timeout=4)
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 90s
+
+  # Đăng ký virtual key có ngân sách. Giá trị key do init-env sinh sẵn trong .env nên chạy lại không tạo key mới.
+  litellm-init:
+    <<: *oneshot
+    image: ghcr.io/berriai/litellm:v1.111.0
+    profiles: [agents]
+    entrypoint: [python3, /config/register_keys.py]
+    environment:
+      LITELLM_URL: http://litellm:4000
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?chạy make init-env}
+      LITELLM_KEY_AGENT_API: ${LITELLM_KEY_AGENT_API:?chạy make init-env}
+      LITELLM_KEY_RESEARCH_AGENT: ${LITELLM_KEY_RESEARCH_AGENT:?chạy make init-env}
+      LITELLM_KEY_PIPELINE: ${LITELLM_KEY_PIPELINE:?chạy make init-env}
+      LITELLM_KEY_MCP_KNOWLEDGE: ${LITELLM_KEY_MCP_KNOWLEDGE:?chạy make init-env}
+    volumes: ["./config/litellm:/config:ro"]
+    networks: [agents-net]
+    mem_limit: 128m
+    depends_on:
+      litellm: { condition: service_healthy }
+
+networks:
+  core-net:
+  agents-net:
+  obs-net:
+  sandbox-net: { internal: true }
+  models: { internal: true }
+
+volumes:
+  postgres-data:
+  minio-data:
+  qdrant-data:

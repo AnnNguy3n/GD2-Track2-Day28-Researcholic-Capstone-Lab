@@ -2,6 +2,9 @@
 .openrouter.env
 .llm.env
 *.env
+.env.*
+.llm.env.*
+!.env.example
 *.pem
 *.key
 volumes/
