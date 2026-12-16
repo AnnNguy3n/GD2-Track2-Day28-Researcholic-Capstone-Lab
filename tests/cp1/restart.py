@@ -5,7 +5,7 @@ import os
 import subprocess
 
 from harness import SECRETS, containers, http, unique
-from common import ENV_FILE, ROOT
+from common import ENV_FILE, PROFILES, ROOT
 from fetch_model import MODEL_DIR
 from platform_core import QDRANT, mc
 from postgres import admin_sql
@@ -25,7 +25,7 @@ def snapshot():
 
 
 def make(target):
-    return subprocess.run(["make", target], cwd=ROOT, env={**os.environ, "PROFILES": "core agents"},
+    return subprocess.run(["make", target], cwd=ROOT, env={**os.environ, "PROFILES": " ".join(PROFILES)},
                           capture_output=True, text=True)
 
 

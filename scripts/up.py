@@ -9,16 +9,16 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from common import LLM_ENV_FILE, ROOT, compose, containers, die, http, read_env, redact
+from common import LLM_ENV_FILE, PROFILES, ROOT, compose, containers, die, http, read_env, redact
 from init_env import ensure_env
 
-PROFILES = os.environ.get("PROFILES", "core agents").replace(",", " ").split()
 CONFIG_DIR = ROOT / "config"
 TIMEOUT = int(os.environ.get("UP_TIMEOUT", "600"))
 # Kiểm từ máy host, bổ sung cho healthcheck bên trong container.
 HOST_PROBES = {
     "minio": "http://127.0.0.1:28103/minio/health/live",
     "qdrant": "http://127.0.0.1:28107/readyz",
+    "connect": "http://127.0.0.1:28115/connectors",
     "litellm": "http://127.0.0.1:28108/health/liveliness",
 }
 
@@ -37,7 +37,7 @@ def check_prerequisites():
         missing = [name for name in ("LLM_MODEL", "LLM_API_KEY") if not llm.get(name)]
         if missing:
             die(f"thiếu {', '.join(missing)} trong .llm.env. Tạo tệp này theo docs/CP1.md, "
-                "hoặc chạy phần không cần LLM bằng make up PROFILES=core")
+                "hoặc chạy phần không cần LLM bằng make up PROFILES=\"core data\"")
         if LLM_ENV_FILE.stat().st_mode & 0o077:
             LLM_ENV_FILE.chmod(0o600)
             print(".llm.env: đã siết quyền về 600")

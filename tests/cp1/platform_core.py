@@ -1,5 +1,6 @@
 """Phần An: container, mạng, cổng, RAM, MinIO, Qdrant."""
 import json
+import re
 import subprocess
 
 from harness import SECRETS, containers, docker_exec, http, unique
@@ -15,12 +16,13 @@ EXPECTED = {
     "litellm": ("ghcr.io/berriai/litellm:v1.111.0", 2 * GIB, {"28108": "4000"}, {"core-net", "agents-net", "models"}),
 }
 ONESHOTS = {"postgres-init", "minio-init", "litellm-init"}
+ANONYMOUS = re.compile(r"[0-9a-f]{64}")  # tên Docker tự đặt cho volume không khai báo
 DATA_MOUNTS = {"postgres": "/var/lib/postgresql/data", "minio": "/data", "qdrant": "/qdrant/storage"}
 
 
-def verify_containers(t):
-    found = containers()
-    for name, (image, memory, ports, networks) in EXPECTED.items():
+def verify_services(t, found, expected, data_mounts):
+    """So container thật với đặc tả {tên: (image, RAM, cổng, mạng)}. Test CP2 dùng lại hàm này."""
+    for name, (image, memory, ports, networks) in expected.items():
         info = found.get(name)
         if not t.check(f"{name} healthy", info and info["status"] == "running" and info["health"] == "healthy",
                        info and f"{info['status']}, {info['health']}, khởi động lại {info['restarts']} lần"):
@@ -32,11 +34,25 @@ def verify_containers(t):
         t.check(f"{name} cổng host", published == ports and addresses <= {"127.0.0.1"}, published or "không publish")
         attached = {name.split("_", 1)[1] for name in info["networks"]}
         t.check(f"{name} mạng", attached == networks, ", ".join(sorted(attached)))
-    for name, path in DATA_MOUNTS.items():
+    for name, path in data_mounts.items():
         mounts = {m["Destination"]: m for m in found[name]["mounts"]}
-        t.check(f"{name} dùng volume có tên", mounts.get(path, {}).get("Type") == "volume", mounts.get(path, {}).get("Name"))
+        volume = mounts.get(path, {}).get("Name", "")
+        t.check(f"{name} dùng volume có tên", volume and not ANONYMOUS.fullmatch(volume), volume)
+
+
+def verify_usage(t, found, names):
+    stats = subprocess.run(["docker", "stats", "--no-stream", "--format", "{{.Name}}\t{{.MemUsage}}\t{{.MemPerc}}",
+                            *(found[name]["id"] for name in names)], capture_output=True, text=True, check=True).stdout
+    for line in sorted(stats.splitlines()):
+        name, usage, percent = line.split("\t")
+        t.check(f"RAM {name} dưới giới hạn", float(percent.rstrip("%")) < 90, f"{usage} ({percent})")
+
+
+def verify_containers(t):
+    found = containers()
+    verify_services(t, found, EXPECTED, DATA_MOUNTS)
     volumes = {m["Name"] for info in found.values() for m in info["mounts"] if m["Type"] == "volume"}
-    t.check("không sinh volume ẩn danh", len(volumes) == len(DATA_MOUNTS), f"{len(volumes)} volume")
+    t.check("không sinh volume ẩn danh", volumes and not any(map(ANONYMOUS.fullmatch, volumes)), f"{len(volumes)} volume")
     model = [m for m in found["vllm-embedding"]["mounts"] if m["Destination"] == "/models/embed"]
     t.check("model mount chỉ đọc", model and model[0]["RW"] is False)
     for name in sorted(ONESHOTS):
@@ -53,11 +69,7 @@ def verify_containers(t):
             holders.append(name)
     t.check("chỉ litellm nhận LLM_API_KEY", holders == ["litellm"], holders)
 
-    stats = subprocess.run(["docker", "stats", "--no-stream", "--format", "{{.Name}}\t{{.MemUsage}}\t{{.MemPerc}}",
-                            *(found[name]["id"] for name in EXPECTED)], capture_output=True, text=True, check=True).stdout
-    for line in sorted(stats.splitlines()):
-        name, usage, percent = line.split("\t")
-        t.check(f"RAM {name} dưới giới hạn", float(percent.rstrip("%")) < 90, f"{usage} ({percent})")
+    verify_usage(t, found, EXPECTED)
 
 
 def mc(script, stdin=None):
