@@ -1,0 +1,161 @@
+# Data contract của ba bảng Silver nghiệp vụ, theo cấu trúc Open Data Contract Standard.
+# Mỗi câu SQL trả số dòng vi phạm, 0 là đạt. Phải viết đúng dạng "SELECT count(*) AS violations FROM ...",
+# vì pipeline dùng lại chính câu đó để lấy các dòng sai đưa vào quarantine.
+apiVersion: v3.0.2
+kind: DataContract
+id: day28-business
+name: Dữ liệu khách hàng và đơn hàng
+version: 1.0.0
+status: active
+domain: crm-erp
+description:
+  purpose: Chặn Gold được công bố khi Silver sai. Trần hạn mức lấy từ docs/DATA-SPEC.md.
+  usage: Bước contract của DAG business_lakehouse chạy toàn bộ kiểm tra ở mỗi lượt có dữ liệu mới.
+
+schema:
+  - name: accounts
+    physicalName: silver/accounts
+    description: Bản hiện hành của crm.accounts
+    properties:
+      - {name: id, logicalType: string, required: true, primaryKey: true}
+      - {name: display_name, logicalType: string, required: true}
+      - {name: region, logicalType: string, required: true}
+      - {name: segment, logicalType: string, required: true}
+      - {name: status, logicalType: string, required: true}
+      - {name: credit_vnd, logicalType: integer, required: true}
+      - {name: updated_at, logicalType: timestamp, required: true}
+    quality:
+      - name: accounts_not_empty
+        description: Phải có ít nhất một khách
+        type: sql
+        query: SELECT count(*) AS violations FROM (SELECT count(*) AS total FROM accounts) WHERE total = 0
+        mustBe: 0
+      - name: accounts_id_unique
+        description: Mỗi khách một dòng
+        type: sql
+        query: SELECT count(*) AS violations FROM (SELECT id, count(*) AS copies FROM accounts GROUP BY id) WHERE copies > 1
+        mustBe: 0
+      - name: accounts_id_format
+        description: Mã khách có dạng C-<số>
+        type: sql
+        query: SELECT count(*) AS violations FROM accounts WHERE id IS NULL OR NOT regexp_full_match(id, 'C-[0-9]+')
+        mustBe: 0
+      - name: accounts_required_fields
+        description: Tên, vùng và thời điểm cập nhật không được trống
+        type: sql
+        query: SELECT count(*) AS violations FROM accounts WHERE coalesce(trim(display_name), '') = '' OR coalesce(trim(region), '') = '' OR updated_at IS NULL
+        mustBe: 0
+      - name: accounts_segment_domain
+        description: Phân khúc thuộc sme, mid, enterprise
+        type: sql
+        query: SELECT count(*) AS violations FROM accounts WHERE segment IS NULL OR segment NOT IN ('sme', 'mid', 'enterprise')
+        mustBe: 0
+      - name: accounts_status_domain
+        description: Trạng thái thuộc active, paused, pending
+        type: sql
+        query: SELECT count(*) AS violations FROM accounts WHERE status IS NULL OR status NOT IN ('active', 'paused', 'pending')
+        mustBe: 0
+      - name: accounts_credit_not_negative
+        description: Hạn mức là số nguyên không âm
+        type: sql
+        query: SELECT count(*) AS violations FROM accounts WHERE credit_vnd IS NULL OR credit_vnd < 0
+        mustBe: 0
+      - name: accounts_credit_cap_sme
+        description: Hạn mức sme tối đa 400 triệu đồng
+        type: sql
+        query: SELECT count(*) AS violations FROM accounts WHERE segment = 'sme' AND credit_vnd > 400000000
+        mustBe: 0
+      - name: accounts_credit_cap_mid
+        description: Hạn mức mid tối đa 2 tỷ đồng
+        type: sql
+        query: SELECT count(*) AS violations FROM accounts WHERE segment = 'mid' AND credit_vnd > 2000000000
+        mustBe: 0
+      - name: accounts_credit_cap_enterprise
+        description: Hạn mức enterprise tối đa 10 tỷ đồng
+        type: sql
+        query: SELECT count(*) AS violations FROM accounts WHERE segment = 'enterprise' AND credit_vnd > 10000000000
+        mustBe: 0
+
+  - name: orders
+    physicalName: silver/orders
+    description: Bản hiện hành của erp.orders
+    properties:
+      - {name: id, logicalType: string, required: true, primaryKey: true}
+      - {name: account_id, logicalType: string, required: true}
+      - {name: amount_vnd, logicalType: integer, required: true}
+      - {name: status, logicalType: string, required: true}
+      - {name: updated_at, logicalType: timestamp, required: true}
+    quality:
+      - name: orders_not_empty
+        description: Phải có ít nhất một đơn hàng
+        type: sql
+        query: SELECT count(*) AS violations FROM (SELECT count(*) AS total FROM orders) WHERE total = 0
+        mustBe: 0
+      - name: orders_id_unique
+        description: Mỗi đơn một dòng, mã có dạng O-<số>
+        type: sql
+        query: SELECT count(*) AS violations FROM (SELECT id, count(*) AS copies FROM orders GROUP BY id) WHERE copies > 1 OR id IS NULL OR NOT regexp_full_match(id, 'O-[0-9]+')
+        mustBe: 0
+      - name: orders_status_domain
+        description: Trạng thái thuộc draft, confirmed, paid
+        type: sql
+        query: SELECT count(*) AS violations FROM orders WHERE status IS NULL OR status NOT IN ('draft', 'confirmed', 'paid')
+        mustBe: 0
+      - name: orders_amount_not_negative
+        description: Giá trị đơn là số nguyên không âm, có thời điểm cập nhật
+        type: sql
+        query: SELECT count(*) AS violations FROM orders WHERE amount_vnd IS NULL OR amount_vnd < 0 OR updated_at IS NULL
+        mustBe: 0
+      - name: orders_account_exists
+        description: Đơn hàng phải thuộc về một khách đang có
+        type: sql
+        query: SELECT count(*) AS violations FROM orders o LEFT JOIN accounts a ON a.id = o.account_id WHERE a.id IS NULL
+        mustBe: 0
+
+  - name: credit_requests
+    physicalName: silver/credit_requests
+    description: Bản hiện hành của erp.credit_requests. requested_vnd là tổng hạn mức mới khách đề nghị.
+    properties:
+      - {name: id, logicalType: string, required: true, primaryKey: true}
+      - {name: account_id, logicalType: string, required: true}
+      - {name: requested_vnd, logicalType: integer, required: true}
+      - {name: reason, logicalType: string, required: true}
+      - {name: status, logicalType: string, required: true}
+      - {name: idempotency_key, logicalType: string, required: true, unique: true}
+      - {name: updated_at, logicalType: timestamp, required: true}
+    quality:
+      - name: credit_requests_not_empty
+        description: Phải có ít nhất một yêu cầu hạn mức
+        type: sql
+        query: SELECT count(*) AS violations FROM (SELECT count(*) AS total FROM credit_requests) WHERE total = 0
+        mustBe: 0
+      - name: credit_requests_id_unique
+        description: Mỗi yêu cầu một dòng, mã có dạng R-<số>
+        type: sql
+        query: SELECT count(*) AS violations FROM (SELECT id, count(*) AS copies FROM credit_requests GROUP BY id) WHERE copies > 1 OR id IS NULL OR NOT regexp_full_match(id, 'R-[0-9]+')
+        mustBe: 0
+      - name: credit_requests_status_domain
+        description: Trạng thái thuộc submitted, approved, rejected
+        type: sql
+        query: SELECT count(*) AS violations FROM credit_requests WHERE status IS NULL OR status NOT IN ('submitted', 'approved', 'rejected')
+        mustBe: 0
+      - name: credit_requests_amount_positive
+        description: Mức đề nghị là số nguyên dương
+        type: sql
+        query: SELECT count(*) AS violations FROM credit_requests WHERE requested_vnd IS NULL OR requested_vnd <= 0
+        mustBe: 0
+      - name: credit_requests_required_fields
+        description: Lý do, khóa idempotency và thời điểm cập nhật không được trống
+        type: sql
+        query: SELECT count(*) AS violations FROM credit_requests WHERE coalesce(trim(reason), '') = '' OR coalesce(trim(idempotency_key), '') = '' OR updated_at IS NULL
+        mustBe: 0
+      - name: credit_requests_key_unique
+        description: Một khóa idempotency chỉ ứng với một yêu cầu
+        type: sql
+        query: SELECT count(*) AS violations FROM (SELECT idempotency_key, count(*) AS copies FROM credit_requests GROUP BY idempotency_key) WHERE copies > 1
+        mustBe: 0
+      - name: credit_requests_account_exists
+        description: Yêu cầu phải thuộc về một khách đang có
+        type: sql
+        query: SELECT count(*) AS violations FROM credit_requests r LEFT JOIN accounts a ON a.id = r.account_id WHERE a.id IS NULL
+        mustBe: 0

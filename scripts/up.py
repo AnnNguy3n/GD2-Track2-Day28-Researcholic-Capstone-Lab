@@ -23,6 +23,7 @@ HOST_PROBES = {
     "qdrant": "http://127.0.0.1:28107/readyz",
     "connect": "http://127.0.0.1:28115/connectors",
     "airflow": "http://127.0.0.1:28102/health",
+    "pipeline": "http://127.0.0.1:28116/health",
     "litellm": "http://127.0.0.1:28108/health/liveliness",
 }
 

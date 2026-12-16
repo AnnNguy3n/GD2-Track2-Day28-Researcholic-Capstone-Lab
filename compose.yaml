@@ -1,6 +1,6 @@
 # Hệ Day 28. CP1 có 5 dịch vụ thường trực và 3 tác vụ khởi tạo. CP2 thêm Kafka, Kafka Connect, seed-load và register-cdc.
 # Thứ tự CP2 do depends_on quyết định: postgres-init tạo bảng và quyền -> seed-load nạp dữ liệu -> register-cdc chụp snapshot.
-# CP3 thêm Airflow (airflow, scheduler, airflow-init).
+# CP3 thêm Airflow (airflow, scheduler, airflow-init) và pipeline do nhóm tự build.
 # Dùng `make up` thay vì gọi thẳng docker compose: script sinh .env, tải model và chờ sẵn sàng.
 name: vin-day28
 
@@ -331,6 +331,11 @@ services:
       # scripts/common.py đặt theo profile. Thiếu profile agents thì không có embedding, nên DAG tài liệu không được lên lịch.
       DAY28_DOCS_ENABLED: ${DAY28_DOCS_ENABLED:-true}
     stop_grace_period: 30s
+    # Chờ chụp xong snapshot và pipeline sẵn sàng, để lượt DAG đầu tiên trên máy trống không đỏ oan.
+    depends_on:
+      airflow-init: { condition: service_completed_successfully }
+      register-cdc: { condition: service_completed_successfully }
+      pipeline: { condition: service_healthy }
     healthcheck:
       # Cổng này đọc heartbeat của scheduler trong metadata, trả 503 khi heartbeat quá 30 giây.
       test: [CMD, curl, -fsS, -o, /dev/null, "http://127.0.0.1:8974/health"]
@@ -338,6 +343,36 @@ services:
       timeout: 5s
       retries: 12
       start_period: 60s
+
+  # Các bước Bronze, Silver, contract, Gold, publish. Trạng thái nằm hết trong bucket lake nên container xóa đi dựng lại được.
+  pipeline:
+    <<: *service
+    build: ./services/pipeline
+    profiles: [data]
+    environment:
+      PIPELINE_TOKEN: ${PIPELINE_TOKEN:?chạy make init-env}
+      LAKE_ACCESS_KEY: day28-pipeline
+      LAKE_SECRET_KEY: ${LAKE_SECRET_KEY:?chạy make init-env}
+      PGHOST: postgres
+      PGDATABASE: capstone
+      PGUSER: ingest
+      PGPASSWORD: ${INGEST_DB_PASSWORD:?chạy make init-env}
+    ports: ["127.0.0.1:28116:8000"]
+    # Đọc lại ở mỗi lượt kiểm, nên sửa contract không cần khởi động lại.
+    volumes: ["./contracts:/contracts:ro"]
+    networks: [core-net, agents-net]
+    mem_limit: 2g
+    stop_grace_period: 60s  # để bước đang chạy ghi xong
+    depends_on:
+      postgres-init: { condition: service_completed_successfully }
+      minio-init: { condition: service_completed_successfully }
+      kafka: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
 
   vllm-embedding:
     <<: *service
