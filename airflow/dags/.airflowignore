@@ -1,0 +1,3 @@
+# Các tệp dùng chung, không phải DAG. Scheduler bỏ qua khi quét thư mục.
+day28_.*\.py
+__pycache__

@@ -1,5 +1,6 @@
 # Hệ Day 28. CP1 có 5 dịch vụ thường trực và 3 tác vụ khởi tạo. CP2 thêm Kafka, Kafka Connect, seed-load và register-cdc.
 # Thứ tự CP2 do depends_on quyết định: postgres-init tạo bảng và quyền -> seed-load nạp dữ liệu -> register-cdc chụp snapshot.
+# CP3 thêm Airflow (airflow, scheduler, airflow-init).
 # Dùng `make up` thay vì gọi thẳng docker compose: script sinh .env, tải model và chờ sẵn sàng.
 name: vin-day28
 
@@ -16,6 +17,34 @@ x-oneshot: &oneshot
   security_opt: ["no-new-privileges:true"]
   logging: *logging
   labels: { day28.oneshot: "true" }
+
+# Cấu hình chung của ba container Airflow. Metadata nằm trong database airflow, đăng nhập bằng role airflow.
+x-airflow-env: &airflow-env
+  AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:?chạy make init-env}@postgres:5432/airflow
+  AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:?chạy make init-env}
+  AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_WEBSERVER_SECRET_KEY:?chạy make init-env}
+  AIRFLOW__CORE__EXECUTOR: LocalExecutor
+  AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+  AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "False"
+  AIRFLOW__USAGE_DATA_COLLECTION__ENABLED: "False"
+  PYTHONWARNINGS: ignore
+  PYTHONDONTWRITEBYTECODE: "1"
+
+x-airflow: &airflow
+  <<: *service
+  image: apache/airflow:2.11.1-python3.11
+  profiles: [data]
+  volumes:
+    - type: bind
+      source: ./airflow/dags
+      target: /opt/airflow/dags
+      read_only: true
+      bind: { create_host_path: false }
+    - airflow-logs:/opt/airflow/logs
+  networks: [core-net]
+  mem_limit: 1.8g
+  depends_on:
+    airflow-init: { condition: service_completed_successfully }
 
 services:
   postgres:
@@ -88,7 +117,7 @@ services:
   minio:
     <<: *service
     image: pgsty/silo:RELEASE.2026-12-07T07-00-00Z
-    profiles: [core]
+    profiles: [core, data]
     command: [server, /data, --console-address, ":9001"]
     environment:
       MINIO_ROOT_USER: day28-admin
@@ -107,14 +136,20 @@ services:
   minio-init:
     <<: *oneshot
     image: pgsty/silo:RELEASE.2026-12-07T07-00-00Z
-    profiles: [core]
+    profiles: [core, data]
     entrypoint: [sh, -ec]
     command:
       - |
         export MC_HOST_local="http://day28-admin:$$MINIO_ROOT_PASSWORD@minio:9000"
         mc --quiet mb --ignore-existing local/lake local/artifacts local/langfuse
+        # Tài khoản riêng cho pipeline, chỉ đọc ghi được bucket lake. Mật khẩu đi qua stdin, không nằm trên dòng lệnh.
+        mc admin policy create local day28-lake /config/lake-policy.json
+        printf 'day28-pipeline\n%s\n' "$$LAKE_SECRET_KEY" | mc admin user add local
+        mc admin policy attach local day28-lake --user day28-pipeline
     environment:
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?chạy make init-env}
+      LAKE_SECRET_KEY: ${LAKE_SECRET_KEY:?chạy make init-env}
+    volumes: ["./config/minio:/config:ro"]
     tmpfs: [/data]  # lý do như postgres-init
     networks: [core-net]
     mem_limit: 256m
@@ -124,7 +159,7 @@ services:
   qdrant:
     <<: *service
     image: qdrant/qdrant:v1.20.3
-    profiles: [core]
+    profiles: [core, data]
     environment:
       QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?chạy make init-env}
       QDRANT__TELEMETRY_DISABLED: "true"
@@ -245,6 +280,65 @@ services:
       connect: { condition: service_healthy }
       seed-load: { condition: service_completed_successfully }
 
+  # Nâng cấp metadata và đặt tài khoản admin trước khi hai container Airflow còn lại khởi động.
+  airflow-init:
+    <<: *oneshot
+    image: apache/airflow:2.11.1-python3.11
+    profiles: [data]
+    command: [bash, /config/init.sh]
+    environment:
+      <<: *airflow-env
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?chạy make init-env}
+    volumes: ["./config/airflow:/config:ro"]
+    networks: [core-net]
+    mem_limit: 1g
+    depends_on:
+      postgres-init: { condition: service_completed_successfully }
+
+  # Giao diện web và REST API. Đăng nhập bằng admin và AIRFLOW_ADMIN_PASSWORD trong .env.
+  airflow:
+    <<: *airflow
+    command: [webserver]
+    environment:
+      <<: *airflow-env
+      AIRFLOW__WEBSERVER__WORKERS: "2"
+      AIRFLOW__WEBSERVER__BASE_URL: http://127.0.0.1:28102
+      AIRFLOW__WEBSERVER__DEFAULT_UI_TIMEZONE: Asia/Ho_Chi_Minh
+      AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session
+    ports: ["127.0.0.1:28102:8080"]
+    healthcheck:
+      test: [CMD, curl, -fsS, -o, /dev/null, "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 90s
+
+  # Lập lịch và chạy task ngay trong container này (LocalExecutor). Chỉ container này giữ PIPELINE_TOKEN.
+  scheduler:
+    <<: *airflow
+    command: [scheduler]
+    environment:
+      <<: *airflow-env
+      # Mặc định là 32 tiến trình con. Hai DAG của nhóm chạy tuần tự nên 4 là đủ và đỡ tốn RAM.
+      AIRFLOW__CORE__PARALLELISM: "4"
+      AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "True"
+      # Mặc định 5 phút mới quét lại thư mục một lần, quá lâu khi vừa kéo về DAG mới.
+      AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: "30"
+      # Nhận lại task mồ côi sau khi scheduler bị tắt đột ngột. Mặc định 300 giây, trong lúc đó DAG không chạy lượt mới.
+      AIRFLOW__SCHEDULER__ORPHANED_TASKS_CHECK_INTERVAL: "60"
+      PIPELINE_URL: http://pipeline:8000
+      PIPELINE_TOKEN: ${PIPELINE_TOKEN:?chạy make init-env}
+      # scripts/common.py đặt theo profile. Thiếu profile agents thì không có embedding, nên DAG tài liệu không được lên lịch.
+      DAY28_DOCS_ENABLED: ${DAY28_DOCS_ENABLED:-true}
+    stop_grace_period: 30s
+    healthcheck:
+      # Cổng này đọc heartbeat của scheduler trong metadata, trả 503 khi heartbeat quá 30 giây.
+      test: [CMD, curl, -fsS, -o, /dev/null, "http://127.0.0.1:8974/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
   vllm-embedding:
     <<: *service
     image: vllm/vllm-openai-cpu:v0.35.0
@@ -340,3 +434,4 @@ volumes:
   minio-data:
   qdrant-data:
   kafka-data:
+  airflow-logs:

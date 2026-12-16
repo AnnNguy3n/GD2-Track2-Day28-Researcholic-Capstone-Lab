@@ -1,4 +1,5 @@
 """Sinh .env (quyền 600). Giữ nguyên giá trị đã có, chỉ bổ sung biến thiếu hoặc rỗng. Không in giá trị nào."""
+import base64
 import os
 import secrets
 import tempfile
@@ -12,6 +13,10 @@ def random_hex():
 
 def sk():  # LiteLLM bắt buộc key có tiền tố sk-
     return "sk-" + secrets.token_hex(24)
+
+
+def fernet():  # Airflow cần đúng 32 byte viết theo base64 dùng cho URL
+    return base64.urlsafe_b64encode(secrets.token_bytes(32)).decode()
 
 
 GENERATORS = {
@@ -32,6 +37,11 @@ GENERATORS = {
     "LITELLM_KEY_RESEARCH_AGENT": sk,
     "LITELLM_KEY_PIPELINE": sk,
     "LITELLM_KEY_MCP_KNOWLEDGE": sk,
+    # Airflow và kho lake (CP3)
+    "AIRFLOW_FERNET_KEY": fernet,
+    "AIRFLOW_WEBSERVER_SECRET_KEY": random_hex,
+    "AIRFLOW_ADMIN_PASSWORD": random_hex,
+    "LAKE_SECRET_KEY": random_hex,
     # Ứng dụng (CP3 đến CP5)
     "JWT_SECRET": random_hex,
     "PIPELINE_TOKEN": random_hex,
