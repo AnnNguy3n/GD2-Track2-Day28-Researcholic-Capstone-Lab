@@ -1,0 +1,295 @@
+CP1 | vin-day28-check-kcuzuspm | Clone local integration-cp1, thêm bản nháp kiểm thử chưa commit, volume mới, image có sẵn, chưa có .env hoặc models.
+
+====================================================================================================
+Thời điểm : 2026-12-16 11:17:48 +0700
+Mã nguồn  : integration-cp1 @ 7217ef6 (CÓ THAY ĐỔI CHƯA COMMIT: M tests/cp1/postgres.py; ?? scripts/record.py; ?? tests/cp1/restart.py; ?? tests/cp1/run.py)
+Lệnh      : make models
+----------------------------------------------------------------------------------------------------
+Tải 10 tệp (462 MiB) của sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 @ e8f8c211226b
+  ✓ 1_Pooling/config.json
+  ✓ config.json
+  ✓ config_sentence_transformers.json
+  ✓ model.safetensors
+  ✓ modules.json
+  ✓ sentence_bert_config.json
+  ✓ sentencepiece.bpe.model
+  ✓ special_tokens_map.json
+  ✓ tokenizer.json
+  ✓ tokenizer_config.json
+Model embedding: đã tải 10 tệp, đúng SHA-256
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 14.4 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 11:18:03 +0700
+Mã nguồn  : integration-cp1 @ 7217ef6 (CÓ THAY ĐỔI CHƯA COMMIT: M tests/cp1/postgres.py; ?? scripts/record.py; ?? tests/cp1/restart.py; ?? tests/cp1/run.py)
+Lệnh      : make up
+----------------------------------------------------------------------------------------------------
+[1/4] .env: sinh mới 30 biến
+[2/4] Model embedding: đã đủ 10 tệp, không tải lại
+[3/4] Khởi động 8 container, profile: core agents
+[4/4] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ litellm: healthy (28s)
+  ✓ minio: healthy (28s)
+  ✓ minio-init: exited, mã thoát 0 (28s)
+  ✓ postgres: healthy (28s)
+  ✓ postgres-init: exited, mã thoát 0 (28s)
+  ✓ qdrant: healthy (28s)
+  ✓ litellm-init: exited, mã thoát 0 (30s)
+  ✓ vllm-embedding: healthy (36s)
+SẴN SÀNG: 8 container sau 36 giây
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 37.7 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 11:18:41 +0700
+Mã nguồn  : integration-cp1 @ 7217ef6 (CÓ THAY ĐỔI CHƯA COMMIT: M tests/cp1/postgres.py; ?? scripts/record.py; ?? tests/cp1/restart.py; ?? tests/cp1/run.py)
+Lệnh      : make status
+----------------------------------------------------------------------------------------------------
+SERVICE         TRẠNG THÁI            RAM / GIỚI HẠN          CỔNG HOST
+litellm         running (healthy)     1018MiB / 2GiB          127.0.0.1:28108
+litellm-init    exited (mã 0)         -                       -
+minio           running (healthy)     96.28MiB / 819.2MiB     127.0.0.1:28103, 127.0.0.1:28104
+minio-init      exited (mã 0)         -                       -
+postgres        running (healthy)     85.46MiB / 1GiB         -
+postgres-init   exited (mã 0)         -                       -
+qdrant          running (healthy)     235.9MiB / 1GiB         127.0.0.1:28107
+vllm-embedding  running (healthy)     3.436GiB / 5GiB         -
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 2.3 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 11:18:43 +0700
+Mã nguồn  : integration-cp1 @ 7217ef6 (CÓ THAY ĐỔI CHƯA COMMIT: M tests/cp1/postgres.py; ?? scripts/record.py; ?? tests/cp1/restart.py; ?? tests/cp1/run.py)
+Lệnh      : make verify
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP1: verify
+
+## Container, mạng, cổng, RAM
+  ĐẠT  postgres healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  postgres đúng image | pgvector/pgvector:pg16
+  ĐẠT  postgres mem_limit | 1.00 GiB
+  ĐẠT  postgres cổng host | không publish
+  ĐẠT  postgres mạng | core-net
+  ĐẠT  minio healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  minio đúng image | pgsty/silo:RELEASE.2026-12-07T07-00-00Z
+  ĐẠT  minio mem_limit | 0.80 GiB
+  ĐẠT  minio cổng host | {'28103': '9000', '28104': '9001'}
+  ĐẠT  minio mạng | core-net
+  ĐẠT  qdrant healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  qdrant đúng image | qdrant/qdrant:v1.20.3
+  ĐẠT  qdrant mem_limit | 1.00 GiB
+  ĐẠT  qdrant cổng host | {'28107': '6333'}
+  ĐẠT  qdrant mạng | core-net
+  ĐẠT  vllm-embedding healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  vllm-embedding đúng image | vllm/vllm-openai-cpu:v0.35.0
+  ĐẠT  vllm-embedding mem_limit | 5.00 GiB
+  ĐẠT  vllm-embedding cổng host | không publish
+  ĐẠT  vllm-embedding mạng | models
+  ĐẠT  litellm healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  litellm đúng image | ghcr.io/berriai/litellm:v1.111.0
+  ĐẠT  litellm mem_limit | 2.00 GiB
+  ĐẠT  litellm cổng host | {'28108': '4000'}
+  ĐẠT  litellm mạng | agents-net, core-net, models
+  ĐẠT  postgres dùng volume có tên | vin-day28-check-kcuzuspm_postgres-data
+  ĐẠT  minio dùng volume có tên | vin-day28-check-kcuzuspm_minio-data
+  ĐẠT  qdrant dùng volume có tên | vin-day28-check-kcuzuspm_qdrant-data
+  ĐẠT  không sinh volume ẩn danh | 3 volume
+  ĐẠT  model mount chỉ đọc
+  ĐẠT  litellm-init thoát mã 0 | exited, mã 0
+  ĐẠT  minio-init thoát mã 0 | exited, mã 0
+  ĐẠT  postgres-init thoát mã 0 | exited, mã 0
+  ĐẠT  chỉ litellm nhận LLM_API_KEY | ['litellm']
+  ĐẠT  RAM vin-day28-check-kcuzuspm-litellm-1 dưới giới hạn | 1018MiB / 2GiB (49.71%)
+  ĐẠT  RAM vin-day28-check-kcuzuspm-minio-1 dưới giới hạn | 96.28MiB / 819.2MiB (11.75%)
+  ĐẠT  RAM vin-day28-check-kcuzuspm-postgres-1 dưới giới hạn | 85.46MiB / 1GiB (8.35%)
+  ĐẠT  RAM vin-day28-check-kcuzuspm-qdrant-1 dưới giới hạn | 235.9MiB / 1GiB (23.04%)
+  ĐẠT  RAM vin-day28-check-kcuzuspm-vllm-embedding-1 dưới giới hạn | 3.436GiB / 5GiB (68.72%)
+
+## Postgres
+  ĐẠT  pg_isready | postgres:5432 - accepting connections
+  ĐẠT  SHOW wal_level = logical | logical
+  ĐẠT  đủ 5 database | agent, airflow, capstone, langfuse, litellm
+  ĐẠT  schema crm, erp, serving
+  ĐẠT  extension vector trong capstone | 1.0.0
+  ĐẠT  7 role, chỉ cdc có REPLICATION, không role nào có quyền quản trị | agent_app|t|f|f agent_state|t|f|f airflow|t|f|f cdc|t|t|f ingest|t|f|f langfuse|t|f|f litellm|t|f|f
+  ĐẠT  cdc đăng nhập capstone
+  ĐẠT  ingest đăng nhập capstone
+  ĐẠT  agent_app đăng nhập capstone
+  ĐẠT  airflow đăng nhập airflow
+  ĐẠT  litellm đăng nhập litellm
+  ĐẠT  langfuse đăng nhập langfuse
+  ĐẠT  agent_state đăng nhập agent
+  ĐẠT  mỗi role chỉ CONNECT được database của mình | agent_app:capstone agent_state:agent airflow:airflow cdc:capstone ingest:capstone langfuse:langfuse litellm:litellm
+
+## MinIO và Qdrant
+  ĐẠT  MinIO API live từ host
+  ĐẠT  MinIO console từ host
+  ĐẠT  đủ ba bucket | artifacts, lake, langfuse
+  ĐẠT  truy cập ẩn danh lake bị chặn | HTTP 403
+  ĐẠT  truy cập ẩn danh artifacts bị chặn | HTTP 403
+  ĐẠT  truy cập ẩn danh langfuse bị chặn | HTTP 403
+  ĐẠT  Qdrant readyz từ host
+  ĐẠT  Qdrant /collections, không có api-key | HTTP 401
+  ĐẠT  Qdrant /collections, api-key sai | HTTP 401
+  ĐẠT  Qdrant /collections, api-key đúng | HTTP 200
+
+## LiteLLM và embedding
+  ĐẠT  /health/liveliness
+  ĐẠT  LiteLLM nối được database | connected
+  ĐẠT  không có key gọi /v1/models trả 401 | HTTP 401
+  ĐẠT  không có key gọi /v1/embeddings trả 401 | HTTP 401
+  ĐẠT  key sai gọi /v1/models trả 401 | HTTP 401
+  ĐẠT  key sai gọi /v1/embeddings trả 401 | HTTP 401
+  ĐẠT  master key khác mọi virtual key
+  ĐẠT  virtual key agent-api | model ['llm'], ngân sách 1.0 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key research-agent | model ['llm'], ngân sách 0.5 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key pipeline | model ['embed'], ngân sách 0.1 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key mcp-knowledge | model ['embed'], ngân sách 0.1 USD, đã dùng 0.000000 USD
+  ĐẠT  mỗi alias đúng một key | agent-api|1 mcp-knowledge|1 pipeline|1 research-agent|1
+
+TỔNG KẾT: 75 đạt, 0 rớt, 0 bỏ qua
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 5.2 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 11:18:49 +0700
+Mã nguồn  : integration-cp1 @ 7217ef6 (CÓ THAY ĐỔI CHƯA COMMIT: M tests/cp1/postgres.py; ?? scripts/record.py; ?? tests/cp1/restart.py; ?? tests/cp1/run.py)
+Lệnh      : make test
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP1: test (chưa phải 10 case chấp nhận của CP7)
+
+## Quyền Postgres, thử bằng role thật
+  ĐẠT  cdc bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  ingest bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  agent_app bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  airflow bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  litellm bị từ chối vào capstone | permission denied for database "capstone" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  langfuse bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  agent_state bị từ chối vào litellm | : permission denied for database "litellm" DETAIL: User does not have CONNECT privilege.
+  ĐẠT  mật khẩu sai bị từ chối
+  ĐẠT  cdc tạo được logical replication slot | cp1_probe|0/3087760|00000003-000000E0-1|pgoutput
+  ĐẠT  agent_app không dùng được replication | sender DETAIL: Only roles with the REPLICATION attribute may start a WAL sender process.
+  ĐẠT  LiteLLM tự tạo được bảng trong database của mình | 117 bảng
+  ĐẠT  SQL chạy được khi chưa có bảng nghiệp vụ
+  ĐẠT  trước bước cấp riêng: agent_app chưa INSERT được credit_requests
+  ĐẠT  chạy lại SQL khi đã có bảng
+  ĐẠT  cp1_probe_721b7d074f: đọc đủ ma trận quyền
+  ĐẠT  cp1_probe_721b7d074f: agent_app trên crm.accounts | SELECT
+  ĐẠT  cp1_probe_721b7d074f: cdc trên crm.accounts | SELECT
+  ĐẠT  cp1_probe_721b7d074f: agent_app trên erp.orders | SELECT
+  ĐẠT  cp1_probe_721b7d074f: cdc trên erp.orders | SELECT
+  ĐẠT  cp1_probe_721b7d074f: agent_app trên erp.credit_requests | INSERT, SELECT
+  ĐẠT  cp1_probe_721b7d074f: cdc trên erp.credit_requests | SELECT
+  ĐẠT  cdc được: SELECT * FROM crm.accounts
+  ĐẠT  cdc được: SELECT * FROM erp.orders
+  ĐẠT  cdc KHÔNG được: INSERT INTO crm.accounts VALUES ('C-2', 1)
+  ĐẠT  cdc KHÔNG được: SELECT * FROM serving.account_features
+  ĐẠT  ingest được: INSERT INTO serving.account_features VALUES ('C-1', '[1,2,3]')
+  ĐẠT  ingest được: DELETE FROM serving.account_features WHERE account_id = 'C-9'
+  ĐẠT  ingest KHÔNG được: SELECT * FROM crm.accounts
+  ĐẠT  ingest KHÔNG được: INSERT INTO erp.credit_requests VALUES ('R-9', 'k9')
+  ĐẠT  agent_app được: SELECT * FROM crm.accounts
+  ĐẠT  agent_app được: SELECT * FROM erp.orders
+  ĐẠT  agent_app được: SELECT embedding <-> '[1,2,3]' FROM serving.account_features
+  ĐẠT  agent_app được: INSERT INTO erp.credit_requests VALUES ('R-2', 'k2') ON CONFLI
+  ĐẠT  agent_app được: INSERT INTO erp.credit_requests VALUES ('R-2', 'k2') ON CONFLI
+  ĐẠT  agent_app KHÔNG được: UPDATE erp.credit_requests SET id = 'R-3'
+  ĐẠT  agent_app KHÔNG được: DELETE FROM erp.credit_requests
+  ĐẠT  agent_app KHÔNG được: INSERT INTO erp.orders VALUES ('O-2', 1)
+  ĐẠT  agent_app KHÔNG được: UPDATE crm.accounts SET credit_vnd = 2
+  ĐẠT  agent_app KHÔNG được: INSERT INTO serving.account_features VALUES ('C-3', NULL)
+  ĐẠT  agent_app KHÔNG được: CREATE TABLE erp.x (id int)
+  ĐẠT  agent_app KHÔNG được: CREATE TABLE public.x (id int)
+  ĐẠT  gửi lại cùng idempotency_key vẫn một dòng | 1 dòng
+  ĐẠT  capstone: đọc đủ ma trận quyền
+  BỎ QUA quyền trên capstone.crm.accounts | chưa có bảng nguồn, kiểm lại sau khi nạp CP2 và chạy make db-init
+  BỎ QUA quyền trên capstone.erp.orders | chưa có bảng nguồn, kiểm lại sau khi nạp CP2 và chạy make db-init
+  BỎ QUA quyền trên capstone.erp.credit_requests | chưa có bảng nguồn, kiểm lại sau khi nạp CP2 và chạy make db-init
+
+## MinIO đọc ghi
+  ĐẠT  ghi object
+  ĐẠT  đọc lại đúng nội dung
+  ĐẠT  đọc object ẩn danh bị chặn | HTTP 403
+  ĐẠT  mật khẩu sai bị từ chối
+
+## Qdrant đọc ghi
+  ĐẠT  tạo collection 384 chiều | HTTP 200
+  ĐẠT  ghi điểm
+  ĐẠT  truy vấn trả đúng điểm gần nhất | HTTP 200
+  ĐẠT  ghi không có api-key bị từ chối | HTTP 401
+
+## Cô lập mạng
+  ĐẠT  postgres không tới được vllm-embedding
+  ĐẠT  đối chứng: postgres tới được qdrant
+  ĐẠT  vllm-embedding không ra được Internet | curl: (6) Could not resolve host: huggingface.co
+  ĐẠT  litellm tới được vllm-embedding
+
+## Embedding qua LiteLLM
+  ĐẠT  POST /v1/embeddings, 3 câu tiếng Việt | HTTP 200
+  ĐẠT  đúng số vector | 3
+  ĐẠT  mỗi vector 384 chiều | [384, 384, 384]
+  ĐẠT  mọi giá trị hữu hạn và khác 0
+  ĐẠT  câu cùng nghĩa gần hơn câu khác nghĩa | 0.536 so với -0.022
+  ĐẠT  key mcp-knowledge cho cùng vector với pipeline | HTTP 200
+  ĐẠT  embed có bản ghi spend, chi phí 0 | 41 token, chờ 11 giây
+  ĐẠT  spend gắn đúng virtual key
+
+## Virtual key và ngân sách
+  ĐẠT  key chỉ dùng embed không gọi được llm | HTTP 403
+  ĐẠT  virtual key không tạo được key khác | HTTP 401
+  ĐẠT  tạo key tạm để thử ngân sách | HTTP 200
+  ĐẠT  vượt ngân sách thì bị chặn | HTTP 422, budget_exceeded
+  ĐẠT  xóa key tạm
+
+## Chat qua alias llm
+  ĐẠT  chat qua alias llm bằng virtual key agent-api | HTTP 200
+  ĐẠT  câu trả lời có nội dung | Hạn mức tín dụng là số tiền tối đa mà ngân hàng hoặc tổ chức tín dụng cho phép bạn vay hoặc sử dụng trong một khoảng thời gian nhất định.
+  ĐẠT  chat có bản ghi spend lớn hơn 0 | model gpt-6-luna, 0.0000204 USD, 60 token, chờ 5 giây
+  ĐẠT  chi tiêu cộng vào ngân sách của agent-api | 0.0000204 / 1.0 USD
+
+## Metrics
+  ĐẠT  /metrics/ có chuỗi litellm_* | 68 tên, ví dụ litellm_accounting_batch_deliveries, litellm_accounting_batch_seconds_bucket, litellm_accounting_batch_seconds_count
+  ĐẠT  /metrics/ có số liệu của alias embed
+  ĐẠT  /metrics/ không lộ bí mật | []
+
+TỔNG KẾT: 75 đạt, 0 rớt, 3 bỏ qua
+  CHƯA KIỂM: quyền trên capstone.crm.accounts
+  CHƯA KIỂM: quyền trên capstone.erp.orders
+  CHƯA KIỂM: quyền trên capstone.erp.credit_requests
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 43.7 giây
+
+====================================================================================================
+Thời điểm : 2026-12-16 11:19:33 +0700
+Mã nguồn  : integration-cp1 @ 7217ef6 (CÓ THAY ĐỔI CHƯA COMMIT: M tests/cp1/postgres.py; ?? scripts/record.py; ?? tests/cp1/restart.py; ?? tests/cp1/run.py)
+Lệnh      : make test-restart
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP1: restart
+
+## Giữ trạng thái sau stop rồi up
+  ĐẠT  ghi dữ liệu đánh dấu vào Postgres, MinIO, Qdrant | [True, True, True, True]
+  ĐẠT  có đủ dữ liệu để so sánh | {'.env': 64, 'virtual key': 418, 'bucket': 3, 'tệp model': 10, 'volume': 3, 'role và database': 205}
+  ĐẠT  make up khi hệ đang chạy | SẴN SÀNG: 8 container sau 1 giây
+  ĐẠT  up lần hai không đổi .env
+  ĐẠT  up lần hai không đổi virtual key
+  ĐẠT  up lần hai không đổi bucket
+  ĐẠT  up lần hai không đổi tệp model
+  ĐẠT  up lần hai không đổi volume
+  ĐẠT  up lần hai không đổi role và database
+  ĐẠT  make stop
+  ĐẠT  không còn container nào chạy | []
+  ĐẠT  make up sau stop | SẴN SÀNG: 8 container sau 27 giây
+  ĐẠT  stop rồi up không đổi .env
+  ĐẠT  stop rồi up không đổi virtual key
+  ĐẠT  stop rồi up không đổi bucket
+  ĐẠT  stop rồi up không đổi tệp model
+  ĐẠT  stop rồi up không đổi volume
+  ĐẠT  stop rồi up không đổi role và database
+  ĐẠT  Postgres đọc lại được | còn nguyên
+  ĐẠT  MinIO đọc lại được | còn nguyên
+  ĐẠT  Qdrant đọc lại được | HTTP 200
+
+TỔNG KẾT: 21 đạt, 0 rớt, 0 bỏ qua
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 33.6 giây
