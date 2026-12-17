@@ -43,7 +43,15 @@ mcp_servers:
     timeout: 20
 
 litellm_settings:
-  callbacks: [prometheus]
+  # redact đứng trước để tham số của lời gọi MCP bị bỏ trước khi các callback khác đọc.
+  callbacks: [redact.redact, prometheus]
+  # Mỗi lời gọi model có một trace riêng tên litellm-acompletion trên Langfuse, gồm cả lời gọi lỗi.
+  # Địa chỉ và khóa Langfuse lấy từ biến môi trường. OTEL_SDK_DISABLED=true thì không gửi gì.
+  success_callback: [langfuse]
+  failure_callback: [redact.failure, langfuse]
+  # Không đưa lời nhắc hệ thống, câu hỏi, câu trả lời hay kết quả công cụ vào trace. Chỉ còn token, chi phí, thời gian.
+  turn_off_message_logging: true
+  redact_user_api_key_info: true
   # Bản này mặc định đòi key khi đọc /metrics/. Mở để Prometheus (CP6) không phải giữ key quản trị.
   # Metrics có tên key và số tiền đã tiêu, không có giá trị key. Cổng chỉ publish trên 127.0.0.1.
   require_auth_for_metrics_endpoint: false

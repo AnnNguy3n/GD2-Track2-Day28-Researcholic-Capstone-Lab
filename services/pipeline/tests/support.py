@@ -5,7 +5,8 @@ import tempfile
 from pathlib import Path
 
 TOKEN = "token-chi-dung-trong-unit-test-0123456789"
-os.environ.update(PIPELINE_TOKEN=TOKEN, LAKE_URI=tempfile.mkdtemp(prefix="lake-api-"))
+METRICS = "metrics-chi-dung-trong-unit-test"
+os.environ.update(PIPELINE_TOKEN=TOKEN, METRICS_TOKEN=METRICS, LAKE_URI=tempfile.mkdtemp(prefix="lake-api-"))
 # Trong image, contract được mount ở /contracts. Chạy từ thư mục repo thì lấy thẳng thư mục contracts/.
 if not Path("/contracts").exists():
     os.environ["CONTRACTS_DIR"] = str(Path(__file__).resolve().parents[3] / "contracts")

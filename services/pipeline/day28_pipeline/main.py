@@ -23,13 +23,17 @@ registry.load_steps()
 metrics.setup(lake, registry.STEPS)
 
 
-def authorize(credentials: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False))):
-    if credentials is None or not secrets.compare_digest(credentials.credentials.encode(), config.TOKEN.encode()):
-        raise HTTPException(401, "thiếu hoặc sai token", {"WWW-Authenticate": "Bearer"})
+def bearer(*accepted):
+    """Kiểm bearer với đúng các token được nêu. Token rỗng không bao giờ được chấp nhận."""
+    def authorize(credentials: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False))):
+        given = credentials.credentials.encode() if credentials else b""
+        if not any([token and secrets.compare_digest(given, token.encode()) for token in accepted]):
+            raise HTTPException(401, "thiếu hoặc sai token", {"WWW-Authenticate": "Bearer"})
+    return authorize
 
 
 app = FastAPI(title="day28-pipeline", docs_url=None, redoc_url=None, openapi_url=None)
-protected = [Depends(authorize)]
+protected = [Depends(bearer(config.TOKEN))]
 
 
 class StepRequest(BaseModel):
@@ -112,6 +116,6 @@ def lineage_events(limit: int = Query(50, ge=1, le=500)):
     return {"events": lineage.recent(lake, limit)}
 
 
-@app.get("/metrics", dependencies=protected)
+@app.get("/metrics", dependencies=[Depends(bearer(config.TOKEN, config.METRICS_TOKEN))])  # METRICS_TOKEN dành cho Prometheus
 def prometheus():
     return Response(metrics.render(), media_type="text/plain; version=0.0.4; charset=utf-8")

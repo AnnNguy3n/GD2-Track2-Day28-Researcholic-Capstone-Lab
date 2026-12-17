@@ -18,7 +18,8 @@ BOTH = {"core-net", "agents-net"}
 NETWORKS = {"agent-api": BOTH | {"sandbox-net"}, "research-agent": {"agents-net"}, "mcp-data": BOTH, "mcp-knowledge": BOTH, "mcp-actions": BOTH}
 # Bí mật mỗi dịch vụ được giữ. Thừa một tên cũng là lỗi.
 HOLDS = {
-    "agent-api": {"JWT_SECRET", "METRICS_TOKEN", "ANALYST_PASSWORD", "VIEWER_PASSWORD", "LITELLM_API_KEY", "PGPASSWORD", "A2A_TOKEN", "SANDBOX_TOKEN"},
+    "agent-api": {"JWT_SECRET", "METRICS_TOKEN", "ANALYST_PASSWORD", "VIEWER_PASSWORD", "LITELLM_API_KEY", "PGPASSWORD", "A2A_TOKEN", "SANDBOX_TOKEN",
+                  "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY"},  # cặp khóa của project, chỉ dùng để gửi trace (CP6)
     "sandbox-runner": {"SANDBOX_TOKEN", "METRICS_TOKEN"},
     "research-agent": {"JWT_SECRET", "A2A_TOKEN", "LITELLM_API_KEY"},
     "mcp-data": {"JWT_SECRET", "METRICS_TOKEN", "PIPELINE_TOKEN", "PGPASSWORD"},

@@ -1,0 +1,68 @@
+# SLO và cảnh báo của hệ. Kiểm bằng `make test-slo`, các ca nằm ở tests/cp6/slo_test.yaml.
+groups:
+  - name: slo
+    rules:
+      # Số lượt trong một giờ theo kết quả. round() bỏ phần lẻ do increase() ngoại suy ra hai đầu cửa sổ,
+      # nhờ vậy ngưỡng "ít nhất 10 lượt" và "99%" so với số lượt thật. increase() tự xử lý lúc bộ đếm về 0.
+      - record: day28:chats_1h
+        expr: round(sum by (outcome) (increase(day28_agent_chats_total[1h])))
+
+      # done là đã trả lời. approval_required cũng là thành công: hệ dừng đúng chỗ để hỏi người duyệt.
+      # error và timeout là hỏng. Yêu cầu sai (4xx) và hội thoại đang bận không được đếm là một lượt.
+      # Chưa có lượt nào thì không có kết quả, thay vì chia cho 0.
+      - record: day28:availability_1h
+        expr: |
+          sum(day28:chats_1h{outcome=~"done|approval_required"})
+            / (sum(day28:chats_1h) > 0)
+
+      # Tính trên mọi lượt, kể cả lượt lỗi và quá giờ. Không có lượt nào trong 5 phút thì không có kết quả.
+      - record: day28:latency_p95_5m
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(day28_agent_chat_seconds_bucket[5m])))
+            and on () sum(increase(day28_agent_chat_seconds_count[5m])) > 0
+
+      - alert: AvailabilityLow
+        expr: day28:availability_1h < 0.99 and on () sum(day28:chats_1h) >= 10
+        labels: { severity: critical }
+        annotations:
+          summary: Dưới 99% lượt chat thành công trong một giờ qua
+          description: "Đang đạt {{ $value | humanizePercentage }}. Xem outcome error và timeout của agent-api."
+
+      - alert: LatencyHigh
+        expr: |
+          day28:latency_p95_5m > 20
+            and on () round(sum(increase(day28_agent_chat_seconds_count[5m]))) >= 5
+        labels: { severity: warning }
+        annotations:
+          summary: p95 của một lượt chat vượt 20 giây trong 5 phút qua
+          description: "p95 đang là {{ $value | humanizeDuration }}. So với p95 của LiteLLM để biết chậm ở mô hình hay ở công cụ."
+
+      # DAG nghiệp vụ gọi bước bronze mỗi phút, kể cả khi nguồn không đổi, nên đây là nhịp tim của cả Airflow lẫn pipeline.
+      # Không dùng tuổi của lần công bố cuối: Gold chỉ đổi khi nguồn đổi, hệ nhàn rỗi sẽ bị báo sai.
+      #   or vector(0)  : pipeline tắt lâu thì cửa sổ không còn mẫu nào, increase() không trả gì, vẫn phải tính là 0.
+      #   up offset 15m : chỉ xét khi Prometheus đã theo dõi từ 15 phút trước, nên vừa make up hay mở lại máy không bị báo sai.
+      # Cửa sổ đã là 15 phút nên không đặt thêm `for`.
+      - alert: PipelineStalled
+        expr: |
+          (sum(increase(day28_pipeline_steps_total{step="bronze",outcome="ok"}[15m])) or vector(0)) == 0
+            and on () up{job="prometheus"} offset 15m
+        labels: { severity: critical }
+        annotations:
+          summary: Bước bronze không có lần ok nào trong 15 phút
+          description: Kiểm container pipeline và scheduler, rồi xem lượt chạy gần nhất của DAG business_lakehouse.
+
+      # failed là contract hoặc điều kiện chặn, error là lỗi hạ tầng hoặc lỗi mã.
+      - alert: PipelineErrors
+        expr: sum by (step, outcome) (increase(day28_pipeline_steps_total{outcome=~"error|failed"}[10m])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "Bước {{ $labels.step }} có lượt {{ $labels.outcome }} trong 10 phút qua"
+          description: Xem log của pipeline. Nếu là failed thì xem báo cáo trong lake/contracts.
+
+      - alert: ScrapeDown
+        expr: up == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Prometheus không đọc được {{ $labels.job }} trong 1 phút"
+          description: Kiểm container, mạng và token của target.

@@ -60,6 +60,7 @@ GENERATORS = {
     "LANGFUSE_PUBLIC_KEY": lambda: "pk-lf-" + secrets.token_hex(16),
     "LANGFUSE_SECRET_KEY": lambda: "sk-lf-" + secrets.token_hex(16),
     "LANGFUSE_ADMIN_PASSWORD": random_hex,
+    "LANGFUSE_S3_SECRET_KEY": random_hex,
 }
 
 

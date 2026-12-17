@@ -6,6 +6,7 @@ import secrets
 import time
 import uuid
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from typing import Any
 
 import openai
@@ -20,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 from day28_common import auth, metrics
 from day28_common.mcp_client import ToolCallError, traceparent as valid_trace
 
-from . import gateway, graph, tools
+from . import gateway, graph, tools, tracing
 from .prompt import safe
 from .store import Busy, Store
 from .tools import WRITE, Caller
@@ -50,9 +51,13 @@ NO_ANSWER = "Tôi chưa tổng hợp được câu trả lời cho câu hỏi n�
 
 @asynccontextmanager
 async def lifespan(app):
-    async with Store().opened() as store:
-        app.state.store, app.state.llm, app.state.agents = store, graph.model(), {}
-        yield
+    tracing.start()
+    try:
+        async with Store().opened() as store:
+            app.state.store, app.state.llm, app.state.agents = store, graph.model(), {}
+            yield
+    finally:
+        await asyncio.to_thread(tracing.stop)
 
 
 app = FastAPI(title="day28-agent-api", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
@@ -156,9 +161,10 @@ def present(thread_id, snapshot):
     return body | {"answer": safe(last.text.strip()) if last and last.text.strip() else NO_ANSWER}
 
 
-async def turn(caller, thread_id, step):
+async def turn(caller, thread_id, step, kind):
     """Chạy một lượt trong khi giữ khóa của hội thoại. step(agent, config, snapshot) trả đầu vào của đồ thị, hoặc câu trả lời có sẵn."""
     caller, started, outcome = bind(caller, thread_id), time.monotonic(), "error"
+    span = None
     try:
         async with asyncio.timeout(CHAT_TIMEOUT), app.state.store.exclusive(caller.thread_key):
             agent, config = await agent_for(caller), graph.config(caller.thread_key)
@@ -166,10 +172,13 @@ async def turn(caller, thread_id, step):
             if isinstance(given, dict) and "status" in given:
                 outcome = given["status"]
                 return given
+            span = tracing.turn(caller, kind=kind)
+            caller = replace(caller, span=span, trace=span.trace)
             # sync: mỗi bước ghi xong checkpoint rồi mới chạy bước sau, nên khóa luôn nằm trong Postgres trước lúc hỏi duyệt và lúc ghi.
             await agent.ainvoke(given, config, context=caller, durability="sync")
             body = present(thread_id, await agent.aget_state(config))
             outcome = body["status"]
+            span.note(tool_calls=body["tool_calls"], denied_tools=body["denied_tools"], answer_chars=len(body["answer"]))
             return body
     except HTTPException:
         outcome = None  # yêu cầu không hợp lệ, không phải một lượt chat hỏng
@@ -195,6 +204,9 @@ async def turn(caller, thread_id, step):
         if outcome:
             CHATS.labels(outcome).inc()
             SECONDS.observe(elapsed)
+            span = span or tracing.turn(caller, kind=kind)  # hỏng trước khi đồ thị chạy thì vẫn có trace
+            span.note(status=outcome, ms=round(elapsed * 1000))
+            span.end(outcome if outcome in ("error", "timeout") else None)
         log.info("chat role=%s outcome=%s ms=%d trace=%s", caller.role, outcome or "rejected", elapsed * 1000, caller.trace.split("-")[1])
 
 
@@ -208,7 +220,7 @@ async def chat(body: Chat, caller=Depends(person)):
             return waiting | {"answer": f"Hội thoại này còn một yêu cầu chờ duyệt nên tin nhắn mới chưa được xử lý. {waiting['answer']}"}
         return graph.new_turn(body.message)
 
-    return await turn(caller, thread_id, step)
+    return await turn(caller, thread_id, step, "chat")
 
 
 @app.post("/chat/resume")
@@ -227,7 +239,7 @@ async def resume(body: Resume, caller=Depends(person)):
             return None
         raise fail(409, "no_pending", "hội thoại này không có yêu cầu nào đang chờ duyệt")
 
-    return await turn(caller, body.thread_id, step)
+    return await turn(caller, body.thread_id, step, "resume")
 
 
 @app.get("/threads/{thread_id}")

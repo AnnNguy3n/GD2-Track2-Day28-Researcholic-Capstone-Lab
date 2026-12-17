@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from .support import TOKEN, Pipeline, account, ACCOUNTS  # đặt biến môi trường trước khi nạp main
+from .support import METRICS, TOKEN, Pipeline, account, ACCOUNTS  # đặt biến môi trường trước khi nạp main
 
 from day28_pipeline import main, registry  # noqa: E402
 
@@ -34,6 +34,13 @@ class Api(unittest.TestCase):
         self.assertEqual(self.client.get("/health").status_code, 200)
         for path in ("/docs", "/openapi.json"):
             self.assertEqual(self.client.get(path).status_code, 404)
+
+    def test_metrics_token_only_reads_metrics(self):
+        headers = {"Authorization": f"Bearer {METRICS}"}
+        self.assertEqual(self.client.get("/metrics", headers=headers).status_code, 200)
+        for path in PATHS[:-1]:
+            self.assertEqual(self.client.get(path, headers=headers).status_code, 401, path)
+        self.assertEqual(self.client.post("/steps/bronze", headers=headers, json={"airflow_run_id": "x"}).status_code, 401)
 
     def test_before_first_publication(self):
         for path in PATHS[:3]:

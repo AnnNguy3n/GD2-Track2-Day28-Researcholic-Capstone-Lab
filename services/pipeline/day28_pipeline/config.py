@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 
 TOKEN = os.environ.get("PIPELINE_TOKEN", "")
+METRICS_TOKEN = os.environ.get("METRICS_TOKEN", "")
 LAKE_URI = os.environ.get("LAKE_URI", "s3://lake")
 LAKE_ENDPOINT = os.environ.get("LAKE_ENDPOINT", "minio:9000")
 LAKE_ACCESS_KEY = os.environ.get("LAKE_ACCESS_KEY", "")

@@ -36,7 +36,11 @@ HOST_PROBES = {
     "mcp-data": "http://127.0.0.1:28112/health",
     "mcp-knowledge": "http://127.0.0.1:28113/health",
     "mcp-actions": "http://127.0.0.1:28114/health",
+    "prometheus": "http://127.0.0.1:28106/-/ready",
+    "grafana": "http://127.0.0.1:28105/api/health",
+    "langfuse-web": "http://127.0.0.1:28109/api/public/health",
 }
+TARGETS_TIMEOUT = 60  # Prometheus đọc mỗi 10 giây
 
 
 def check_prerequisites():
@@ -196,6 +200,25 @@ def wait_dags():
         time.sleep(3)
 
 
+def wait_targets(services):
+    """Container healthy chưa chắc Prometheus đã đọc được: sai token hay sai mạng chỉ lộ ra ở đây.
+    Chỉ chờ target của dịch vụ đang bật, nên chạy ít profile vẫn xong."""
+    started = time.monotonic()
+    while True:
+        status, _, body = http("GET", "http://127.0.0.1:28106/api/v1/targets?state=active")
+        found = {t["labels"]["job"]: t for t in json.loads(body)["data"]["activeTargets"]} if status == 200 else {}
+        waiting = {job: t for job, t in found.items() if job in services and t["health"] != "up"}
+        if found and not waiting:
+            up = sum(t["health"] == "up" for t in found.values())
+            return print(f"  ✓ Prometheus đọc được {up}/{len(found)} target ({time.monotonic() - started:.0f}s)")
+        if time.monotonic() - started > TARGETS_TIMEOUT:
+            print("\nTHẤT BẠI: Prometheus chưa đọc được target")
+            for job, t in waiting.items():
+                print(f"  {job}: {t['health']}, {redact(t['lastError'])}")
+            raise SystemExit(1)
+        time.sleep(2)
+
+
 def report_failure(services, states, reason):
     print(f"\nTHẤT BẠI: {reason}")
     for service in services:
@@ -271,6 +294,8 @@ def main():
         time.sleep(2)
     if "data" in PROFILES:
         wait_dags()
+    if "observability" in PROFILES:
+        wait_targets(services)
     print(f"SẴN SÀNG: {len(services)} container sau {time.monotonic() - started:.0f} giây")
 
 

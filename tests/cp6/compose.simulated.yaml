@@ -1,0 +1,23 @@
+# Thay DUY NHẤT nhà cung cấp mô hình bằng tests/cp5/stub_llm.py để có lưu lượng thật mà không tốn phí. Chỉ dùng khi kiểm thử:
+#   COMPOSE_PROJECT_NAME=<tên riêng> COMPOSE_FILE=compose.yaml:tests/cp6/compose.simulated.yaml make up
+# agent-api, LiteLLM, MCP, pipeline, sandbox, Langfuse và Prometheus vẫn là bản thật. `make up` bình thường không đọc tệp này.
+# Câu trả lời, số token và chi phí 0 đồng của mô hình openai/mo-phong là mô phỏng, không phải số đo của mô hình thật.
+services:
+  litellm:
+    environment:
+      LLM_MODEL: openai/mo-phong
+      LLM_API_KEY: khong-phai-khoa-that  # đè lên khóa thật trong .llm.env
+      OPENAI_BASE_URL: http://llm-stub:9000/v1
+
+  llm-stub:
+    image: python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    profiles: [agents]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "10001"
+    command: [python, -u, /stub/stub_llm.py]
+    volumes: ["./tests/cp5/stub_llm.py:/stub/stub_llm.py:ro"]
+    networks: [agents-net]
+    mem_limit: 128m
