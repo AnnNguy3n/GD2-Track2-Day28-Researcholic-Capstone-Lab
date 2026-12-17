@@ -2,6 +2,7 @@
 # Thứ tự CP2 do depends_on quyết định: postgres-init tạo bảng và quyền -> seed-load nạp dữ liệu -> register-cdc chụp snapshot.
 # CP3 thêm Airflow (airflow, scheduler, airflow-init) và pipeline do nhóm tự build.
 # CP4 thêm agent-api, research-agent và ba MCP server, cùng build từ services/Dockerfile. agent-api gọi MCP qua LiteLLM /mcp.
+# CP5 thêm sandbox-runner và sandbox-image (tác vụ kéo sẵn image Python mà sandbox dùng).
 # Dùng `make up` thay vì gọi thẳng docker compose: script sinh .env, tải model và chờ sẵn sàng.
 name: vin-day28
 
@@ -47,7 +48,10 @@ x-airflow: &airflow
   depends_on:
     airflow-init: { condition: service_completed_successfully }
 
-# Năm dịch vụ Python của CP4. Mỗi dịch vụ chỉ nhận đúng các bí mật nó cần.
+# Image chạy mã lạ trong sandbox, cố định theo digest. sandbox-image kéo sẵn, sandbox-runner chỉ dùng đúng image này.
+x-sandbox-image: &sandbox-image python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+
+# Các dịch vụ Python của CP4 và CP5. Mỗi dịch vụ chỉ nhận đúng các bí mật nó cần.
 x-app: &app
   <<: *service
   profiles: [agents]
@@ -541,7 +545,37 @@ services:
       mcp-knowledge: { condition: service_healthy }
       litellm-init: { condition: service_completed_successfully }
 
-  # CP4 mới có đăng nhập và /tools/call. Chat, bộ nhớ và duyệt người thêm ở CP5.
+  # Chỉ để `make up` kéo sẵn image của sandbox và biết image chạy được, rồi thoát.
+  sandbox-image:
+    <<: *oneshot
+    image: *sandbox-image
+    profiles: [agents]
+    command: [python, -I, -c, "print('image sandbox đã sẵn sàng')"]
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    user: "65534:65534"
+    mem_limit: 64m
+
+  # Chạy mã Python lạ trong container tạm. Dịch vụ duy nhất nhận Docker socket, tức là điều khiển được Docker host, nên không
+  # publish cổng, chỉ nối sandbox-net và không cho người gọi chọn gì ngoài đoạn mã. Container tạm không nhận socket này.
+  sandbox-runner:
+    <<: *app
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: sandbox_runner } }
+    # Socket thuộc root trên cả Docker Desktop lẫn Linux. Đã bỏ hết capability nên root ở đây chỉ còn quyền mở tệp của chính root.
+    user: "0:0"
+    environment:
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:?chạy make init-env}
+      METRICS_TOKEN: ${METRICS_TOKEN:?chạy make init-env}
+      SANDBOX_IMAGE: *sandbox-image
+      SANDBOX_SCOPE: ${COMPOSE_PROJECT_NAME:-vin-day28}
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    networks: [sandbox-net]
+    depends_on:
+      sandbox-image: { condition: service_completed_successfully }
+
+  # Hội thoại, duyệt người và cửa vào của mọi công cụ. Nối core-net chỉ để giữ checkpoint trong database agent bằng role agent_state,
+  # role này không vào được capstone. Đọc CRM, ERP hay ghi yêu cầu đều phải đi qua LiteLLM và MCP server.
   agent-api:
     <<: *app
     build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: agent_api } }
@@ -551,14 +585,25 @@ services:
       ANALYST_PASSWORD: ${ANALYST_PASSWORD:?chạy make init-env}
       VIEWER_PASSWORD: ${VIEWER_PASSWORD:?chạy make init-env}
       LITELLM_API_KEY: ${LITELLM_KEY_AGENT_API:?chạy make init-env}
+      A2A_TOKEN: ${A2A_TOKEN:?chạy make init-env}
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:?chạy make init-env}
+      PGHOST: postgres
+      PGDATABASE: agent
+      PGUSER: agent_state
+      PGPASSWORD: ${AGENT_DB_PASSWORD:?chạy make init-env}
+      LANGSMITH_TRACING: "false"  # không gửi nội dung hội thoại ra dịch vụ ngoài
     ports: ["127.0.0.1:28101:8000"]
-    networks: [agents-net]
+    networks: [core-net, agents-net, sandbox-net]
     mem_limit: 512m
+    stop_grace_period: 30s  # để lượt chat đang chạy ghi xong checkpoint
     depends_on:
+      postgres-init: { condition: service_completed_successfully }
       litellm-init: { condition: service_completed_successfully }
       mcp-data: { condition: service_healthy }
       mcp-knowledge: { condition: service_healthy }
       mcp-actions: { condition: service_healthy }
+      research-agent: { condition: service_healthy }
+      sandbox-runner: { condition: service_healthy }
 
 networks:
   core-net:

@@ -15,10 +15,11 @@ import lakehouse
 MIB = 2**20
 PORTS = {"agent-api": 28101, "research-agent": 28111} | {name: port for name, (port, _, _) in MCP.items()}
 BOTH = {"core-net", "agents-net"}
-NETWORKS = {"agent-api": {"agents-net"}, "research-agent": {"agents-net"}, "mcp-data": BOTH, "mcp-knowledge": BOTH, "mcp-actions": BOTH}
+NETWORKS = {"agent-api": BOTH | {"sandbox-net"}, "research-agent": {"agents-net"}, "mcp-data": BOTH, "mcp-knowledge": BOTH, "mcp-actions": BOTH}
 # Bí mật mỗi dịch vụ được giữ. Thừa một tên cũng là lỗi.
 HOLDS = {
-    "agent-api": {"JWT_SECRET", "METRICS_TOKEN", "ANALYST_PASSWORD", "VIEWER_PASSWORD", "LITELLM_API_KEY"},
+    "agent-api": {"JWT_SECRET", "METRICS_TOKEN", "ANALYST_PASSWORD", "VIEWER_PASSWORD", "LITELLM_API_KEY", "PGPASSWORD", "A2A_TOKEN", "SANDBOX_TOKEN"},
+    "sandbox-runner": {"SANDBOX_TOKEN", "METRICS_TOKEN"},
     "research-agent": {"JWT_SECRET", "A2A_TOKEN", "LITELLM_API_KEY"},
     "mcp-data": {"JWT_SECRET", "METRICS_TOKEN", "PIPELINE_TOKEN", "PGPASSWORD"},
     "mcp-knowledge": {"JWT_SECRET", "METRICS_TOKEN", "QDRANT_API_KEY", "LITELLM_API_KEY"},
@@ -163,7 +164,7 @@ def matrix(t):
     for name, allowed in MATRIX.items():
         for role in ROLES:
             status, body = api("POST", "/tools/call", {"tool": name, "args": {"khong_ho_tro": 1}}, token(role))
-            if (status == 403) != (role not in allowed) or status >= 500 and status != 501:
+            if (status == 403) != (role not in allowed) or status >= 500:
                 wrong.append(f"{role} {name}: HTTP {status}")
     t.check("agent-api đúng cả 40 ô của ma trận quyền", not wrong, "; ".join(wrong))
     pairs = [(service, name, role) for service, (_, _, tools) in MCP.items() for name in tools for role in ROLES]
@@ -171,7 +172,7 @@ def matrix(t):
     wrong = [f"{role} {name}: {code(result)}" for (_, name, role), result in zip(pairs, results)
              if code(result) != ("invalid_argument" if role in MATRIX[name] else "forbidden")]
     t.check(f"ba MCP server đúng cả {len(pairs)} ô, tham số lạ bị từ chối", not wrong, "; ".join(wrong))
-    for name, wanted in (("run_shell", 404), ("run_python", 501), ("create_credit_request", 409)):
+    for name, wanted in (("run_shell", 404), ("run_python", 422), ("ask_research_agent", 422), ("create_credit_request", 409)):
         status, body = tool("analyst", name)
         t.check(f"agent-api trả {wanted} cho {name}", status == wanted, f"{detail(body)}")
 

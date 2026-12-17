@@ -22,6 +22,7 @@ from starlette.routing import Route
 
 from day28_common import auth, metrics
 from day28_common.mcp_client import ToolCallError, call_tool, traceparent
+from day28_common.money import amounts
 
 log = logging.getLogger("uvicorn.error")
 TOKEN = os.environ.get("A2A_TOKEN", "")
@@ -82,8 +83,10 @@ async def write(question, documents, trace):
         raise TaskFailure("không gọi được mô hình") from None
 
 
-def cited(answer, documents):
-    """Chỉ [DOC-...] là trích dẫn. Câu hỏi không cấp thêm nguồn cho câu trả lời."""
+def cited(answer, documents, question=""):
+    """Chỉ [DOC-...] là trích dẫn. Câu hỏi không cấp thêm nguồn cho câu trả lời.
+
+    Mọi số tiền phải có thật trong tài liệu được trích, hoặc do chính người hỏi nêu. So theo giá trị nên "2 tỷ" khớp "2.000.000.000 đồng"."""
     if not answer:
         raise TaskFailure("mô hình trả câu rỗng")
     found = {document["doc_id"] for document in documents}
@@ -93,6 +96,9 @@ def cited(answer, documents):
         raise TaskFailure("câu trả lời trích nguồn không có trong kết quả tìm kiếm")
     if not sources and not answer.startswith(NO_ANSWER):
         raise TaskFailure("câu trả lời không trích nguồn")
+    written = " \n ".join([question, *(document["content"] for document in documents if document["doc_id"] in sources)])
+    if {amount.value for amount in amounts(prose)} - {amount.value for amount in amounts(written)}:
+        raise TaskFailure("câu trả lời có số tiền không nằm trong tài liệu được trích")
     # Không tách dấu chấm giữa các chữ số trong số tiền, hay đếm nguồn cuối câu thành câu mới.
     sentences = [s for s in re.split(r"[.!?…]+(?=\s|$)", prose) if s.strip()]
     if len(sentences) > 5:
@@ -119,7 +125,7 @@ class ResearchExecutor(AgentExecutor):
                 documents = await search(question, trace)
                 await updater.start_work(say(f"Tìm thấy {len(documents)} tài liệu"))
                 answer = await write(question, documents, trace) if documents else f"{NO_ANSWER} để trả lời câu hỏi này."
-                sources = cited(answer, documents)
+                sources = cited(answer, documents, question)
             await updater.add_artifact([new_text_part(answer)], name="answer")
             await updater.add_artifact([new_data_part(sources)], name="sources")
             TASKS.labels("completed").inc()

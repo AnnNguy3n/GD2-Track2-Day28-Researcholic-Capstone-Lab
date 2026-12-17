@@ -8,7 +8,7 @@ export PROFILES DATA_SEED
 .DEFAULT_GOAL := help
 .PHONY: help init-env models up verify test test-restart db-init status stop \
         seed-data seed-load register-cdc test-cdc test-snapshot test-lakehouse test-recovery \
-        verify-gateway test-gateway test-a2a-live
+        verify-gateway test-gateway test-a2a-live verify-agent test-agent agent-case agent-cost
 
 help: ## Liệt kê các lệnh
 	@awk -F ':.*## ' '/^[a-z0-9-]+:.*## /{printf "  make %-15s %s\n", $$1, $$2}' Makefile
@@ -23,11 +23,11 @@ up: ## Dựng hệ thống và chờ sẵn sàng. Không cần LLM: make up PROF
 	@$(PYTHON) scripts/up.py
 
 # Chạy hết các bộ rồi mới trả mã lỗi, để lỗi ở chặng trước không che kết quả của chặng sau.
-verify: ## Kiểm tra từng chặng đã làm (CP1 đến CP4), không gọi API tính phí
-	@status=0; for cp in cp1 cp2 cp3 cp4; do $(PYTHON) tests/$$cp/run.py verify || status=1; done; exit $$status
+verify: ## Kiểm tra từng chặng đã làm (CP1 đến CP5), không gọi API tính phí
+	@status=0; for cp in cp1 cp2 cp3 cp4 cp5; do $(PYTHON) tests/$$cp/run.py verify || status=1; done; exit $$status
 
-test: ## Test tích hợp CP1 đến CP4, gọi LLM một lần (SKIP_CHAT=1 để bỏ). Chưa phải 10 case của CP7
-	@status=0; for cp in cp1 cp2 cp3 cp4; do $(PYTHON) tests/$$cp/run.py test || status=1; done; exit $$status
+test: ## Test tích hợp CP1 đến CP5, gọi LLM một lần (SKIP_CHAT=1 để bỏ). Chưa phải 10 case của CP7
+	@status=0; for cp in cp1 cp2 cp3 cp4 cp5; do $(PYTHON) tests/$$cp/run.py test || status=1; done; exit $$status
 
 test-restart: ## Kiểm tra dữ liệu, key, model, CDC, Gold và chỉ mục còn nguyên sau stop rồi up
 	@$(PYTHON) tests/cp3/run.py restart
@@ -46,6 +46,18 @@ test-gateway: ## Kiểm CP4 đầy đủ. Có ghi vài yêu cầu thử vào ERP
 
 test-a2a-live: ## Gửi MỘT câu hỏi tới research-agent bằng LLM thật, có tính phí. SKIP_CHAT=1 thì không gọi
 	@$(PYTHON) tests/cp4/run.py live
+
+verify-agent: ## Kiểm nhanh CP5, chỉ đọc, không gọi LLM
+	@$(PYTHON) tests/cp5/run.py verify
+
+test-agent: ## Kiểm CP5 đầy đủ với mô hình mô phỏng, miễn phí. Có ghi vài yêu cầu thử vào ERP rồi xóa
+	@status=0; $(PYTHON) tests/cp5/run.py verify || status=1; $(PYTHON) tests/cp5/run.py test || status=1; exit $$status
+
+agent-case: ## Chạy MỘT ca chấp nhận bằng LLM thật, CÓ TÍNH PHÍ: make agent-case CASE=4 SKIP_CHAT=0
+	@$(PYTHON) tests/cp5/run.py case $(CASE)
+
+agent-cost: ## Chi tiêu LLM của agent-api và research-agent theo sổ của LiteLLM
+	@$(PYTHON) tests/cp5/run.py cost
 
 test-recovery: ## Diễn tập lỗi giữa chừng của CP3, có dừng dịch vụ trong lúc chạy
 	@$(PYTHON) tests/cp3/run.py recovery

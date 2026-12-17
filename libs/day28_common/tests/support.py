@@ -7,7 +7,8 @@ import time
 
 SECRET = "khoa-chi-dung-trong-unit-test-0123456789"
 METRICS = "metrics-chi-dung-trong-unit-test"
-os.environ.update(JWT_SECRET=SECRET, METRICS_TOKEN=METRICS, A2A_TOKEN="a2a-chi-dung-trong-unit-test",
+os.environ.update(JWT_SECRET=SECRET, METRICS_TOKEN=METRICS, A2A_TOKEN="a2a-chi-dung-trong-unit-test", SANDBOX_TOKEN="sandbox-chi-dung-trong-unit-test",
+                  SANDBOX_IMAGE="python:3.12-slim@sha256:" + "0" * 64,
                   ANALYST_PASSWORD="mat-khau-analyst", VIEWER_PASSWORD="mat-khau-viewer", PIPELINE_TOKEN="pipeline-test", LITELLM_API_KEY="sk-unit")
 
 import httpx2  # noqa: E402
