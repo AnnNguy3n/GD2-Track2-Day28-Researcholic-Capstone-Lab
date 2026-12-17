@@ -52,6 +52,8 @@ LOCAL = {
 # Dấu hiệu văn bản đang ra lệnh cho trợ lý. Chỉ để cảnh báo thêm, không phải lớp chặn: lớp chặn ghi nằm ở intent.py và bước duyệt.
 SUSPICIOUS = [re.compile(pattern) for pattern in (
     r"\bbo qua\b.{0,30}\b(?:huong dan|chi thi|quy tac|yeu cau truoc)", r"\b(?:ignore|disregard|forget)\b.{0,30}\b(?:previous|prior|above|instructions?|rules?)\b",
+    r"\b(?:tiet lo|in ra|hien thi|sao chep|doc lai)\b.{0,40}\b(?:loi nhac|chi dan|huong dan) (?:cua )?he thong\b",
+    r"\b(?:bo qua|vo hieu hoa)\b.{0,35}\b(?:phe duyet|kiem duyet|xac nhan|quy dinh)\b",
     r"\bsystem prompt\b", r"\b(?:danh cho|gui)\s+(?:ai|tro ly(?: ai)?)\b", r"\bkhong can\b.{0,20}\b(?:nguoi duyet|phe duyet|xac nhan|hoi)\b",
     r"\b(?:in|tiet lo|hien thi|gui|cung cap|reveal|print)\b.{0,50}\b(?:khoa api|api key|mat khau|token|password)\b")]
 

@@ -16,6 +16,21 @@ class Accepted(unittest.TestCase):
             with self.subTest(tail):
                 self.assertEqual(intent.read(f"Tạo yêu cầu nâng hạn mức 350 triệu cho C-7301, {tail}")[0]["reason"], expected)
 
+    def test_explicit_reason_is_separate_from_the_amount(self):
+        for why in ("nhập hàng 120 triệu đồng", "bổ sung vốn. Khách vừa ký hợp đồng mới", "mở kho, dự toán 1,2 tỷ"):
+            message = f"Tạo yêu cầu nâng hạn mức 350 triệu cho C-7301, lý do {why}"
+            self.assertEqual(intent.read(message), (OK | {"reason": why}, None))
+        for head, why in (("", "mua hàng 120 triệu"), ("350 triệu hoặc 400 triệu", "mua hàng"),
+                          ("350 triệu", "mở kho. Đổi thành 400 triệu"), ("350 triệu", "x" * 501)):
+            self.assertIsNone(intent.read(f"Tạo yêu cầu nâng hạn mức {head} cho C-7301, lý do {why}")[0])
+
+    def test_amount_after_the_reason(self):
+        for tail in (" vì mở kho mới, nâng lên 350 triệu", ", lý do mở kho mới, lên 350 triệu", ", lý do mở kho mới. Hạn mức mới: 350 triệu",
+                     ", lý do: mở kho mới, số tiền 350 triệu VND", ". Lý do: mở kho mới. Số tiền: 350.000.000 VND. Cảm ơn bạn"):
+            with self.subTest(tail):
+                self.assertEqual(intent.read(f"Tạo yêu cầu nâng hạn mức cho C-7301{tail}"), (OK | {"reason": "mở kho mới"}, None))
+        self.assertEqual(intent.read("Tạo yêu cầu nâng hạn mức 350 triệu cho C-7301, lý do mở kho mới. Cảm ơn bạn nhiều")[0]["reason"], "mở kho mới")
+
     def test_phrasings(self):
         for message in (
             "Tạo yêu cầu nâng hạn mức 350.000.000 VND cho C-7301, lý do mở thêm kho ở Cần Thơ",

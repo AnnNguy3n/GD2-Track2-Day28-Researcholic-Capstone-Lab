@@ -58,6 +58,10 @@ Make báo mọi mã khác 0 thành lỗi 2, nên cần xem mã ở dòng cuối 
 | `CASES="4 7 10"` | Chỉ chạy vài ca khi sửa lỗi, không tính là nghiệm thu |
 | `TEST_SEED=791729` | Chọn lại đúng khách và số tiền của một lượt cũ |
 
+### Thử với dữ liệu khác
+
+Trong một project Compose mới có volume trống, chạy `make up DATA_SEED=99` để sinh bộ CRM và ERP khác. Nếu trên máy đã có hệ đang chạy, cần để trống các cổng trong bảng bên dưới trước khi dựng project mới. Khi database đã có dữ liệu, bước nạp giữ nguyên dữ liệu cũ. Biến `TEST_SEED` chỉ thay đổi cách chọn tình huống trong bài test.
+
 ## Các lệnh khác
 
 | Lệnh | Dùng khi | Tính phí |
@@ -111,3 +115,5 @@ Có hai tài khoản để hỏi trợ lý. `viewer` đọc CRM, Gold, tài li�
 - Nhật ký từng chặng: [CP0](docs/CP0.md), [CP1](docs/CP1.md), [CP2](docs/CP2.md), [CP3](docs/CP3.md), [CP4](docs/CP4.md), [CP5](docs/CP5.md), [CP6](docs/CP6.md), [CP7](docs/CP7.md). Bằng chứng thô ở [evidence/](evidence/).
 - Đề bài: [chuẩn bị máy](guides/00-SETUP-LAPTOP.md), [các chặng](guides/PHASES.md), [kiến trúc](docs/ARCHITECTURE.md), [dịch vụ](docs/SERVICES.md), [dữ liệu](docs/DATA-SPEC.md), [API](docs/API-SPEC.md), [pseudocode](pseudocode/), [10 ca chấp nhận](tests/ACCEPTANCE.md), [rubric](RUBRIC.md), [cách nộp](SUBMISSION.md).
 - Khi gặp lỗi lúc dựng: [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
+Khi trình bày, nhóm em dùng [kịch bản demo và câu hỏi vấn đáp](docs/DEMO.md).
