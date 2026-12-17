@@ -3,6 +3,7 @@
 # CP3 thêm Airflow (airflow, scheduler, airflow-init) và pipeline do nhóm tự build.
 # CP4 thêm agent-api, research-agent và ba MCP server, cùng build từ services/Dockerfile. agent-api gọi MCP qua LiteLLM /mcp.
 # CP5 thêm sandbox-runner và sandbox-image (tác vụ kéo sẵn image Python mà sandbox dùng).
+# CP6 thêm profile observability: Prometheus, Grafana và Langfuse (web, worker, ClickHouse, Redis).
 # Dùng `make up` thay vì gọi thẳng docker compose: script sinh .env, tải model và chờ sẵn sàng.
 name: vin-day28
 
@@ -65,11 +66,43 @@ x-app: &app
     retries: 12
     start_period: 30s
 
+# Nơi agent-api và LiteLLM gửi trace. scripts/common.py tắt theo profile: không bật observability thì không có Langfuse để nhận,
+# nên OTEL_SDK_DISABLED=true để hai dịch vụ này không gửi gì và không báo lỗi.
+x-tracing: &tracing
+  LANGFUSE_HOST: http://langfuse-web:3000
+  LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:?chạy make init-env}
+  LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:?chạy make init-env}
+  OTEL_SDK_DISABLED: ${DAY28_TRACING_DISABLED:-false}
+
+# Cấu hình chung của hai tiến trình Langfuse.
+x-langfuse-env: &langfuse-env
+  DATABASE_URL: postgresql://langfuse:${LANGFUSE_DB_PASSWORD:?chạy make init-env}@postgres:5432/langfuse
+  NEXTAUTH_URL: http://127.0.0.1:28109
+  SALT: ${LANGFUSE_SALT:?chạy make init-env}
+  ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY:?chạy make init-env}
+  CLICKHOUSE_URL: http://clickhouse:8123
+  CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+  CLICKHOUSE_USER: langfuse
+  CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?chạy make init-env}
+  CLICKHOUSE_CLUSTER_ENABLED: "false"
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_AUTH: ${REDIS_PASSWORD:?chạy make init-env}
+  # Sự kiện thô ghi vào MinIO trước, worker đọc lại rồi mới ghi ClickHouse.
+  LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+  LANGFUSE_S3_EVENT_UPLOAD_REGION: us-east-1
+  LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+  LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+  LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: day28-langfuse
+  LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_S3_SECRET_KEY:?chạy make init-env}
+  TELEMETRY_ENABLED: "false"
+
 services:
   postgres:
     <<: *service
     image: pgvector/pgvector:pg16
-    profiles: [core, data, agents]
+    profiles: [core, data, agents, observability]
     command: [postgres, -c, wal_level=logical]
     environment:
       POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?chạy make init-env}
@@ -88,7 +121,7 @@ services:
   postgres-init:
     <<: *oneshot
     image: pgvector/pgvector:pg16
-    profiles: [core, data, agents]
+    profiles: [core, data, agents, observability]
     entrypoint: [bash, /config/apply.sh]
     environment:
       PGHOST: postgres
@@ -136,7 +169,7 @@ services:
   minio:
     <<: *service
     image: pgsty/silo:RELEASE.2026-12-07T07-00-00Z
-    profiles: [core, data]
+    profiles: [core, data, observability]
     command: [server, /data, --console-address, ":9001"]
     environment:
       MINIO_ROOT_USER: day28-admin
@@ -155,7 +188,7 @@ services:
   minio-init:
     <<: *oneshot
     image: pgsty/silo:RELEASE.2026-12-07T07-00-00Z
-    profiles: [core, data]
+    profiles: [core, data, observability]
     entrypoint: [sh, -ec]
     command:
       - |
@@ -165,9 +198,14 @@ services:
         mc admin policy create local day28-lake /config/lake-policy.json
         printf 'day28-pipeline\n%s\n' "$$LAKE_SECRET_KEY" | mc admin user add local
         mc admin policy attach local day28-lake --user day28-pipeline
+        # Langfuse cũng có tài khoản riêng, chỉ vào được bucket langfuse.
+        mc admin policy create local day28-langfuse /config/langfuse-policy.json
+        printf 'day28-langfuse\n%s\n' "$$LANGFUSE_S3_SECRET_KEY" | mc admin user add local
+        mc admin policy attach local day28-langfuse --user day28-langfuse
     environment:
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?chạy make init-env}
       LAKE_SECRET_KEY: ${LAKE_SECRET_KEY:?chạy make init-env}
+      LANGFUSE_S3_SECRET_KEY: ${LANGFUSE_S3_SECRET_KEY:?chạy make init-env}
     volumes: ["./config/minio:/config:ro"]
     tmpfs: [/data]  # lý do như postgres-init
     networks: [core-net]
@@ -182,6 +220,9 @@ services:
     environment:
       QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?chạy make init-env}
       QDRANT__TELEMETRY_DISABLED: "true"
+      # Cổng nội bộ chỉ có /metrics, để Prometheus không phải giữ api-key. Read-only key của Qdrant đọc được cả tài liệu của admin.
+      # Cổng 6333 vẫn đòi api-key cho mọi đường dẫn, kể cả /metrics.
+      QDRANT__SERVICE__METRICS_PORT: "9090"
     ports: ["127.0.0.1:28107:6333"]
     volumes: ["qdrant-data:/qdrant/storage"]
     networks: [core-net]
@@ -370,6 +411,7 @@ services:
     profiles: [data]
     environment:
       PIPELINE_TOKEN: ${PIPELINE_TOKEN:?chạy make init-env}
+      METRICS_TOKEN: ${METRICS_TOKEN:?chạy make init-env}  # chỉ mở được /metrics, không gọi được /steps
       LAKE_ACCESS_KEY: day28-pipeline
       LAKE_SECRET_KEY: ${LAKE_SECRET_KEY:?chạy make init-env}
       PGHOST: postgres
@@ -448,8 +490,11 @@ services:
     environment:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?chạy make init-env}
       DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD:?chạy make init-env}@postgres:5432/litellm
+      <<: *tracing
     ports: ["127.0.0.1:28108:4000"]
-    volumes: ["./config/litellm/config.yaml:/app/config.yaml:ro"]
+    volumes:
+      - ./config/litellm/config.yaml:/app/config.yaml:ro
+      - ./config/litellm/redact.py:/app/redact.py:ro
     networks: [core-net, agents-net, models]
     mem_limit: 2g
     depends_on:
@@ -592,6 +637,7 @@ services:
       PGUSER: agent_state
       PGPASSWORD: ${AGENT_DB_PASSWORD:?chạy make init-env}
       LANGSMITH_TRACING: "false"  # không gửi nội dung hội thoại ra dịch vụ ngoài
+      <<: *tracing
     ports: ["127.0.0.1:28101:8000"]
     networks: [core-net, agents-net, sandbox-net]
     mem_limit: 512m
@@ -604,6 +650,170 @@ services:
       mcp-actions: { condition: service_healthy }
       research-agent: { condition: service_healthy }
       sandbox-runner: { condition: service_healthy }
+
+  # Đọc metrics của mười target mỗi 10 giây và tính SLO. Chỉ giữ METRICS_TOKEN, token này không gọi được API nghiệp vụ nào.
+  # Nối sandbox-net vì sandbox-runner chỉ có mặt ở mạng đó, core-net vì Qdrant, agents-net vì research-agent.
+  prometheus:
+    <<: *service
+    image: prom/prometheus:v3.5.0
+    profiles: [observability]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    cap_drop: [ALL]
+    secrets: [metrics_token]
+    ports: ["127.0.0.1:28106:9090"]
+    volumes:
+      - ./config/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    networks: [obs-net, core-net, agents-net, sandbox-net]
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 30s
+
+  # Datasource và dashboard nạp từ tệp, không phải bấm gì trên giao diện. Đăng nhập bằng admin và GRAFANA_ADMIN_PASSWORD.
+  grafana:
+    <<: *service
+    image: grafana/grafana:12.1.1
+    profiles: [observability]
+    cap_drop: [ALL]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?chạy make init-env}
+      GF_SERVER_ROOT_URL: http://127.0.0.1:28105
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"  # không tải plugin từ Internet lúc khởi động
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_LOG_MODE: console
+      GF_LOG_LEVEL: warn
+    ports: ["127.0.0.1:28105:3000"]
+    volumes:
+      - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./config/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    networks: [obs-net]
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD, curl, -fsS, -o, /dev/null, "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+      start_period: 60s
+
+  # Kho trace của Langfuse. Không publish cổng.
+  clickhouse:
+    <<: *service
+    image: clickhouse/clickhouse-server:25.8.33.6-alpine
+    profiles: [observability]
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: langfuse
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?chạy make init-env}
+    volumes:
+      - ./config/clickhouse/day28.xml:/etc/clickhouse-server/config.d/day28.xml:ro
+      - clickhouse-data:/var/lib/clickhouse
+    networks: [obs-net]
+    mem_limit: 3g
+    ulimits: { nofile: 262144 }
+    stop_grace_period: 30s
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8123/ping"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+      start_period: 60s
+
+  # Hàng đợi của Langfuse. Cấu hình đi qua stdin nên mật khẩu không nằm trên dòng lệnh.
+  redis:
+    <<: *service
+    image: redis:7.2.11-alpine
+    profiles: [observability]
+    command:
+      - sh
+      - -c
+      - printf 'requirepass %s\nappendonly yes\nmaxmemory 192mb\nmaxmemory-policy noeviction\n' "$$REDISCLI_AUTH" | exec redis-server -
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?chạy make init-env}  # redis-cli trong healthcheck cũng đọc biến này
+    volumes: ["redis-data:/data"]
+    networks: [obs-net]
+    mem_limit: 256m
+    healthcheck:
+      test: [CMD-SHELL, "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+
+  # Giao diện và API nhận trace. Tự tạo bảng ở Postgres và ClickHouse, rồi tạo tổ chức, project, tài khoản và cặp khóa từ .env.
+  # Nối core-net để tới Postgres, MinIO và để agent-api, LiteLLM gửi trace vào.
+  langfuse-web:
+    <<: *service
+    image: langfuse/langfuse:3.227.1
+    profiles: [observability]
+    cap_drop: [ALL]
+    environment:
+      <<: *langfuse-env
+      HOSTNAME: 0.0.0.0
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:?chạy make init-env}
+      AUTH_DISABLE_SIGNUP: "true"
+      LANGFUSE_INIT_ORG_ID: researcholic
+      LANGFUSE_INIT_ORG_NAME: Researcholic
+      LANGFUSE_INIT_PROJECT_ID: day28
+      LANGFUSE_INIT_PROJECT_NAME: vin-day28
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:?chạy make init-env}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY:?chạy make init-env}
+      LANGFUSE_INIT_USER_EMAIL: admin@day28.local
+      LANGFUSE_INIT_USER_NAME: admin
+      LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_ADMIN_PASSWORD:?chạy make init-env}
+    ports: ["127.0.0.1:28109:3000"]
+    networks: [core-net, obs-net]
+    mem_limit: 3g
+    stop_grace_period: 30s
+    depends_on:
+      postgres-init: { condition: service_completed_successfully }
+      minio-init: { condition: service_completed_successfully }
+      clickhouse: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:3000/api/public/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 120s
+
+  # Đọc hàng đợi rồi ghi trace vào ClickHouse. Chờ web vì web tạo bảng.
+  langfuse-worker:
+    <<: *service
+    image: langfuse/langfuse-worker:3.227.1
+    profiles: [observability]
+    cap_drop: [ALL]
+    environment:
+      <<: *langfuse-env
+      HOSTNAME: 0.0.0.0
+    networks: [core-net, obs-net]
+    mem_limit: 1.5g
+    stop_grace_period: 30s
+    depends_on:
+      langfuse-web: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:3030/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+
+# Prometheus đọc token từ tệp, nên giá trị không nằm trong prometheus.yml hay biến môi trường của container.
+secrets:
+  metrics_token:
+    environment: METRICS_TOKEN
 
 networks:
   core-net:
@@ -618,3 +828,7 @@ volumes:
   qdrant-data:
   kafka-data:
   airflow-logs:
+  prometheus-data:
+  grafana-data:
+  clickhouse-data:
+  redis-data:

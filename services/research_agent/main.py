@@ -69,6 +69,8 @@ async def write(question, documents, trace):
         "model": "llm", "temperature": 0, "max_tokens": 2000,  # một số model dùng phần lớn token cho suy luận ẩn
         "messages": [{"role": "system", "content": PROMPT},
                      {"role": "user", "content": json.dumps({"cau_hoi": question, "tai_lieu": sources}, ensure_ascii=False)}],
+        # Mã trace riêng, nếu không LiteLLM lấy mã trong traceparent và ghi chen vào trace agent-chat. trace_metadata trỏ về lượt chat đã nhờ.
+        "metadata": {"trace_id": secrets.token_hex(16), "trace_metadata": {"agent_trace_id": traceparent(trace).split("-")[1]}},
     }
     headers = {"Authorization": f"Bearer {os.environ.get('LITELLM_API_KEY', '')}", "traceparent": trace}
     try:

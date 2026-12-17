@@ -1,0 +1,266 @@
+# Ca kiểm luật SLO bằng promtool: chuỗi số mẫu và thời gian giả lập, không phải số đo của hệ thật.
+# Chạy: make test-slo
+rule_files: [../../config/prometheus/slo.yaml]
+evaluation_interval: 1m
+
+tests:
+  # ---- Availability ----
+  - name: 98 trên 100 lượt, dưới ngưỡng thì báo
+    interval: 1m
+    input_series:
+      - { series: 'day28_agent_chats_total{outcome="done"}', values: '0x5 98x60' }
+      - { series: 'day28_agent_chats_total{outcome="error"}', values: '0x5 2x60' }
+    promql_expr_test:
+      - { expr: 'day28:availability_1h', eval_time: 30m, exp_samples: [{ labels: 'day28:availability_1h', value: 0.98 }] }
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: AvailabilityLow
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: Dưới 99% lượt chat thành công trong một giờ qua
+              description: "Đang đạt 98%. Xem outcome error và timeout của agent-api."
+
+  - name: đúng 99% thì không báo, chờ duyệt tính là thành công
+    interval: 1m
+    input_series:
+      - { series: 'day28_agent_chats_total{outcome="done"}', values: '0x5 90x60' }
+      - { series: 'day28_agent_chats_total{outcome="approval_required"}', values: '0x5 9x60' }
+      - { series: 'day28_agent_chats_total{outcome="timeout"}', values: '0x5 1x60' }
+    promql_expr_test:
+      - { expr: 'day28:availability_1h', eval_time: 30m, exp_samples: [{ labels: 'day28:availability_1h', value: 0.99 }] }
+    alert_rule_test:
+      - { eval_time: 30m, alertname: AvailabilityLow, exp_alerts: [] }
+
+  - name: mọi lượt đều tốt thì không báo
+    interval: 1m
+    input_series:
+      - { series: 'day28_agent_chats_total{outcome="done"}', values: '0x5 50x60' }
+    alert_rule_test:
+      - { eval_time: 30m, alertname: AvailabilityLow, exp_alerts: [] }
+
+  - name: 9 lượt có 1 lỗi, quá ít mẫu nên không báo
+    interval: 1m
+    input_series:
+      - { series: 'day28_agent_chats_total{outcome="done"}', values: '0x5 8x60' }
+      - { series: 'day28_agent_chats_total{outcome="error"}', values: '0x5 1x60' }
+    alert_rule_test:
+      - { eval_time: 30m, alertname: AvailabilityLow, exp_alerts: [] }
+
+  - name: đúng 10 lượt có 1 lỗi thì báo, hết một giờ thì tự tắt
+    interval: 1m
+    input_series:
+      - { series: 'day28_agent_chats_total{outcome="done"}', values: '0x5 9x100' }
+      - { series: 'day28_agent_chats_total{outcome="error"}', values: '0x5 1x100' }
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: AvailabilityLow
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: Dưới 99% lượt chat thành công trong một giờ qua
+              description: "Đang đạt 90%. Xem outcome error và timeout của agent-api."
+      - { eval_time: 80m, alertname: AvailabilityLow, exp_alerts: [] }
+
+  - name: chưa có lượt nào thì không có kết quả và không báo
+    interval: 1m
+    input_series:
+      - { series: 'day28_agent_chats_total{outcome="done"}', values: '0x60' }
+      - { series: 'day28_agent_chats_total{outcome="error"}', values: '0x60' }
+    promql_expr_test:
+      - { expr: 'day28:availability_1h', eval_time: 30m, exp_samples: [] }
+    alert_rule_test:
+      - { eval_time: 30m, alertname: AvailabilityLow, exp_alerts: [] }
+
+  - name: chưa từng có chuỗi chat thì không có kết quả và không báo
+    interval: 1m
+    input_series: [{ series: 'up{job="agent-api"}', values: '1x60' }]
+    promql_expr_test:
+      - { expr: 'day28:availability_1h', eval_time: 30m, exp_samples: [] }
+      - { expr: 'day28:latency_p95_5m', eval_time: 30m, exp_samples: [] }
+    alert_rule_test:
+      - { eval_time: 30m, alertname: AvailabilityLow, exp_alerts: [] }
+      - { eval_time: 30m, alertname: LatencyHigh, exp_alerts: [] }
+
+  - name: agent-api khởi động lại làm bộ đếm về 0, số lượt không âm và không báo sai
+    interval: 1m
+    input_series:
+      - { series: 'day28_agent_chats_total{outcome="done"}', values: '0x5 40x10 0x5 20x40' }
+      - { series: 'day28_agent_chats_total{outcome="error"}', values: '0x60' }
+    promql_expr_test:
+      - { expr: 'day28:availability_1h', eval_time: 40m, exp_samples: [{ labels: 'day28:availability_1h', value: 1 }] }
+      - { expr: 'sum(day28:chats_1h) >= bool 60', eval_time: 40m, exp_samples: [{ labels: '{}', value: 1 }] }
+    alert_rule_test:
+      - { eval_time: 40m, alertname: AvailabilityLow, exp_alerts: [] }
+
+  # ---- Độ trễ p95 ----
+  - name: p95 vượt 20 giây với đủ lượt thì báo
+    interval: 1m
+    input_series: &slow
+      - { series: 'day28_agent_chat_seconds_bucket{le="20"}', values: '0x5 0x3 0x20' }
+      - { series: 'day28_agent_chat_seconds_bucket{le="30"}', values: '0x5 10x3 10x20' }
+      - { series: 'day28_agent_chat_seconds_bucket{le="+Inf"}', values: '0x5 10x3 10x20' }
+      - { series: 'day28_agent_chat_seconds_count', values: '0x5 10x3 10x20' }
+    promql_expr_test:
+      - { expr: 'day28:latency_p95_5m', eval_time: 8m, exp_samples: [{ labels: 'day28:latency_p95_5m', value: 29.5 }] }
+      # Qua 5 phút không có lượt mới thì không có kết quả, không phải 0 giây.
+      - { expr: 'day28:latency_p95_5m', eval_time: 20m, exp_samples: [] }
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: LatencyHigh
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: p95 của một lượt chat vượt 20 giây trong 5 phút qua
+              description: "p95 đang là 29.5s. So với p95 của LiteLLM để biết chậm ở mô hình hay ở công cụ."
+      - { eval_time: 20m, alertname: LatencyHigh, exp_alerts: [] }
+
+  - name: p95 đúng 20 giây thì không báo
+    interval: 1m
+    input_series:
+      - { series: 'day28_agent_chat_seconds_bucket{le="10"}', values: '0x5 0x20' }
+      - { series: 'day28_agent_chat_seconds_bucket{le="20"}', values: '0x5 19x20' }
+      - { series: 'day28_agent_chat_seconds_bucket{le="30"}', values: '0x5 20x20' }
+      - { series: 'day28_agent_chat_seconds_bucket{le="+Inf"}', values: '0x5 20x20' }
+      - { series: 'day28_agent_chat_seconds_count', values: '0x5 20x20' }
+    promql_expr_test:
+      - { expr: 'round(day28:latency_p95_5m, 0.001)', eval_time: 8m, exp_samples: [{ labels: '{}', value: 20 }] }
+    alert_rule_test:
+      - { eval_time: 8m, alertname: LatencyHigh, exp_alerts: [] }
+
+  - name: p95 dưới 20 giây thì không báo
+    interval: 1m
+    input_series:
+      - { series: 'day28_agent_chat_seconds_bucket{le="10"}', values: '0x5 20x20' }
+      - { series: 'day28_agent_chat_seconds_bucket{le="+Inf"}', values: '0x5 20x20' }
+      - { series: 'day28_agent_chat_seconds_count', values: '0x5 20x20' }
+    alert_rule_test:
+      - { eval_time: 8m, alertname: LatencyHigh, exp_alerts: [] }
+
+  - name: 3 lượt chậm là quá ít mẫu nên không báo
+    interval: 1m
+    input_series:
+      - { series: 'day28_agent_chat_seconds_bucket{le="20"}', values: '0x5 0x20' }
+      - { series: 'day28_agent_chat_seconds_bucket{le="30"}', values: '0x5 3x20' }
+      - { series: 'day28_agent_chat_seconds_bucket{le="+Inf"}', values: '0x5 3x20' }
+      - { series: 'day28_agent_chat_seconds_count', values: '0x5 3x20' }
+    alert_rule_test:
+      - { eval_time: 8m, alertname: LatencyHigh, exp_alerts: [] }
+
+  # ---- Pipeline đứng ----
+  - name: nguồn không đổi nhưng bronze vẫn ok mỗi phút thì không báo
+    interval: 1m
+    input_series:
+      - { series: 'up{job="prometheus"}', values: '1x120' }
+      - { series: 'day28_pipeline_steps_total{step="bronze",outcome="ok"}', values: '0+1x120' }
+      - { series: 'day28_pipeline_steps_total{step="silver",outcome="ok"}', values: '1x120' }
+      - { series: 'day28_pipeline_steps_total{step="gold",outcome="ok"}', values: '1x120' }
+    alert_rule_test:
+      - { eval_time: 90m, alertname: PipelineStalled, exp_alerts: [] }
+      - { eval_time: 90m, alertname: PipelineErrors, exp_alerts: [] }
+
+  # Pipeline tắt ở phút 30, bật lại ở phút 60. Tắt 30 phút thì cửa sổ không còn mẫu nào của pipeline.
+  - name: tắt pipeline, target mất lâu rồi phục hồi với bộ đếm về 0
+    interval: 1m
+    input_series:
+      - { series: 'up{job="prometheus"}', values: '1x120' }
+      - { series: 'up{job="pipeline"}', values: '1x30 0x28 1x60' }
+      - { series: 'day28_pipeline_steps_total{step="bronze",outcome="ok"}', values: '0+1x30 stale _x28 0+1x60' }
+    alert_rule_test:
+      - { eval_time: 31m, alertname: ScrapeDown, exp_alerts: [] }
+      - eval_time: 32m
+        alertname: ScrapeDown
+        exp_alerts: &down
+          - exp_labels: { severity: critical, job: pipeline }
+            exp_annotations:
+              summary: Prometheus không đọc được pipeline trong 1 phút
+              description: Kiểm container, mạng và token của target.
+      - { eval_time: 42m, alertname: PipelineStalled, exp_alerts: [] }
+      - eval_time: 46m
+        alertname: PipelineStalled
+        exp_alerts: &stalled
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: Bước bronze không có lần ok nào trong 15 phút
+              description: Kiểm container pipeline và scheduler, rồi xem lượt chạy gần nhất của DAG business_lakehouse.
+      - { eval_time: 58m, alertname: PipelineStalled, exp_alerts: *stalled }
+      - { eval_time: 58m, alertname: ScrapeDown, exp_alerts: *down }
+      - { eval_time: 63m, alertname: PipelineStalled, exp_alerts: [] }
+      - { eval_time: 63m, alertname: ScrapeDown, exp_alerts: [] }
+
+  - name: pipeline còn sống nhưng scheduler không gọi bronze thì vẫn báo
+    interval: 1m
+    input_series:
+      - { series: 'up{job="prometheus"}', values: '1x60' }
+      - { series: 'up{job="pipeline"}', values: '1x60' }
+      - { series: 'day28_pipeline_steps_total{step="bronze",outcome="ok"}', values: '0+1x20 20x40' }
+    alert_rule_test:
+      - { eval_time: 33m, alertname: PipelineStalled, exp_alerts: [] }  # lần ok cuối ở phút 20 còn trong cửa sổ
+      - { eval_time: 35m, alertname: PipelineStalled, exp_alerts: *stalled }
+      - { eval_time: 35m, alertname: ScrapeDown, exp_alerts: [] }
+
+  - name: bronze chỉ toàn lỗi thì báo cả đứng lẫn lỗi
+    interval: 1m
+    input_series:
+      - { series: 'up{job="prometheus"}', values: '1x60' }
+      - { series: 'day28_pipeline_steps_total{step="bronze",outcome="ok"}', values: '0x60' }
+      - { series: 'day28_pipeline_steps_total{step="bronze",outcome="error"}', values: '0+1x60' }
+    alert_rule_test:
+      - { eval_time: 30m, alertname: PipelineStalled, exp_alerts: *stalled }
+      - eval_time: 30m
+        alertname: PipelineErrors
+        exp_alerts:
+          - exp_labels: { severity: warning, step: bronze, outcome: error }
+            exp_annotations:
+              summary: Bước bronze có lượt error trong 10 phút qua
+              description: Xem log của pipeline. Nếu là failed thì xem báo cáo trong lake/contracts.
+
+  - name: hệ vừa khởi động, chưa đủ 15 phút theo dõi thì chưa kết luận
+    interval: 1m
+    input_series:
+      - { series: 'up{job="prometheus"}', values: '1x60' }
+    alert_rule_test:
+      - { eval_time: 14m, alertname: PipelineStalled, exp_alerts: [] }
+      # Pipeline chưa từng chạy được bronze: đủ 15 phút thì báo, dù chuỗi số chưa từng tồn tại.
+      - { eval_time: 16m, alertname: PipelineStalled, exp_alerts: *stalled }
+
+  - name: tắt cả hệ qua đêm rồi bật lại thì không báo sai
+    interval: 1m
+    input_series:
+      - { series: 'up{job="prometheus"}', values: '1x30 _x480 1x40' }
+      - { series: 'day28_pipeline_steps_total{step="bronze",outcome="ok"}', values: '0+1x30 _x480 _x3 0+1x36' }
+    alert_rule_test:
+      - { eval_time: 512m, alertname: PipelineStalled, exp_alerts: [] }
+      - { eval_time: 530m, alertname: PipelineStalled, exp_alerts: [] }
+
+  # ---- Lỗi pipeline ----
+  - name: một lượt failed rồi hết sau 10 phút
+    interval: 1m
+    input_series:
+      - { series: 'day28_pipeline_steps_total{step="silver",outcome="failed"}', values: '0x10 1x30' }
+      - { series: 'day28_pipeline_steps_total{step="silver",outcome="ok"}', values: '0+1x40' }
+    alert_rule_test:
+      - { eval_time: 10m, alertname: PipelineErrors, exp_alerts: [] }
+      - eval_time: 12m
+        alertname: PipelineErrors
+        exp_alerts:
+          - exp_labels: { severity: warning, step: silver, outcome: failed }
+            exp_annotations:
+              summary: Bước silver có lượt failed trong 10 phút qua
+              description: Xem log của pipeline. Nếu là failed thì xem báo cáo trong lake/contracts.
+      - { eval_time: 25m, alertname: PipelineErrors, exp_alerts: [] }
+
+  - name: bộ đếm lỗi về 0 sau khi khởi động lại không phải là lỗi mới
+    interval: 1m
+    input_series:
+      - { series: 'day28_pipeline_steps_total{step="gold",outcome="error"}', values: '5x20 0x20' }
+    alert_rule_test:
+      - { eval_time: 22m, alertname: PipelineErrors, exp_alerts: [] }
+
+  # ---- Mất target ----
+  - name: rớt một lần đọc thì chưa báo
+    interval: 10s
+    input_series: [{ series: 'up{job="qdrant"}', values: '1x10 0x2 1x30' }]
+    alert_rule_test:
+      - { eval_time: 2m, alertname: ScrapeDown, exp_alerts: [] }
+      - { eval_time: 4m, alertname: ScrapeDown, exp_alerts: [] }

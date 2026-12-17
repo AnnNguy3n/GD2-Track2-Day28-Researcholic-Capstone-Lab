@@ -1,0 +1,1619 @@
+{
+ "uid": "day28-overview",
+ "title": "Day 28: tổng quan hệ thống",
+ "description": "Nguồn: Prometheus, đọc mỗi 10 giây. Đơn vị và cửa sổ tính ghi ở biểu tượng (i) của từng panel.",
+ "tags": [
+  "day28"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 41,
+ "version": 1,
+ "editable": false,
+ "graphTooltip": 1,
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "refresh": "10s",
+ "timepicker": {},
+ "templating": {
+  "list": []
+ },
+ "annotations": {
+  "list": []
+ },
+ "links": [],
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Tình trạng hiện tại",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Target Prometheus",
+   "description": "up của từng target, đọc mỗi 10 giây. DOWN nghĩa là lần đọc gần nhất thất bại.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 14,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "sort_desc(up)",
+     "legendFormat": "{{job}}",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#dc3c3d",
+        "value": null
+       },
+       {
+        "color": "#0aac23",
+        "value": 1
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "1": {
+         "text": "✓ UP",
+         "color": "#0aac23",
+         "index": 0
+        },
+        "0": {
+         "text": "✕ DOWN",
+         "color": "#dc3c3d",
+         "index": 1
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value_and_name",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "orientation": "auto",
+    "wideLayout": true,
+    "text": {
+     "titleSize": 14,
+     "valueSize": 20
+    }
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Cảnh báo",
+   "description": "Trạng thái năm luật trong config/prometheus/slo.yaml. Chỉ hiện YÊN khi nhóm luật vừa được tính trong 60 giây qua, nên luật không chạy thì ô trống chứ không xanh.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 1,
+    "w": 10,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "(2 * max(ALERTS{alertname=\"AvailabilityLow\",alertstate=\"firing\"})) or (1 * max(ALERTS{alertname=\"AvailabilityLow\",alertstate=\"pending\"})) or (0 * max(prometheus_rule_group_last_evaluation_timestamp_seconds{rule_group=~\".*;slo\"} > time() - 60))",
+     "legendFormat": "AvailabilityLow",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "(2 * max(ALERTS{alertname=\"LatencyHigh\",alertstate=\"firing\"})) or (1 * max(ALERTS{alertname=\"LatencyHigh\",alertstate=\"pending\"})) or (0 * max(prometheus_rule_group_last_evaluation_timestamp_seconds{rule_group=~\".*;slo\"} > time() - 60))",
+     "legendFormat": "LatencyHigh",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "(2 * max(ALERTS{alertname=\"PipelineStalled\",alertstate=\"firing\"})) or (1 * max(ALERTS{alertname=\"PipelineStalled\",alertstate=\"pending\"})) or (0 * max(prometheus_rule_group_last_evaluation_timestamp_seconds{rule_group=~\".*;slo\"} > time() - 60))",
+     "legendFormat": "PipelineStalled",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "(2 * max(ALERTS{alertname=\"PipelineErrors\",alertstate=\"firing\"})) or (1 * max(ALERTS{alertname=\"PipelineErrors\",alertstate=\"pending\"})) or (0 * max(prometheus_rule_group_last_evaluation_timestamp_seconds{rule_group=~\".*;slo\"} > time() - 60))",
+     "legendFormat": "PipelineErrors",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    },
+    {
+     "refId": "E",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "(2 * max(ALERTS{alertname=\"ScrapeDown\",alertstate=\"firing\"})) or (1 * max(ALERTS{alertname=\"ScrapeDown\",alertstate=\"pending\"})) or (0 * max(prometheus_rule_group_last_evaluation_timestamp_seconds{rule_group=~\".*;slo\"} > time() - 60))",
+     "legendFormat": "ScrapeDown",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#0aac23",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 1
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 2
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "✓ YÊN",
+         "color": "#0aac23",
+         "index": 0
+        },
+        "1": {
+         "text": "… CHỜ XÁC NHẬN",
+         "color": "#fbb315",
+         "index": 1
+        },
+        "2": {
+         "text": "! ĐANG BÁO",
+         "color": "#dc3c3d",
+         "index": 2
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value_and_name",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "orientation": "auto",
+    "wideLayout": true,
+    "text": {
+     "titleSize": 14,
+     "valueSize": 20
+    }
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Availability, 1 giờ",
+   "description": "(done + approval_required) / mọi lượt chat trong 1 giờ. Mục tiêu từ 99%. Cảnh báo khi dưới 99% và có ít nhất 10 lượt.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 6,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "day28:availability_1h",
+     "legendFormat": "availability",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#dc3c3d",
+        "value": null
+       },
+       {
+        "color": "#0aac23",
+        "value": 0.99
+       }
+      ]
+     },
+     "decimals": 2
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "orientation": "auto",
+    "wideLayout": true
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Số lượt chat, 1 giờ",
+   "description": "Mọi lượt /chat và /chat/resume đã được xử lý, gồm cả lượt lỗi. Không tính yêu cầu sai 4xx.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 6,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "sum(day28:chats_1h)",
+     "legendFormat": "lượt",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "orientation": "auto",
+    "wideLayout": true
+   }
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Chi phí LLM",
+   "description": "Cộng dồn theo LiteLLM từ lúc LiteLLM khởi động. Mô hình mô phỏng hoặc chưa có trong bảng giá của LiteLLM thì là 0.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 6,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "sum(litellm_spend_metric_total)",
+     "legendFormat": "USD",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "decimals": 6
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "orientation": "auto",
+    "wideLayout": true
+   }
+  },
+  {
+   "id": 7,
+   "type": "stat",
+   "title": "Phiên bản Gold",
+   "description": "Phiên bản gold/account_facts đang công bố, đọc từ manifests/latest.json.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 6,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "max(day28_pipeline_gold_version)",
+     "legendFormat": "phiên bản",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "orientation": "auto",
+    "wideLayout": true
+   }
+  },
+  {
+   "id": 8,
+   "type": "stat",
+   "title": "Tuổi lần công bố Gold",
+   "description": "Từ lần công bố gần nhất tới bây giờ. Chỉ để xem: Gold đứng yên khi nguồn không đổi, nên không dùng để cảnh báo.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 6,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "time() - max(day28_pipeline_published_seconds)",
+     "legendFormat": "tuổi",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "orientation": "auto",
+    "wideLayout": true
+   }
+  },
+  {
+   "id": 9,
+   "type": "stat",
+   "title": "CDC delay",
+   "description": "Từ lúc nguồn commit tới lúc Gold công bố, của lần công bố gần nhất có thay đổi.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 6,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "max(day28_pipeline_cdc_delay_seconds)",
+     "legendFormat": "trễ",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     },
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "orientation": "auto",
+    "wideLayout": true
+   }
+  },
+  {
+   "id": 10,
+   "type": "row",
+   "title": "Hội thoại và mô hình",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 10,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 11,
+   "type": "timeseries",
+   "title": "p95: agent so với LiteLLM",
+   "description": "Cửa sổ 5 phút. Agent tính cả lượt chat gồm công cụ, LiteLLM tính từng lời gọi model llm. Đứt đoạn khi không có lượt nào. Vạch đỏ là ngưỡng 20 giây.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 11,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "day28:latency_p95_5m",
+     "legendFormat": "agent, một lượt chat",
+     "instant": false,
+     "range": true,
+     "editorMode": "code"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "histogram_quantile(0.95, sum by (le) (rate(litellm_request_total_latency_metric_bucket{requested_model=\"llm\"}[5m]))) and on () sum(increase(litellm_request_total_latency_metric_count{requested_model=\"llm\"}[5m])) > 0",
+     "legendFormat": "LiteLLM, một lời gọi llm",
+     "instant": false,
+     "range": true,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": false,
+      "axisSoftMin": 0,
+      "thresholdsStyle": {
+       "mode": "line"
+      }
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "transparent",
+        "value": null
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 20
+       }
+      ]
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "agent, một lượt chat"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "LiteLLM, một lời gọi llm"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 12,
+   "type": "timeseries",
+   "title": "Lượt chat theo kết quả",
+   "description": "Số lượt trong 5 phút trước mỗi điểm.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 11,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "round(sum by (outcome) (increase(day28_agent_chats_total[5m])))",
+     "legendFormat": "{{outcome}}",
+     "instant": false,
+     "range": true,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": false,
+      "axisSoftMin": 0
+     },
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "done"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#0aac23"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "approval_required"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "timeout"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#fbb315"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "error"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#dc3c3d"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "Token vào và ra",
+   "description": "Cộng dồn theo LiteLLM từ lúc LiteLLM khởi động, chỉ model llm.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 19,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "sum(litellm_input_tokens_metric_total{requested_model=\"llm\"})",
+     "legendFormat": "vào",
+     "instant": false,
+     "range": true,
+     "editorMode": "code"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "sum(litellm_output_tokens_metric_total{requested_model=\"llm\"})",
+     "legendFormat": "ra",
+     "instant": false,
+     "range": true,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": false,
+      "axisSoftMin": 0
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "vào"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "ra"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 14,
+   "type": "timeseries",
+   "title": "Chi phí LLM theo virtual key",
+   "description": "USD cộng dồn từ lúc LiteLLM khởi động, theo tên key. 0 là số LiteLLM ghi, không phải số thay thế.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 19,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "sum by (api_key_alias) (litellm_spend_metric_total)",
+     "legendFormat": "{{api_key_alias}}",
+     "instant": false,
+     "range": true,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": false,
+      "axisSoftMin": 0,
+      "axisSoftMax": 0.01
+     },
+     "decimals": 4
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "agent-api"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "research-agent"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "mcp-knowledge"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#00a888"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "pipeline"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#d28e05"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 15,
+   "type": "row",
+   "title": "Công cụ và quyền",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 27,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 16,
+   "type": "bargauge",
+   "title": "Gọi công cụ theo tên, 1 giờ",
+   "description": "Lời gọi đã qua bước kiểm quyền của agent-api, mọi kết quả.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 28,
+    "w": 8,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "sort_desc(round(sum by (tool) (increase(day28_agent_tool_calls_total[1h]))))",
+     "legendFormat": "{{tool}}",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     },
+     "min": 0,
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "displayMode": "basic",
+    "orientation": "horizontal",
+    "showUnfilled": false,
+    "valueMode": "text",
+    "sizing": "auto",
+    "namePlacement": "left",
+    "text": {
+     "titleSize": 14,
+     "valueSize": 16
+    },
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 17,
+   "type": "bargauge",
+   "title": "Bị từ chối theo vai trò, 1 giờ",
+   "description": "Số lần một vai trò gọi công cụ không được phép. Chặn ở agent-api, không có gì được chuyển đi.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 28,
+    "w": 8,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "sort_desc(round(sum by (role) (increase(day28_agent_tool_denied_total{job=\"agent-api\"}[1h]))))",
+     "legendFormat": "{{role}}",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#e76624"
+     },
+     "min": 0,
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#e76624",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "displayMode": "basic",
+    "orientation": "horizontal",
+    "showUnfilled": false,
+    "valueMode": "text",
+    "sizing": "auto",
+    "namePlacement": "left",
+    "text": {
+     "titleSize": 14,
+     "valueSize": 16
+    },
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 18,
+   "type": "bargauge",
+   "title": "Sandbox theo kết quả, 1 giờ",
+   "description": "Số lượt chạy Python trong container tạm. error là mã của người dùng thoát khác 0, không phải sandbox hỏng.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 28,
+    "w": 8,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "round(sum by (outcome) (increase(day28_sandbox_runs_total[1h])))",
+     "legendFormat": "{{outcome}}",
+     "instant": true,
+     "range": false,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#00a888"
+     },
+     "min": 0,
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#00a888",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "displayMode": "basic",
+    "orientation": "horizontal",
+    "showUnfilled": false,
+    "valueMode": "text",
+    "sizing": "auto",
+    "namePlacement": "left",
+    "text": {
+     "titleSize": 14,
+     "valueSize": 16
+    },
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 19,
+   "type": "row",
+   "title": "Dữ liệu",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 37,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 20,
+   "type": "timeseries",
+   "title": "Nhịp bronze",
+   "description": "Số lần bước bronze ok trong 5 phút trước mỗi điểm, bình thường khoảng 5. Đây là tín hiệu của PipelineStalled: về 0 đủ 15 phút thì báo. Mất đường là pipeline không còn số đo.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 38,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "sum(increase(day28_pipeline_steps_total{step=\"bronze\",outcome=\"ok\"}[5m]))",
+     "legendFormat": "bronze ok",
+     "instant": false,
+     "range": true,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": false,
+      "axisSoftMin": 0
+     },
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "bronze ok"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 21,
+   "type": "timeseries",
+   "title": "Bước pipeline lỗi",
+   "description": "Số lượt error hoặc failed trong 10 phút, cùng cửa sổ với PipelineErrors.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 38,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "round(sum by (outcome) (increase(day28_pipeline_steps_total{outcome=~\"error|failed\"}[10m])))",
+     "legendFormat": "{{outcome}}",
+     "instant": false,
+     "range": true,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": false,
+      "axisSoftMin": 0
+     },
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "error"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#dc3c3d"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "failed"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#fbb315"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 22,
+   "type": "timeseries",
+   "title": "CDC delay theo lần công bố",
+   "description": "Giây, từ lúc nguồn commit tới lúc công bố. Giữ nguyên tới lần công bố sau.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "day28-prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 38,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "day28-prometheus"
+     },
+     "expr": "max(day28_pipeline_cdc_delay_seconds)",
+     "legendFormat": "cdc delay",
+     "instant": false,
+     "range": true,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "noValue": "Chưa có dữ liệu",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": false,
+      "axisSoftMin": 0
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "cdc delay"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#00a888"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  }
+ ]
+}

@@ -61,9 +61,11 @@ class Handler(BaseHTTPRequestHandler):
         if step.get("tools"):
             message["tool_calls"] = [{"id": f"call_{time.time_ns()}_{i}", "type": "function", "function": {"name": name, "arguments": json.dumps(args, ensure_ascii=False)}}
                                      for i, (name, args) in enumerate(step["tools"])]
+        # Số từ, không phải token của mô hình nào. Đủ để kiểm đường đi của số đếm tới LiteLLM, Prometheus và Langfuse (CP6).
+        words = [len(" ".join(m["content"] for m in messages).split()), len(json.dumps(message, ensure_ascii=False).split())]
         self.reply(200, {"id": f"mo-phong-{time.time_ns()}", "object": "chat.completion", "created": int(time.time()), "model": body["model"],
                          "choices": [{"index": 0, "finish_reason": "tool_calls" if step.get("tools") else "stop", "message": message}],
-                         "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}})
+                         "usage": {"prompt_tokens": words[0], "completion_tokens": words[1], "total_tokens": sum(words)}})
 
     def log_message(self, *args):
         pass

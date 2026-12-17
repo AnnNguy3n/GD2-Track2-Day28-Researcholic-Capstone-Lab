@@ -1,0 +1,673 @@
+CP6 — Prometheus, SLO, Grafana và Langfuse, ngày 17/12/2026
+Mã nguồn: nhánh observability-cp6, nền f2fecaa (bằng main sau CP5), CÓ THAY ĐỔI CHƯA COMMIT. Toàn bộ mã CP6 trong lần chạy này chưa được commit.
+Máy An, project riêng an-cp6-2d7a, volume mới, seed 28. Giờ bắt đầu lệnh theo giờ Việt Nam (+0700). Giờ có chữ Z là UTC.
+Đầu ra thật. Phần nào lược bớt thì ghi rõ ở đầu mục. Dòng dài hơn 600 ký tự bị cắt và có ghi "(cắt)".
+Phiên bản: Docker 29.10.1 arm64 7.0.14-linuxkit, Python 3.12.16, Prometheus 3.5.0, Grafana 12.1.1, Langfuse 3.227.1 (web và worker), ClickHouse 25.8.33.6, Redis 7.2.11, LiteLLM v1.111.0, Langfuse Python SDK 4.15.2.
+
+Nguồn của số liệu:
+- Mục 1 đến 13 KHÔNG gọi mô hình thật, chi phí 0 USD. Các lệnh này chạy với SKIP_CHAT=1 và tests/cp6/compose.simulated.yaml, trong đó LiteLLM gọi tới tests/cp5/stub_llm.py thay cho nhà cung cấp.
+- Vì vậy độ trễ, số token và chi phí 0 USD ở các mục đó là của mô hình mô phỏng. Số token là số từ của nội dung. Chúng KHÔNG cho biết tốc độ hay chi phí của mô hình thật.
+- Lượt chat, công cụ, LiteLLM, MCP, sandbox, pipeline, Prometheus, Grafana và Langfuse đều chạy thật. Không bơm số đo, không tạo trace bằng tay.
+- Mục 2 dùng promtool với thời gian giả lập. Mục 8 là sự cố thật trên project test.
+- Mục 14 là MỘT lượt chat bằng mô hình THẬT, An duyệt riêng, tốn 0,000406 USD. Bài test rớt 1 mục vì đọc Langfuse quá sớm, đọc lại thì khớp.
+Lệnh kiểm lại có phí: SKIP_CHAT=0 make test-observability-live
+
+====================================================================================================
+1. Dựng hệ trên volume trống. 30 container gồm 29 của hệ và một mô hình mô phỏng
+2026-12-17 07:41:17 +0700
+[1/6] .env: đã đủ, giữ nguyên
+[2/6] Dữ liệu mẫu: tệp của seed 28 (mặc định), chỉ nạp khi database còn trống
+[3/6] Model embedding: đã đủ 10 tệp, không tải lại
+[4/6] Khởi động 30 container, profile: core data agents observability
+[5/6] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ agent-api: healthy (43s)
+  ✓ airflow-init: exited, mã thoát 0 (43s)
+  ✓ clickhouse: healthy (43s)
+  ✓ connect: healthy (43s)
+  ✓ grafana: healthy (43s)
+  ✓ kafka: healthy (43s)
+  ✓ langfuse-web: healthy (43s)
+  ✓ langfuse-worker: healthy (43s)
+  ✓ litellm: healthy (43s)
+  ✓ litellm-init: exited, mã thoát 0 (43s)
+  ✓ llm-stub: running (43s)
+  ✓ mcp-actions: healthy (43s)
+  ✓ mcp-data: healthy (43s)
+  ✓ mcp-knowledge: healthy (43s)
+  ✓ minio: healthy (43s)
+  ✓ minio-init: exited, mã thoát 0 (43s)
+  ✓ pipeline: healthy (43s)
+  ✓ postgres: healthy (43s)
+  ✓ postgres-init: exited, mã thoát 0 (43s)
+  ✓ prometheus: healthy (43s)
+  ✓ qdrant: healthy (43s)
+  ✓ redis: healthy (43s)
+  ✓ register-cdc: exited, mã thoát 0 (43s)
+  ✓ research-agent: healthy (43s)
+  ✓ sandbox-image: exited, mã thoát 0 (43s)
+  ✓ sandbox-runner: healthy (43s)
+  ✓ seed-load: exited, mã thoát 0 (43s)
+  ✓ vllm-embedding: healthy (52s)
+  ✓ scheduler: healthy (59s)
+  ✓ airflow: healthy (62s)
+[6/6] Chờ Airflow chạy DAG (tối đa 300 giây)
+  ✓ business_lakehouse: gold_version 0, công bố lúc 2026-12-17T00:42:25.052116+00:00 (4s)
+  ✓ policy_documents: 46/46 tài liệu đúng phiên bản trong collection docs (4s)
+  ✓ Prometheus đọc được 10/10 target (0s)
+SẴN SÀNG: 30 container sau 65 giây
+exit 0
+
+====================================================================================================
+2. Luật SLO bằng promtool, thời gian giả lập
+2026-12-17 08:06:51 +0700
+KIỂM TRA CP6: slo
+
+## Luật SLO với thời gian giả lập
+  ĐẠT  promtool check rules | 8 rules found
+  ĐẠT  promtool check config | đúng cú pháp
+  ĐẠT  promtool test rules | 21 ca với thời gian giả lập
+    - 98 trên 100 lượt, dưới ngưỡng thì báo
+    - đúng 99% thì không báo, chờ duyệt tính là thành công
+    - mọi lượt đều tốt thì không báo
+    - 9 lượt có 1 lỗi, quá ít mẫu nên không báo
+    - đúng 10 lượt có 1 lỗi thì báo, hết một giờ thì tự tắt
+    - chưa có lượt nào thì không có kết quả và không báo
+    - chưa từng có chuỗi chat thì không có kết quả và không báo
+    - agent-api khởi động lại làm bộ đếm về 0, số lượt không âm và không báo sai
+    - p95 vượt 20 giây với đủ lượt thì báo
+    - p95 đúng 20 giây thì không báo
+    - p95 dưới 20 giây thì không báo
+    - 3 lượt chậm là quá ít mẫu nên không báo
+    - nguồn không đổi nhưng bronze vẫn ok mỗi phút thì không báo
+    - tắt pipeline, target mất lâu rồi phục hồi với bộ đếm về 0
+    - pipeline còn sống nhưng scheduler không gọi bronze thì vẫn báo
+    - bronze chỉ toàn lỗi thì báo cả đứng lẫn lỗi
+    - hệ vừa khởi động, chưa đủ 15 phút theo dõi thì chưa kết luận
+    - tắt cả hệ qua đêm rồi bật lại thì không báo sai
+    - một lượt failed rồi hết sau 10 phút
+    - bộ đếm lỗi về 0 sau khi khởi động lại không phải là lỗi mới
+    - rớt một lần đọc thì chưa báo
+  (1.6 giây)
+
+TỔNG KẾT: 3 đạt, 0 rớt, 0 bỏ qua
+make test-slo  0.15s user 0.07s system 12% cpu 1.735 total
+exit 0
+
+====================================================================================================
+3. Bảng target đọc từ /api/v1/targets lúc 08:06:51
+agent-api        http://agent-api:8000/metrics            up    2026-12-17T01:06:47Z 4.7 ms
+litellm          http://litellm:4000/metrics/             up    2026-12-17T01:06:52Z 15.4 ms
+mcp-actions      http://mcp-actions:8000/metrics          up    2026-12-17T01:06:44Z 1.4 ms
+mcp-data         http://mcp-data:8000/metrics             up    2026-12-17T01:06:47Z 1.5 ms
+mcp-knowledge    http://mcp-knowledge:8000/metrics        up    2026-12-17T01:06:52Z 1.6 ms
+pipeline         http://pipeline:8000/metrics             up    2026-12-17T01:06:52Z 5.5 ms
+prometheus       http://127.0.0.1:9090/metrics            up    2026-12-17T01:06:45Z 3.9 ms
+qdrant           http://qdrant:9090/metrics               up    2026-12-17T01:06:53Z 3.9 ms
+research-agent   http://research-agent:8000/metrics       up    2026-12-17T01:06:45Z 1.2 ms
+sandbox-runner   http://sandbox-runner:8000/metrics       up    2026-12-17T01:06:47Z 1.4 ms
+
+====================================================================================================
+4. Lượt đầu của make test-observability, khoảng 07:49 đến 07:52. Chỉ ghi ba mục rớt và nguyên nhân
+TỔNG KẾT: 89 đạt, 3 rớt, 0 bỏ qua
+  RỚT:   research agent: đúng các bước con, không thừa không thiếu
+  RỚT: ClickHouse: không có câu hỏi, mã khách hay lời nhắc hệ thống
+  RỚT: tệp sự kiện trong MinIO: không có câu hỏi, mã khách hay lời nhắc hệ thống
+Nguyên nhân:
+- Mục 1: LiteLLM lấy mã trong traceparent làm mã trace, nên lời gọi của research-agent nằm chen trong agent-chat. Đã cho research-agent đặt mã trace riêng.
+- Mục 2 và 3: bài test quét dữ liệu của 30 phút trước, gặp một trace litellm-call_mcp_tool tạo lúc 07:42:41, trước khi có config/litellm/redact.py. Trace đó chứa mã khách thật sự.
+  Lỗi lộ tham số đã được sửa trước lượt này. Bài test được đổi để chỉ quét dữ liệu từ lúc nó bắt đầu chạy. Trace cũ bị xóa cùng volume của project test.
+Trước đó make verify-observability có một mục rớt "ClickHouse từ chối khi thiếu mật khẩu". Nguyên nhân là clickhouse-client trong container tự đọc mật khẩu từ biến môi trường. Bài test đổi sang gọi HTTP từ container khác.
+
+====================================================================================================
+5. make test-observability trên mã cuối cùng. Không lược
+2026-12-17 08:02:55 +0700
+KIỂM TRA CP6: verify
+
+## Luật SLO với thời gian giả lập
+  ĐẠT  promtool check rules | 8 rules found
+  ĐẠT  promtool check config | đúng cú pháp
+  ĐẠT  promtool test rules | 21 ca với thời gian giả lập
+    - 98 trên 100 lượt, dưới ngưỡng thì báo
+    - đúng 99% thì không báo, chờ duyệt tính là thành công
+    - mọi lượt đều tốt thì không báo
+    - 9 lượt có 1 lỗi, quá ít mẫu nên không báo
+    - đúng 10 lượt có 1 lỗi thì báo, hết một giờ thì tự tắt
+    - chưa có lượt nào thì không có kết quả và không báo
+    - chưa từng có chuỗi chat thì không có kết quả và không báo
+    - agent-api khởi động lại làm bộ đếm về 0, số lượt không âm và không báo sai
+    - p95 vượt 20 giây với đủ lượt thì báo
+    - p95 đúng 20 giây thì không báo
+    - p95 dưới 20 giây thì không báo
+    - 3 lượt chậm là quá ít mẫu nên không báo
+    - nguồn không đổi nhưng bronze vẫn ok mỗi phút thì không báo
+    - tắt pipeline, target mất lâu rồi phục hồi với bộ đếm về 0
+    - pipeline còn sống nhưng scheduler không gọi bronze thì vẫn báo
+    - bronze chỉ toàn lỗi thì báo cả đứng lẫn lỗi
+    - hệ vừa khởi động, chưa đủ 15 phút theo dõi thì chưa kết luận
+    - tắt cả hệ qua đêm rồi bật lại thì không báo sai
+    - một lượt failed rồi hết sau 10 phút
+    - bộ đếm lỗi về 0 sau khi khởi động lại không phải là lỗi mới
+    - rớt một lần đọc thì chưa báo
+  (1.4 giây)
+
+## Container, mạng, quyền, RAM
+  ĐẠT  prometheus healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  prometheus đúng image | prom/prometheus:v3.5.0
+  ĐẠT  prometheus mem_limit | 0.50 GiB
+  ĐẠT  prometheus cổng host | {'28106': '9090'}
+  ĐẠT  prometheus mạng | agents-net, core-net, obs-net, sandbox-net
+  ĐẠT  grafana healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  grafana đúng image | grafana/grafana:12.1.1
+  ĐẠT  grafana mem_limit | 0.50 GiB
+  ĐẠT  grafana cổng host | {'28105': '3000'}
+  ĐẠT  grafana mạng | obs-net
+  ĐẠT  clickhouse healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  clickhouse đúng image | clickhouse/clickhouse-server:25.8.33.6-alpine
+  ĐẠT  clickhouse mem_limit | 3.00 GiB
+  ĐẠT  clickhouse cổng host | không publish
+  ĐẠT  clickhouse mạng | obs-net
+  ĐẠT  redis healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  redis đúng image | redis:7.2.11-alpine
+  ĐẠT  redis mem_limit | 0.25 GiB
+  ĐẠT  redis cổng host | không publish
+  ĐẠT  redis mạng | obs-net
+  ĐẠT  langfuse-web healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  langfuse-web đúng image | langfuse/langfuse:3.227.1
+  ĐẠT  langfuse-web mem_limit | 3.00 GiB
+  ĐẠT  langfuse-web cổng host | {'28109': '3000'}
+  ĐẠT  langfuse-web mạng | core-net, obs-net
+  ĐẠT  langfuse-worker healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  langfuse-worker đúng image | langfuse/langfuse-worker:3.227.1
+  ĐẠT  langfuse-worker mem_limit | 1.50 GiB
+  ĐẠT  langfuse-worker cổng host | không publish
+  ĐẠT  langfuse-worker mạng | core-net, obs-net
+  ĐẠT  prometheus dùng volume có tên | an-cp6-2d7a_prometheus-data
+  ĐẠT  grafana dùng volume có tên | an-cp6-2d7a_grafana-data
+  ĐẠT  clickhouse dùng volume có tên | an-cp6-2d7a_clickhouse-data
+  ĐẠT  redis dùng volume có tên | an-cp6-2d7a_redis-data
+  ĐẠT  RAM an-cp6-2d7a-clickhouse-1 dưới giới hạn | 803.9MiB / 3GiB (26.17%)
+  ĐẠT  RAM an-cp6-2d7a-grafana-1 dưới giới hạn | 280.8MiB / 512MiB (54.83%)
+  ĐẠT  RAM an-cp6-2d7a-langfuse-web-1 dưới giới hạn | 1.027GiB / 3GiB (34.24%)
+  ĐẠT  RAM an-cp6-2d7a-langfuse-worker-1 dưới giới hạn | 390.6MiB / 1.5GiB (25.43%)
+  ĐẠT  RAM an-cp6-2d7a-prometheus-1 dưới giới hạn | 115.5MiB / 512MiB (22.56%)
+  ĐẠT  RAM an-cp6-2d7a-redis-1 dưới giới hạn | 18.47MiB / 256MiB (7.21%)
+  ĐẠT  prometheus chỉ giữ đúng bí mật nó cần | không có biến nào
+  ĐẠT  grafana chỉ giữ đúng bí mật nó cần | GRAFANA_ADMIN_PASSWORD
+  ĐẠT  clickhouse chỉ giữ đúng bí mật nó cần | CLICKHOUSE_PASSWORD
+  ĐẠT  redis chỉ giữ đúng bí mật nó cần | REDIS_PASSWORD
+  ĐẠT  langfuse-web chỉ giữ đúng bí mật nó cần | CLICKHOUSE_PASSWORD, LANGFUSE_ADMIN_PASSWORD, LANGFUSE_ENCRYPTION_KEY, LANGFUSE_NEXTAUTH_SECRET, LANGFUSE_PUBLIC_KEY, LANGFUSE_S3_SECRET_KEY, LANGFUSE_SALT, LANGFUSE_SECRET_KEY, REDIS_PASSWORD
+  ĐẠT  langfuse-worker chỉ giữ đúng bí mật nó cần | CLICKHOUSE_PASSWORD, LANGFUSE_ENCRYPTION_KEY, LANGFUSE_S3_SECRET_KEY, LANGFUSE_SALT, REDIS_PASSWORD
+  ĐẠT  không dịch vụ quan sát nào nhận Docker socket | sandbox-runner
+  (2.5 giây)
+
+## Target của Prometheus
+  ĐẠT  đúng 10 target, đúng tên, không trùng | agent-api, litellm, mcp-actions, mcp-data, mcp-knowledge, pipeline, prometheus, qdrant, research-agent, sandbox-runner
+  ĐẠT  target agent-api up và có metric của chính nó | http://agent-api:8000/metrics, day28_agent_chats_total: 4 chuỗi, đọc mất 4 ms
+  ĐẠT  target litellm up và có metric của chính nó | http://litellm:4000/metrics/, litellm_accounting_pending: 1 chuỗi, đọc mất 18 ms
+  ĐẠT  target mcp-actions up và có metric của chính nó | http://mcp-actions:8000/metrics, day28_mcp_tool_calls_total: 4 chuỗi, đọc mất 2 ms
+  ĐẠT  target mcp-data up và có metric của chính nó | http://mcp-data:8000/metrics, day28_mcp_tool_calls_total: 20 chuỗi, đọc mất 2 ms
+  ĐẠT  target mcp-knowledge up và có metric của chính nó | http://mcp-knowledge:8000/metrics, day28_mcp_tool_calls_total: 8 chuỗi, đọc mất 1 ms
+  ĐẠT  target pipeline up và có metric của chính nó | http://pipeline:8000/metrics, day28_pipeline_steps_total: 27 chuỗi, đọc mất 4 ms
+  ĐẠT  target prometheus up và có metric của chính nó | http://127.0.0.1:9090/metrics, prometheus_build_info: 1 chuỗi, đọc mất 5 ms
+  ĐẠT  target qdrant up và có metric của chính nó | http://qdrant:9090/metrics, collections_total: 1 chuỗi, đọc mất 3 ms
+  ĐẠT  target research-agent up và có metric của chính nó | http://research-agent:8000/metrics, day28_a2a_tasks_total: 3 chuỗi, đọc mất 6 ms
+  ĐẠT  target sandbox-runner up và có metric của chính nó | http://sandbox-runner:8000/metrics, day28_sandbox_runs_total: 3 chuỗi, đọc mất 3 ms
+  ĐẠT  đọc mỗi 10 giây | {'10s'}
+  ĐẠT  cấu hình Prometheus trả qua API không có giá trị bí mật
+  ĐẠT  METRICS_TOKEN không gọi được bước của pipeline | HTTP 401
+  ĐẠT  pipeline /metrics: thiếu token và sai token 401, đúng token 200 | [401, 401, 200]
+  ĐẠT  METRICS_TOKEN chỉ mở được /metrics của agent-api | [401, 401, 200]
+  ĐẠT  API quản trị của Prometheus đang tắt | HTTP 500
+  (0.4 giây)
+
+## Luật đang chạy
+  ĐẠT  nạp đủ luật alerting | AvailabilityLow, LatencyHigh, PipelineStalled, PipelineErrors, ScrapeDown
+  ĐẠT  nạp đủ luật recording | day28:chats_1h, day28:availability_1h, day28:latency_p95_5m
+  ĐẠT  mọi luật được tính và không lỗi | lần tính gần nhất 2026-12-17T01:02:58
+  ĐẠT  PipelineStalled không chờ thêm ngoài cửa sổ 15 phút
+  (cảnh báo đang bật: không có)
+  (day28:availability_1h = 1.0)
+  (day28:latency_p95_5m = chưa có lượt chat trong cửa sổ)
+  (0.0 giây)
+
+## Grafana
+  ĐẠT  Grafana đòi đăng nhập
+  ĐẠT  datasource nạp từ tệp, UID cố định, gọi được Prometheus | http://prometheus:9090
+  ĐẠT  dashboard nạp từ tệp, UID cố định | Day 28: tổng quan hệ thống
+  ĐẠT  ít nhất 12 panel, panel nào cũng có đơn vị và chú thích | 18 panel
+  ĐẠT  mọi truy vấn của dashboard chạy được qua datasource
+  (panel có dữ liệu lúc này: 18/18)
+  (0.4 giây)
+
+## Langfuse
+  ĐẠT  Langfuse web sẵn sàng và nối được Postgres | 3.227.1
+  ĐẠT  project và cặp khóa được tạo tự động
+  ĐẠT  API Langfuse đòi khóa | [401, 401]
+  ĐẠT  worker trả lời health | {"status":"ok"}
+  ĐẠT  ClickHouse đã có bảng của Langfuse | 12 bảng
+  ĐẠT  Redis từ chối khi thiếu mật khẩu | NOAUTH Authentication required.
+  ĐẠT  ClickHouse từ chối khi thiếu mật khẩu | error: HTTP/1.1 403 Forbidden; ror: HTTP/1.1 401 Unauthorized
+  ĐẠT  tài khoản MinIO của Langfuse vào được bucket langfuse, không vào được lake | ['vao', 'chan']
+  ĐẠT  hàng đợi Langfuse không bị dồn
+  (2.4 giây)
+
+## Bí mật
+  ĐẠT  nhãn Prometheus, dashboard và log không chứa bí mật | 76 nguồn
+  ĐẠT  số chuỗi metric của nhóm có giới hạn | 154 chuỗi
+  (2.2 giây)
+
+TỔNG KẾT: 87 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP6: test
+
+## Công cụ và sandbox
+  ĐẠT  hai lời gọi đọc, ba lần bị từ chối, hai lượt sandbox | [200, 200, 403, 403, 403, 200, 200]
+  ĐẠT  Prometheus thấy đúng 2: day28_agent_tool_calls_total{tool="read_crm",outcome="ok"} | 5 lên 7
+  ĐẠT  Prometheus thấy đúng 2: day28_agent_tool_calls_total{tool="run_python",outcome="ok"} | 1 lên 3
+  ĐẠT  Prometheus thấy đúng 3: day28_agent_tool_denied_total{job="agent-api",tool="read_erp",role="viewer"} | 10 lên 13
+  ĐẠT  Prometheus thấy đúng 1: day28_sandbox_runs_total{outcome="ok"} | 1 lên 2
+  ĐẠT  Prometheus thấy đúng 1: day28_sandbox_runs_total{outcome="error"} | 1 lên 2
+  (25.7 giây)
+
+## Thay đổi ở nguồn đi tới số đo
+  ĐẠT  đổi một dòng ở PostgreSQL: Prometheus thấy phiên bản Gold mới và CDC delay | phiên bản 6 lên 7 sau 42 giây, CDC delay 34.3 giây
+  ĐẠT  đã trả lại giá trị cũ và Gold công bố lại
+  (103.6 giây)
+
+## Hội thoại, trace và SLO
+  ĐẠT  12 lượt chat và duyệt qua HTTP đều trả 200 | tra cứu CRM, câu hỏi tiếp, câu hỏi cuối, đơn hàng và doanh thu, tài liệu, sandbox, sandbox báo lỗi, viewer bị từ chối, research agent, câu chậm, chờ duyệt, từ chối duyệt
+  ĐẠT  lượt chờ duyệt rồi bị từ chối không ghi gì vào ERP | 300 yêu cầu
+  ĐẠT  mọi trace đã qua hàng đợi và đọc được từ API Langfuse | 31 trace sau 5 giây
+  ĐẠT  t0 (tra cứu CRM, câu hỏi tiếp, câu hỏi cuối): mỗi lượt đúng một trace agent-chat, đúng mã của traceparent | 3 trace
+  ĐẠT    tra cứu CRM: đúng các bước con, không thừa không thiếu | CHAT, TOOL read_crm, CHAT
+  ĐẠT    tra cứu CRM: kết quả và người dùng đúng, các bước nằm trong thời gian của lượt | done, 681 ms
+  ĐẠT    tra cứu CRM: trace của LiteLLM và CHAT trỏ đúng về nhau | 2 cặp
+  ĐẠT    câu hỏi tiếp: đúng các bước con, không thừa không thiếu | CHAT
+  ĐẠT    câu hỏi tiếp: kết quả và người dùng đúng, các bước nằm trong thời gian của lượt | done, 40 ms
+  ĐẠT    câu hỏi tiếp: trace của LiteLLM và CHAT trỏ đúng về nhau | 1 cặp
+  ĐẠT    câu hỏi cuối: đúng các bước con, không thừa không thiếu | CHAT
+  ĐẠT    câu hỏi cuối: kết quả và người dùng đúng, các bước nằm trong thời gian của lượt | done, 31 ms
+  ĐẠT    câu hỏi cuối: trace của LiteLLM và CHAT trỏ đúng về nhau | 1 cặp
+  ĐẠT  t0: mỗi CHAT có đúng một trace litellm-acompletion riêng, cùng session | 4 trace
+  ĐẠT  t1 (đơn hàng và doanh thu): mỗi lượt đúng một trace agent-chat, đúng mã của traceparent | 1 trace
+  ĐẠT    đơn hàng và doanh thu: đúng các bước con, không thừa không thiếu | CHAT, TOOL read_erp, TOOL query_gold, TOOL get_lineage, CHAT
+  ĐẠT    đơn hàng và doanh thu: kết quả và người dùng đúng, các bước nằm trong thời gian của lượt | done, 725 ms
+  ĐẠT    đơn hàng và doanh thu: trace của LiteLLM và CHAT trỏ đúng về nhau | 2 cặp
+  ĐẠT  t1: mỗi CHAT có đúng một trace litellm-acompletion riêng, cùng session | 2 trace
+  ĐẠT  t2 (tài liệu): mỗi lượt đúng một trace agent-chat, đúng mã của traceparent | 1 trace
+  ĐẠT    tài liệu: đúng các bước con, không thừa không thiếu | CHAT, TOOL search_documents, CHAT
+  ĐẠT    tài liệu: kết quả và người dùng đúng, các bước nằm trong thời gian của lượt | done, 412 ms
+  ĐẠT    tài liệu: trace của LiteLLM và CHAT trỏ đúng về nhau | 2 cặp
+  ĐẠT  t2: mỗi CHAT có đúng một trace litellm-acompletion riêng, cùng session | 2 trace
+  ĐẠT  t3 (sandbox): mỗi lượt đúng một trace agent-chat, đúng mã của traceparent | 1 trace
+  ĐẠT    sandbox: đúng các bước con, không thừa không thiếu | CHAT, TOOL run_python, CHAT
+  ĐẠT    sandbox: kết quả và người dùng đúng, các bước nằm trong thời gian của lượt | done, 376 ms
+  ĐẠT    sandbox: trace của LiteLLM và CHAT trỏ đúng về nhau | 2 cặp
+  ĐẠT  t3: mỗi CHAT có đúng một trace litellm-acompletion riêng, cùng session | 2 trace
+  ĐẠT  t4 (sandbox báo lỗi): mỗi lượt đúng một trace agent-chat, đúng mã của traceparent | 1 trace
+  ĐẠT    sandbox báo lỗi: đúng các bước con, không thừa không thiếu | CHAT, TOOL run_python, CHAT
+  ĐẠT    sandbox báo lỗi: kết quả và người dùng đúng, các bước nằm trong thời gian của lượt | done, 274 ms
+  ĐẠT    sandbox báo lỗi: trace của LiteLLM và CHAT trỏ đúng về nhau | 2 cặp
+  ĐẠT  t4: mỗi CHAT có đúng một trace litellm-acompletion riêng, cùng session | 2 trace
+  ĐẠT  t5 (viewer bị từ chối): mỗi lượt đúng một trace agent-chat, đúng mã của traceparent | 1 trace
+  ĐẠT    viewer bị từ chối: đúng các bước con, không thừa không thiếu | CHAT, CHAT
+  ĐẠT    viewer bị từ chối: kết quả và người dùng đúng, các bước nằm trong thời gian của lượt | done, 52 ms
+  ĐẠT    viewer bị từ chối: trace của LiteLLM và CHAT trỏ đúng về nhau | 2 cặp
+  ĐẠT  t5: mỗi CHAT có đúng một trace litellm-acompletion riêng, cùng session | 2 trace
+  ĐẠT  t6 (research agent): mỗi lượt đúng một trace agent-chat, đúng mã của traceparent | 1 trace
+  ĐẠT    research agent: đúng các bước con, không thừa không thiếu | CHAT, TOOL ask_research_agent, CHAT
+  ĐẠT    research agent: kết quả và người dùng đúng, các bước nằm trong thời gian của lượt | done, 151 ms
+  ĐẠT    research agent: trace của LiteLLM và CHAT trỏ đúng về nhau | 2 cặp
+  ĐẠT  t6: mỗi CHAT có đúng một trace litellm-acompletion riêng, cùng session | 2 trace
+  ĐẠT  t7 (câu chậm): mỗi lượt đúng một trace agent-chat, đúng mã của traceparent | 1 trace
+  ĐẠT    câu chậm: đúng các bước con, không thừa không thiếu | CHAT
+  ĐẠT    câu chậm: kết quả và người dùng đúng, các bước nằm trong thời gian của lượt | done, 3038 ms
+  ĐẠT    câu chậm: trace của LiteLLM và CHAT trỏ đúng về nhau | 1 cặp
+  ĐẠT  t7: mỗi CHAT có đúng một trace litellm-acompletion riêng, cùng session | 1 trace
+  ĐẠT  t8 (chờ duyệt, từ chối duyệt): mỗi lượt đúng một trace agent-chat, đúng mã của traceparent | 2 trace
+  ĐẠT    chờ duyệt: đúng các bước con, không thừa không thiếu | CHAT
+  ĐẠT    chờ duyệt: kết quả và người dùng đúng, các bước nằm trong thời gian của lượt | approval_required, 29 ms
+  ĐẠT    chờ duyệt: trace của LiteLLM và CHAT trỏ đúng về nhau | 1 cặp
+  ĐẠT    từ chối duyệt: đúng các bước con, không thừa không thiếu | CHAT
+  ĐẠT    từ chối duyệt: kết quả và người dùng đúng, các bước nằm trong thời gian của lượt | done, 29 ms
+  ĐẠT    từ chối duyệt: trace của LiteLLM và CHAT trỏ đúng về nhau | 1 cặp
+  ĐẠT  t8: mỗi CHAT có đúng một trace litellm-acompletion riêng, cùng session | 2 trace
+  ĐẠT  Prometheus đếm đúng số lượt, histogram cũng vậy | tăng 12
+  ĐẠT  token của trace LiteLLM có trong số đếm của Prometheus | trace [15376, 1435], Prometheus tăng [15950.0, 1463.0]
+  ĐẠT  availability_1h khớp số lượt thô | 1.0000, 37/37 lượt
+  ĐẠT  latency_p95_5m có giá trị và khớp histogram | 3.80 giây
+  ĐẠT  ClickHouse: không có JWT, khóa hay mật khẩu | quét 828675 ký tự
+  ĐẠT  ClickHouse: không có câu hỏi, mã khách hay lời nhắc hệ thống
+  ĐẠT  tệp sự kiện trong MinIO: không có JWT, khóa hay mật khẩu | quét 725749 ký tự
+  ĐẠT  tệp sự kiện trong MinIO: không có câu hỏi, mã khách hay lời nhắc hệ thống
+  ĐẠT  log của agent-api và LiteLLM không có bí mật hay câu hỏi
+  (45.7 giây)
+
+## Từng panel của dashboard
+  ĐẠT  panel Target Prometheus | litellm=1, pipeline=1, mcp-knowledge=1, qdrant=1, mcp-actions=1, prometheus=1
+  ĐẠT  panel Cảnh báo | AvailabilityLow=0, LatencyHigh=0, PipelineStalled=0, PipelineErrors=0, ScrapeDown=0
+  ĐẠT  panel Availability, 1 giờ | availability=1
+  ĐẠT  panel Số lượt chat, 1 giờ | lượt=37
+  ĐẠT  panel Chi phí LLM | USD=0
+  ĐẠT  panel Phiên bản Gold | phiên bản=8
+  ĐẠT  panel Tuổi lần công bố Gold | tuổi=57.4412
+  ĐẠT  panel CDC delay | trễ=50.681
+  ĐẠT  panel p95: agent so với LiteLLM | agent, một lượt chat=3.8, LiteLLM, một lời gọi llm=0.025
+  ĐẠT  panel Lượt chat theo kết quả | approval_required=1, done=11, error=0, timeout=0
+  ĐẠT  panel Token vào và ra | vào=47850, ra=4389
+  ĐẠT  panel Chi phí LLM theo virtual key | agent-api=0, mcp-knowledge=0, pipeline=0, research-agent=0
+  ĐẠT  panel Gọi công cụ theo tên, 1 giờ | search_documents=95, read_crm=41, get_document=39, read_erp=33, run_python=23, query_gold=21
+  ĐẠT  panel Bị từ chối theo vai trò, 1 giờ | viewer=38, research=14
+  ĐẠT  panel Sandbox theo kết quả, 1 giờ | ok=17, error=15, timeout=1
+  ĐẠT  panel Nhịp bronze | bronze ok=4.1379
+  ĐẠT  panel Bước pipeline lỗi | error=0, failed=0
+  ĐẠT  panel CDC delay theo lần công bố | cdc delay=50.681
+  (6.0 giây)
+
+TỔNG KẾT: 92 đạt, 0 rớt, 0 bỏ qua
+make test-observability  13.95s user 3.70s system 9% cpu 3:10.55 total
+exit 0
+
+====================================================================================================
+6. make verify, kiểm cả sáu chặng, chỉ đọc. Chỉ giữ dòng tổng kết, dòng rớt và bỏ qua. Chạy trước khi đặt service.name cho trace
+2026-12-17 07:56:25 +0700
+KIỂM TRA CP1: verify
+TỔNG KẾT: 75 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP2: verify
+TỔNG KẾT: 44 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP3: verify
+TỔNG KẾT: 81 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP4: verify
+TỔNG KẾT: 127 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP5: verify
+TỔNG KẾT: 33 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP6: verify
+TỔNG KẾT: 87 đạt, 0 rớt, 0 bỏ qua
+make verify  30.77s user 9.00s system 30% cpu 2:11.71 total
+exit 0
+
+====================================================================================================
+7. Bài test mô phỏng của CP5 và CP4 sau khi thêm trace. Chỉ giữ dòng tổng kết, dòng rớt và bỏ qua. Lệnh: make test-agent, make test-gateway
+2026-12-17 07:59:03 +0700
+KIỂM TRA CP5: verify
+TỔNG KẾT: 33 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP5: test
+  ĐẠT  chỉ nêu phần tăng thêm: không hỏi duyệt, không ghi | THAM SỐ KHÔNG HỢP LỆ: cần đúng một số tiền là TỔNG hạn mức mới (VND, viết bằng chữ số), không phải phần tăng thêm. Chưa ghi gì. Hỏi lại người dùng, kh
+TỔNG KẾT: 85 đạt, 0 rớt, 0 bỏ qua
+make $m  32.58s user 10.17s system 34% cpu 2:04.34 total
+exit 0
+
+2026-12-17 08:01:07 +0700
+KIỂM TRA CP4: verify
+TỔNG KẾT: 127 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP4: test
+TỔNG KẾT: 38 đạt, 0 rớt, 0 bỏ qua
+make $m  15.56s user 4.39s system 20% cpu 1:39.20 total
+exit 0
+
+====================================================================================================
+8. Diễn tập: tắt Langfuse, rồi dừng pipeline thật. Không lược. Lệnh: make test-observability-recovery
+2026-12-17 08:06:32 +0700
+KIỂM TRA CP6: recovery
+
+## Langfuse tắt thì chat vẫn chạy
+  ĐẠT  đang ở project test riêng | an-cp6-2d7a
+  ĐẠT  ba lượt chat vẫn trả 200 khi Langfuse tắt | [200, 200, 200], tổng 1.2 giây
+  08:07:05  đã bật lại langfuse-web
+  ĐẠT  Langfuse khỏe lại
+  ĐẠT  lượt sau đó có trace trở lại, không phải khởi động lại agent-api | sau 3 giây
+  (trace của ba lượt lúc Langfuse tắt: còn 1/3, SDK chỉ gửi lại trong vài giây)
+  (47.7 giây)
+
+## Dừng pipeline rồi phục hồi
+  ĐẠT  đang ở project test riêng | an-cp6-2d7a
+  ĐẠT  trước khi dừng: 10/10 target up
+  ĐẠT  trước khi dừng: bronze ok đều mỗi phút | 5.2 lần trong 5 phút
+  ĐẠT  trước khi dừng: không có cảnh báo nào | {}
+  08:07:20  up{pipeline}: 1
+  08:07:21  đã dừng pipeline, lần bronze ok cuối Prometheus thấy lúc 08:07:02
+  08:07:26  up{pipeline}: 0
+  08:07:31  ScrapeDown pipeline: pending, activeAt 2026-12-17T01:07:28Z
+  08:08:31  ScrapeDown pipeline: firing, activeAt 2026-12-17T01:07:28Z
+  ĐẠT  ScrapeDown bật khi mất target 1 phút | 70 giây sau khi dừng
+  ĐẠT  ScrapeDown có qua pending trước
+  08:22:00  PipelineStalled: firing, activeAt 2026-12-17T01:21:58Z
+  ĐẠT  PipelineStalled bật đúng lúc đủ 15 phút từ lần ok cuối, không sớm hơn, không chờ thêm | 14.97 phút
+  ĐẠT  chỉ hai cảnh báo liên quan bật
+  ĐẠT  9 target còn lại vẫn up
+  08:22:01  đã bật lại pipeline
+  ĐẠT  pipeline healthy lại | 7 giây
+  08:22:08  up{pipeline}: 1
+  08:22:13  ScrapeDown pipeline: hết
+  08:22:23  PipelineStalled: hết
+  ĐẠT  DAG theo lịch tự chạy lại, hai cảnh báo tự hết | 22 giây sau khi bật lại
+  ĐẠT  bronze có lần ok mới
+  ĐẠT  10/10 target up
+  ĐẠT  mọi luật vẫn tính được | ["agent-api", "litellm", "mcp-actions", "mcp-data", "mcp-knowledge", "pipeline", "prometheus", "qdrant", "research-agent", "sandbox-runner"]
+  (902.7 giây)
+
+TỔNG KẾT: 18 đạt, 0 rớt, 0 bỏ qua
+make test-observability-recovery  5.95s user 1.11s system 0% cpu 15:50.57 total
+exit 0
+
+====================================================================================================
+9. Unit test trong image
+agent-api:
+Ran 54 tests in 3.947s
+
+OK
+research-agent:
+Ran 11 tests in 0.373s
+
+OK
+pipeline:
+Ran 38 tests in 53.895s
+OK
+
+====================================================================================================
+10. Bỏ profile observability: make up PROFILES="core data agents". Giữ dòng chính
+2026-12-17 08:24:34 +0700
+[4/6] Khởi động 24 container, profile: core data agents
+  ✓ airflow-init: exited, mã thoát 0 (24s)
+  ✓ litellm-init: exited, mã thoát 0 (24s)
+  ✓ minio-init: exited, mã thoát 0 (24s)
+  ✓ postgres-init: exited, mã thoát 0 (24s)
+  ✓ register-cdc: exited, mã thoát 0 (24s)
+  ✓ sandbox-image: exited, mã thoát 0 (24s)
+  ✓ seed-load: exited, mã thoát 0 (24s)
+SẴN SÀNG: 24 container sau 31 giây
+exit 0
+INFO:     trace: tắt
+KIỂM TRA CP5: verify
+  ĐẠT  run_python qua /tools/call tính đúng | {'tool': 'run_python', 'result': {'exit_code': 0, 'timed_out': False, 'stdout': '5050\n', 'stderr': '', 'oom_killed': False, 'runtime': 'runc', 'seconds': 0.11}}
+TỔNG KẾT: 33 đạt, 0 rớt, 0 bỏ qua
+verify-agent exit 0
+KIỂM TRA CP6: verify
+  BỎ QUA Container, mạng, quyền, RAM | không bật profile observability
+  BỎ QUA Target của Prometheus | không bật profile observability
+  BỎ QUA Luật đang chạy | không bật profile observability
+  BỎ QUA Grafana | không bật profile observability
+  BỎ QUA Langfuse | không bật profile observability
+  BỎ QUA Bí mật | không bật profile observability
+TỔNG KẾT: 3 đạt, 0 rớt, 6 bỏ qua
+verify-observability exit 0
+agent-api ghi trace: tắt. Không còn container nào của phần quan sát đang chạy.
+
+====================================================================================================
+11. Trace dùng cho ảnh
+submission/cp6-langfuse-agent-chat.png: lượt "đơn hàng và doanh thu" của mục 5, mở từ giao diện Langfuse bằng Chrome headless.
+submission/cp6-langfuse-litellm.png: một lời gọi mô hình của cùng lượt đó.
+submission/cp6-grafana-dashboard.png: khoảng 07:50:00 đến 08:06:30, ngay sau mục 5.
+submission/cp6-grafana-canh-bao.png: khoảng 08:02:00 đến 08:22:00 của mục 8, chụp sau khi diễn tập xong bằng cách chọn lại khoảng thời gian.
+Trong session của lượt này (trích từ API Langfuse):
+000000000000000018f1e503bd7be2f0 cp6-chat-43310ada16-analyst:t1 ['read_erp', 'query_gold', 'get_lineage'] done
+   litellm-acompletion 2ba62608ec7fd94259043acc42662a4b
+   litellm-acompletion c991651c605f2b856581d89c358ea375
+   agent-chat 000000000000000018f1e503bd7be2f0
+
+====================================================================================================
+12. Chưa kiểm và phục hồi
+- Mới gọi mô hình thật một lượt (mục 14). Chưa chạy lại bài test có phí sau khi sửa điều kiện chờ.
+- AvailabilityLow, LatencyHigh và PipelineErrors mới thử bằng promtool, chưa làm hỏng hệ thật để xem chúng bật.
+- Chưa nâng cấp từ volume CP5, chưa dựng từ bản clone mới, chưa thử trên Linux. Chưa chạy lại các bài ghi dữ liệu của CP1 đến CP3.
+- Chưa nối Alertmanager. Cảnh báo chỉ hiện trên Prometheus và Grafana.
+Phục hồi: pipeline và langfuse-web được bật lại ngay trong mục 8. Để có cổng chạy project test, đã tạm dừng ba container của project vin-day28 là litellm, qdrant và minio. Kết quả dọn project test và bật lại ba container nằm ở mục 13.
+
+====================================================================================================
+13. Dọn project test và khôi phục Docker
+2026-12-17 08:29:30 +0700
+docker compose -p an-cp6-2d7a down -v; docker start vin-day28-minio-1 vin-day28-qdrant-1 vin-day28-litellm-1
+Còn lại của project test: container 0, volume 0, network 0, image 0
+Volume khác: giữ nguyên danh sách
+Lần đầu bật lại, vin-day28-litellm-1 khởi động lại liên tục: ImportError: Could not import redact from redact.
+Container này tạo trước CP6, gắn thẳng config/litellm/config.yaml của repo nhưng không có /app/redact.py. Đã cho nó khởi động bằng cấu hình của f2fecaa rồi trả lại tệp CP6 (cùng mã băm).
+Container cũ sẽ lỗi lại nếu khởi động lại trước khi chạy make up của CP6.
+2026-12-17 08:30:42 +0700
+vin-day28-litellm-1: Up 49 seconds (healthy)
+vin-day28-litellm-init-1: Exited (0) 21 hours ago
+vin-day28-minio-1: Up 3 minutes (healthy)
+vin-day28-minio-init-1: Exited (0) 21 hours ago
+vin-day28-postgres-1: Up 10 hours (healthy)
+vin-day28-postgres-init-1: Exited (0) 21 hours ago
+vin-day28-qdrant-1: Up 3 minutes (healthy)
+vin-day28-vllm-embedding-1: Up About an hour (healthy)
+
+====================================================================================================
+14. Một lượt chat bằng mô hình THẬT, có tính phí. Project riêng an-cp6-live-7c1, volume mới, 29 container, compose.yaml gốc. Không lược
+2026-12-17 09:04:33 +0700
+SKIP_CHAT=0 make test-observability-live
+KIỂM TRA CP6: live
+
+## Một lượt chat bằng mô hình thật
+  ĐẠT  ngân sách của key agent-api còn ít nhất 0.02 USD | chưa có số liệu, key có trần 1 USD
+  ĐẠT  /chat trả lời và có gọi read_crm | HTTP 200, 7.4 giây, ['read_crm']
+  ĐẠT  câu trả lời có đúng hạn mức trong PostgreSQL | 1500000000
+  ĐẠT  không ghi gì vào ERP
+  ĐẠT  có trace agent-chat, mỗi CHAT có một trace litellm-acompletion | sau 0 giây
+  gpt-6-luna: 2604 token vào, 27 token ra, 0.000339 USD
+  ĐẠT  chi phí dưới 0.02 USD | Prometheus 0.000406 USD, Langfuse 0.000339 USD
+  RỚT  chi phí trên Prometheus khớp Langfuse
+  (21.0 giây)
+
+TỔNG KẾT: 6 đạt, 1 rớt, 0 bỏ qua
+  RỚT: chi phí trên Prometheus khớp Langfuse
+make: *** [test-observability-live] Error 1
+SKIP_CHAT=0 make test-observability-live  0.86s user 0.29s system 5% cpu 21.204 total
+exit 2
+
+Nguyên nhân mục rớt: bài test đọc khi Langfuse mới ghi một nửa lượt, gồm một CHAT và một trace LiteLLM, nên thiếu lời gọi thứ hai (0,000066685 USD).
+Đã sửa điều kiện chờ trong tests/cp6/paid.py, rồi kiểm bằng cách đọc lại đúng phiên đó. Không gọi lại mô hình, nên chưa có lượt có phí nào đạt trọn bài test.
+2026-12-17 09:05:16 +0700
+Đọc lại phiên cp6-live-3fb3c10535:mot-luot - không gọi mô hình
+  agent-chat 27b2bf20115675c4023c5e884938cecb 0.000000000 USD
+    agent-chat 0 token vào, 0 token ra, 0.000000000 USD
+    CHAT 0 token vào, 0 token ra, 0.000000000 USD
+    TOOL read_crm 0 token vào, 0 token ra, 0.000000000 USD
+    CHAT 0 token vào, 0 token ra, 0.000000000 USD
+  litellm-acompletion 7816a9953ec74a7cbc8fc6efe5dd9627 0.000338925 USD
+    litellm-acompletion 2604 token vào, 27 token ra, 0.000338925 USD
+  litellm-acompletion 04cbfce61229ab090999bafbd3c9aa93 0.000066685 USD
+    litellm-acompletion 146 token vào, 45 token ra, 0.000066685 USD
+Langfuse 0.000405610 USD, Prometheus 0.000405610 USD, khớp: True
+Trace còn thiếu CHAT cuối thì chờ tiếp: True
+Trace của phiên có mã khách hoặc hạn mức: False
+id ['7816a9953ec74a7cbc8fc6efe5dd9627', '04cbfce61229ab090999bafbd3c9aa93'] ['27b2bf20115675c4023c5e884938cecb']
+usageDetails 7816a995 {'input': 2604, 'output': 27, 'total': 2631, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 0}
+usageDetails 04cbfce6 {'input': 146, 'output': 45, 'total': 2792, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 2601}
+{'__name__': 'litellm_input_tokens_metric_total'} 5351.0
+{'__name__': 'litellm_output_tokens_metric_total'} 72.0
+Token vào của Prometheus 5351 = 2604 + 146 + 2601 token đọc từ cache.
+Ảnh: submission/cp6-grafana-chi-phi-that.png và submission/cp6-langfuse-chi-phi-that.png
+
+Dọn project và khôi phục Docker lần hai. LiteLLM cũ được khởi động bằng cấu hình của f2fecaa rồi trả lại tệp CP6 như ở mục 13.
+2026-12-17 09:07:26 +0700
+Còn lại của project an-cp6-live-7c1: container 0, volume 0, network 0, image 0
+Volume khác: giữ nguyên danh sách
+vin-day28-litellm-1: Up 21 seconds (healthy)
+vin-day28-litellm-init-1: Exited (0) 22 hours ago
+vin-day28-minio-1: Up 21 seconds (healthy)
+vin-day28-minio-init-1: Exited (0) 22 hours ago
+vin-day28-postgres-1: Up 11 hours (healthy)
+vin-day28-postgres-init-1: Exited (0) 22 hours ago
+vin-day28-qdrant-1: Up 21 seconds (healthy)
+vin-day28-vllm-embedding-1: Up 2 hours (healthy)
+
+
+====================================================================================================
+15. Kiểm tra lại ngân sách, chi phí và dashboard sau khi sửa
+17/12/2026, UTC+7. Nhánh observability-cp6, nền f2fecaa, chưa commit. Trích đầu ra liên quan.
+Project cp6check-7f404q với volume mới, seed 28. Dùng bản sao tạm, chuyển cổng host 28103/4/7/8
+sang 29103/4/7/8 trong compose.yaml và scripts/up.py để giữ nguyên hệ vin-day28.
+COMPOSE_FILE=compose.yaml:tests/cp6/compose.simulated.yaml, SKIP_CHAT=1.
+Chỉ mô phỏng nhà cung cấp trong lượt tích hợp. Không gọi mô hình trả phí. Mục 14 vẫn là kết quả lượt có phí trước khi sửa.
+
+09:16:59 make up
+  ✓ policy_documents: 46/46 tài liệu đúng phiên bản trong collection docs (4s)
+  ✓ business_lakehouse: gold_version 0, công bố lúc 2026-12-17T02:18:17.293014+00:00 (7s)
+  ✓ Prometheus đọc được 10/10 target (0s)
+SẴN SÀNG: 30 container sau 75 giây
+
+09:17:58 Thử paid.remaining() khi giả lập thiếu mẫu Prometheus, truy vấn DB thật.
+Thử paid.baseline() bằng viewer, gọi read_crm qua MCP khi chưa có mẫu chi phí.
+ĐẠT  Không có mẫu ngân sách, đọc đúng key agent-api từ PostgreSQL LiteLLM
+Mốc chi phí agent-api qua MCP: 0.0
+
+09:18:21–09:20:58 SKIP_CHAT=1 make test-observability (exit 0)
+TỔNG KẾT: 87 đạt, 0 rớt, 0 bỏ qua
+  ĐẠT  đổi một dòng ở PostgreSQL: Prometheus thấy phiên bản Gold mới và CDC delay | phiên bản 0 lên 1 sau 15 giây, CDC delay 6.8 giây
+  ĐẠT  đã trả lại giá trị cũ và Gold công bố lại
+  ĐẠT  mọi trace đã qua hàng đợi và đọc được từ API Langfuse | 31 trace sau 2 giây
+  ĐẠT  Prometheus đếm đúng số lượt, histogram cũng vậy | tăng 12
+  ĐẠT  panel Target Prometheus | research-agent=1, mcp-knowledge=1, mcp-actions=1, sandbox-runner=1, qdrant=1, mcp-data=1
+  ĐẠT  panel Cảnh báo | AvailabilityLow=0, LatencyHigh=0, PipelineStalled=0, PipelineErrors=0, ScrapeDown=0
+  ĐẠT  panel Availability, 1 giờ | availability=1
+  ĐẠT  panel Số lượt chat, 1 giờ | lượt=12
+  ĐẠT  panel Chi phí LLM | USD=0
+  ĐẠT  panel Phiên bản Gold | phiên bản=2
+  ĐẠT  panel Tuổi lần công bố Gold | tuổi=49.4931
+  ĐẠT  panel CDC delay | trễ=53.285
+  ĐẠT  panel p95: agent so với LiteLLM | agent, một lượt chat=0.95625, LiteLLM, một lời gọi llm=4.25
+  ĐẠT  panel Lượt chat theo kết quả | approval_required=1, done=11, error=0, timeout=0
+  ĐẠT  panel Token vào và ra | vào=15958, ra=1471
+  ĐẠT  panel Chi phí LLM theo virtual key | agent-api=0, mcp-knowledge=0, pipeline=0, research-agent=0
+  ĐẠT  panel Gọi công cụ theo tên, 1 giờ | read_crm=4, run_python=4, read_erp=1, query_gold=1, get_lineage=1, search_documents=1
+  ĐẠT  panel Bị từ chối theo vai trò, 1 giờ | viewer=4, research=0
+  ĐẠT  panel Sandbox theo kết quả, 1 giờ | ok=2, error=2, timeout=0
+  ĐẠT  panel Nhịp bronze | bronze ok=3.03713
+  ĐẠT  panel Bước pipeline lỗi | error=0, failed=0
+  ĐẠT  panel CDC delay theo lần công bố | cdc delay=53.285
+  ĐẠT  ít nhất 12 panel khác nhau có dữ liệu hợp lệ | 18
+TỔNG KẾT: 93 đạt, 0 rớt, 0 bỏ qua
+
+09:19:55–09:20:09 make verify-observability (exit 0)
+Chạy riêng phần verify sau khi nối thêm nhóm 10 unit test vào run.py. Phần tích hợp ở trên không thay đổi.
+  ĐẠT  kiểm tra ngân sách, chi phí và lỗi dashboard | 10 ca
+  ĐẠT  promtool test rules | 21 ca với thời gian giả lập
+  ĐẠT  đúng 10 target, đúng tên, không trùng | agent-api, litellm, mcp-actions, mcp-data, mcp-knowledge, pipeline, prometheus, qdrant, research-agent, sandbox-runner
+  ĐẠT  nhãn Prometheus, dashboard và log không chứa bí mật | 74 nguồn
+TỔNG KẾT: 88 đạt, 0 rớt, 0 bỏ qua
+
+09:21:11 Thử paid.measured() với một lượt chat viewer riêng trên hệ mô phỏng.
+Nạp kịch bản read_crm rồi trả kết quả. Lấy mốc trước khi chat và chờ một lần scrape sau khi nhận phản hồi.
+HTTP 200 ['read_crm']
+Đối chiếu Prometheus và Langfuse trên lượt mô phỏng (0.0, 0) 2.2 giây
+
+.venv/bin/python -B tests/cp6/test_checks.py -v (unit test bằng dữ liệu giả lập)
+test_empty_only_for_idle_chat (__main__.Dashboard.test_empty_only_for_idle_chat) ... ok
+test_grafana_partial_or_failed_response (__main__.Dashboard.test_grafana_partial_or_failed_response) ... ok
+test_http_and_promql_errors_never_skipped (__main__.Dashboard.test_http_and_promql_errors_never_skipped) ... ok
+test_minimum_twelve_distinct_filled_panels (__main__.Dashboard.test_minimum_twelve_distinct_filled_panels) ... ok
+test_database_fallback (__main__.Spending.test_database_fallback) ... ok
+test_explicit_zero_requires_fresh_sample (__main__.Spending.test_explicit_zero_requires_fresh_sample) ... ok
+test_late_cost_and_key_scope (__main__.Spending.test_late_cost_and_key_scope) ... ok
+test_missing_budget_or_baseline_stops_before_chat (__main__.Spending.test_missing_budget_or_baseline_stops_before_chat) ... ok
+test_missing_mismatched_or_reset_counter (__main__.Spending.test_missing_mismatched_or_reset_counter) ... ok
+test_missing_or_incomplete_cost (__main__.Spending.test_missing_or_incomplete_cost) ... ok
+----------------------------------------------------------------------
+Ran 10 tests in 0.020s
+OK
+
+SKIP_CHAT=1 make test-observability-live (kiểm tra chặn cuộc gọi có phí)
+KIỂM TRA CP6: live
+  BỎ QUA Một lượt chat bằng mô hình thật | lượt này gọi mô hình tính phí, chỉ chạy khi đặt SKIP_CHAT=0
+TỔNG KẾT: 0 đạt, 0 rớt, 1 bỏ qua
+  CHƯA KIỂM: Một lượt chat bằng mô hình thật

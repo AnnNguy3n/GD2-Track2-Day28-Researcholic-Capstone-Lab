@@ -7,7 +7,8 @@ import logging
 import os
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from typing import Any
 
 import httpx
 from a2a.client import A2ACardResolver, ClientConfig, create_client
@@ -18,7 +19,7 @@ from day28_common import auth, metrics
 from day28_common.mcp_client import ToolCallError
 from day28_common.money import plain
 
-from . import gateway
+from . import gateway, tracing
 
 log = logging.getLogger("uvicorn.error")
 SANDBOX_URL = os.environ.get("SANDBOX_URL", "http://sandbox-runner:8000")
@@ -30,6 +31,9 @@ WRITE = "create_credit_request"
 
 CALLS = metrics.Counter("day28_agent_tool_calls", "Số lời gọi tool qua agent-api theo kết quả", ["tool", "outcome"], registry=metrics.REGISTRY)
 metrics.setup(auth.TOOL_ROLES)
+for _tool in auth.TOOL_ROLES:  # tạo sẵn giá trị 0, để increase() đếm được cả lời gọi đầu tiên
+    for _outcome in ("ok", "rejected", "error"):
+        CALLS.labels(_tool, _outcome)
 
 # Hai công cụ không nằm sau MCP. Mô tả là hợp đồng với mô hình, cùng kiểu với docstring của các MCP server.
 LOCAL = {
@@ -60,6 +64,7 @@ class Caller:
     thread_key: str = ""
     token: str = field(default="", repr=False)
     trace: str | None = None
+    span: Any = field(default=None, repr=False, compare=False)  # bước đang mở của trace, None ở POST /tools/call
 
 
 def one(arguments, name, shortest, longest):
@@ -128,12 +133,15 @@ async def run(tool, arguments, caller):
         raise ToolCallError("forbidden", f"vai trò {caller.role} không được dùng {tool}")
     outcome, started = "error", time.monotonic()
     try:
-        if tool == "run_python":
-            result = await run_python(arguments, caller)
-        elif tool == "ask_research_agent":
-            result = await ask_research_agent(arguments, caller)
-        else:
-            result = await gateway.call(tool, arguments, caller.token, caller.trace)
+        with tracing.step(caller.span, f"TOOL {tool}", "tool", caller.trace, tracing.arguments(arguments)) as span:
+            caller = replace(caller, trace=span.trace)
+            if tool == "run_python":
+                result = await run_python(arguments, caller)
+            elif tool == "ask_research_agent":
+                result = await ask_research_agent(arguments, caller)
+            else:
+                result = await gateway.call(tool, arguments, caller.token, caller.trace)
+            span.note(**tracing.result(result))
         outcome = "ok"
         return result
     except ToolCallError as error:

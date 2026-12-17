@@ -7,6 +7,7 @@ import datetime
 import json
 import os
 import re
+import secrets
 import uuid
 from typing import Any, NotRequired
 from zoneinfo import ZoneInfo
@@ -21,7 +22,7 @@ from langgraph.types import interrupt
 from day28_common import auth
 from day28_common.mcp_client import ToolCallError, traceparent
 
-from . import intent, tools
+from . import intent, tools, tracing
 from .prompt import PROMPT, RESEND, SUMMARY
 from .tools import WRITE, Caller
 
@@ -133,10 +134,16 @@ class Guard(AgentMiddleware):
         elif "summary" in nudges or used >= MAX_MODEL_CALLS - 1 or len(calls) >= MAX_TOOL_CALLS:
             choice, extra = "none", SUMMARY
         today = datetime.datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date().isoformat()
-        session = {"session_id": caller.thread_key, "trace_user_id": caller.sub, "trace_name": "agent-chat"}
-        response = await handler(request.override(
-            messages=prepared(request.messages), tools=available, tool_choice=choice, system_message=SystemMessage(f"{PROMPT}\n\nHôm nay là {today}.{extra}"),
-            model_settings={"extra_headers": {"traceparent": traceparent(caller.trace)}, "extra_body": {"metadata": session}}))
+        sent, llm_trace = prepared(request.messages), secrets.token_hex(16)
+        given = {"messages": len(sent), "tools": [tool.name for tool in available], "forced": choice, "litellm_trace_id": llm_trace}
+        with tracing.step(caller.span, "CHAT", "generation", caller.trace, given) as span:
+            # LiteLLM tự gửi trace litellm-acompletion có token và chi phí. Hai trace giữ mã của nhau và cùng session_id.
+            session = {"session_id": caller.thread_key, "trace_user_id": caller.sub, "trace_id": llm_trace, "trace_metadata": span.ids}
+            response = await handler(request.override(
+                messages=sent, tools=available, tool_choice=choice, system_message=SystemMessage(f"{PROMPT}\n\nHôm nay là {today}.{extra}"),
+                model_settings={"extra_headers": {"traceparent": traceparent(span.trace)}, "extra_body": {"metadata": session}}))
+            if response.result and isinstance(answer := response.result[-1], AIMessage):
+                span.note(tool_calls=[call["name"] for call in answer.tool_calls], answer_chars=len(answer.text))
 
         if turn and response.result and isinstance(response.result[-1], AIMessage):
             response.result[-1] = include_lineage(turn[0].text, calls, response.result[-1])

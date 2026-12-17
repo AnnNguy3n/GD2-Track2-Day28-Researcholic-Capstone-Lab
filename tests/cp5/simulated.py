@@ -86,8 +86,9 @@ def world():
         # LiteLLM tạm dùng chung config.yaml và database, nên virtual key, danh sách MCP và cách chuyển JWT giống hệt bản chính.
         stack.enter_context(temporary("litellm", "--config", "/app/config.yaml", "--port", "4000", name=names["litellm"], networks=("agents-net", "core-net"), memory="2g", env={
             "LLM_MODEL": "openai/mo-phong", "LLM_API_KEY": KEYLESS, "OPENAI_BASE_URL": f"http://{names['stub']}:9000/v1", "LITELLM_MASTER_KEY": SECRETS["LITELLM_MASTER_KEY"],
+            "OTEL_SDK_DISABLED": "true", "LANGFUSE_HOST": "http://langfuse-web:3000",  # bản tạm không gửi trace, và không bao giờ rơi về cloud.langfuse.com
             "DATABASE_URL": f"postgresql://litellm:{SECRETS['LITELLM_DB_PASSWORD']}@postgres:5432/litellm"},
-            flags=("--read-only=false", "-v", f"{ROOT}/config/litellm/config.yaml:/app/config.yaml:ro")))
+            flags=("--read-only=false", "-v", f"{ROOT}/config/litellm/config.yaml:/app/config.yaml:ro", "-v", f"{ROOT}/config/litellm/redact.py:/app/redact.py:ro")))
         stack.enter_context(temporary("research-agent", name=names["research"], env=shared | {"LITELLM_API_KEY": SECRETS["LITELLM_KEY_RESEARCH_AGENT"]}))
         stack.enter_context(temporary("agent-api", name=names["agent"], networks=("agents-net", "core-net", "sandbox-net"), memory="512m", flags=("-p", "127.0.0.1::8000"), env=shared | database | {
             name: SECRETS[name] for name in ("METRICS_TOKEN", "ANALYST_PASSWORD", "VIEWER_PASSWORD", "SANDBOX_TOKEN")} | {

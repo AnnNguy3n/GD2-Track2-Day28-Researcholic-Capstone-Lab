@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ENV_FILE = ROOT / ".env"
 LLM_ENV_FILE = ROOT / ".llm.env"
 # Mặc định phải trùng với PROFILES trong Makefile.
-PROFILES = os.environ.get("PROFILES", "core data agents").replace(",", " ").split()
+PROFILES = os.environ.get("PROFILES", "core data agents observability").replace(",", " ").split()
 
 # In ngay từng dòng để đọc được tiến độ khi ghi qua pipe.
 sys.stdout.reconfigure(line_buffering=True, encoding="utf-8")
@@ -57,6 +57,7 @@ def compose_env(profiles):
     env["COMPOSE_PROFILES"] = profiles
     # Tính theo PROFILES chứ không theo tham số profiles, nên make status hay make db-init không đổi cấu hình scheduler.
     env["DAY28_DOCS_ENABLED"] = str("agents" in PROFILES).lower()
+    env["DAY28_TRACING_DISABLED"] = str("observability" not in PROFILES).lower()
     return env
 
 
