@@ -30,7 +30,7 @@ REFUSED = re.compile(r"\b(?:đừng|không|khong|chưa|khoan|cấm|hủy|huỷ)\
 REASON = re.compile(r"\bly do\b(?:(?:\s+(?:nang|tang|de nghi|xin|han muc|tin dung|moi)\b)+(?=\s*:|\s+la\b))?(?:\s+(?:la|cu the|nhu sau)\b)*\s*[:\-–]?\s*")
 BECAUSE = re.compile(r"(?<!\w)(?:bởi vì|vì|do|để|nhằm)\s+")
 ENDING = re.compile(r"[;!?\n]|\.(?=\s|$)")
-TAIL = re.compile(r"(?:[\s,.]+(?:nhé|nha|ạ|được không|không|giúp tôi|giúp em|giúp mình|giùm tôi|cảm ơn|cám ơn|thanks))+[\s,.]*$", re.I)
+TAIL = re.compile(r"(?:[\s,.]+(?:nhé|nha|ạ|được không|không|giúp tôi|giúp em|giúp mình|giùm tôi|(?:cảm ơn|cám ơn)(?: (?:bạn|em|anh|chị|nhiều|trước))*|thanks))+[\s,.]*$", re.I)
 EMPTY_REASONS = {"khong co", "khong", "khong ro", "chua co", "chua ro", "n a", "na", "none", "null", "tuy", "tuy ban", "ly do", "bat ky"}
 
 
@@ -100,19 +100,40 @@ def offered(message):
     return explicit(message) and bool(accounts(text) or amounts(text))
 
 
+def split_request(text):
+    """Khi hạn mức đã nêu trước lý do thì phần sau chỉ là lý do, không lấy tiền mua hàng làm hạn mức.
+
+    Nếu trước lý do chưa có số tiền ("lý do mở kho, lên 300 triệu") thì đọc cả câu như thường."""
+    flat = plain(text)
+    mark = REASON.search(flat) or BECAUSE.search(text.lower())
+    head = text[:mark.start()] if mark else ""
+    if totals(head) and explicit(head):
+        tail = text[mark.end():].strip()
+        # Lệnh khác hoặc yêu cầu sửa mức tiền cần được xác nhận lại từ đầu.
+        if (SUBMIT.search(plain(tail)) or RAISE.search(plain(tail))
+                or re.search(r"\b(?:thay doi|doi thanh|sua thanh|dieu chinh|hoac|thay vao do|han muc)\b", plain(tail)) and amounts(tail)):
+            return [], None
+        why = TAIL.sub("", " ".join(tail.split()).rstrip("!?")).strip(" \"'“”.,:;!?-")
+        words = re.sub(r"\W+", " ", plain(why)).strip()
+        if len(words) < 3 or words in EMPTY_REASONS or len(why) > 500 or ACCOUNT.search(plain(why)):
+            why = None
+        return totals(head), why
+    return totals(text), reason(text)
+
+
 def read(message):
     """Trả (yêu cầu đọc được từ tin nhắn, None) hoặc (None, điều còn thiếu)."""
     text = own_words(message)
     if not explicit(message):
         return None, "tin nhắn hiện tại không yêu cầu rõ việc tạo yêu cầu nâng hạn mức"
-    found, money = accounts(text), totals(text)
+    found = accounts(text)
+    money, why = split_request(text)
     if len(found) != 1:
         return None, "cần đúng một mã khách dạng C-<số> trong tin nhắn hiện tại" + (", mỗi yêu cầu chỉ cho một khách" if found else "")
     if len(money) != 1:
         return None, "cần đúng một số tiền là TỔNG hạn mức mới (VND, viết bằng chữ số), không phải phần tăng thêm"
     if not 0 < money[0] <= MAX_VND:
         return None, f"tổng hạn mức mới phải lớn hơn 0 và không quá {MAX_VND:,} VND".replace(",", ".")
-    why = reason(text)
     if not why:
         return None, "cần nêu lý do cụ thể"
     return {"account_id": found[0], "requested_vnd": money[0], "reason": why}, None

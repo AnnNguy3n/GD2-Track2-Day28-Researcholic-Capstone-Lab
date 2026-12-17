@@ -105,6 +105,30 @@ def reply(call, content, **extra):
 PROVENANCE = re.compile(r"\b(?:phien ban|(?:gold_)?version|lineage|nguon|xuat xu|tu dau|tu bang nao|tu he thong nao)\b")
 
 
+def complete_crm_region(turn, answer):
+    """Bổ sung vùng còn thiếu khi lượt này chỉ tra hạn mức hoặc hồ sơ của một khách."""
+    if answer.tool_calls or not answer.text.strip() or not re.search(r"\b(?:han muc|ho so)\b", intent.plain(turn[0].text)):
+        return answer
+    results = [m for m in turn if isinstance(m, ToolMessage)]
+    if len(results) != 1 or results[0].name != "read_crm" or results[0].status != "success":
+        return answer
+    try:
+        data = json.loads(results[0].text)
+    except ValueError:
+        return answer  # Kết quả bị cắt hoặc có cảnh báo.
+    if not isinstance(data, dict) or data.get("source") != "crm.accounts" or data.get("total") != 1:
+        return answer
+    rows = data.get("rows")
+    if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
+        return answer
+    account, region = rows[0].get("id"), rows[0].get("region")
+    if not account or intent.accounts(turn[0].text) != [account] or intent.accounts(answer.text) not in ([], [account]):
+        return answer
+    if not isinstance(region, str) or not region.strip() or region.casefold() in answer.text.casefold():
+        return answer
+    return answer.model_copy(update={"content": f"{answer.text.rstrip()}\n\nVùng theo CRM của {account}: {region}."})
+
+
 def include_lineage(message, previous, answer):
     """Bổ sung truy vấn nguồn cùng lượt đọc Gold qua luồng tool thông thường."""
     names = {c["name"] for c in answer.tool_calls}
@@ -146,7 +170,8 @@ class Guard(AgentMiddleware):
                 span.note(tool_calls=[call["name"] for call in answer.tool_calls], answer_chars=len(answer.text))
 
         if turn and response.result and isinstance(response.result[-1], AIMessage):
-            response.result[-1] = include_lineage(turn[0].text, calls, response.result[-1])
+            answer = include_lineage(turn[0].text, calls, response.result[-1])
+            response.result[-1] = complete_crm_region(turn, answer)
         return response
 
     @hook_config(can_jump_to=["model"])

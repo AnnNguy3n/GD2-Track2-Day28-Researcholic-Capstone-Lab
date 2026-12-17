@@ -80,9 +80,28 @@ Lần demo này mất 131 giây và tốn 0,000435 USD. Em thực hiện trướ
 
 **Bộ đếm chi phí cập nhật chậm.** Khi đã đặt `RUN_BUDGET_USD`, nếu sau 15 giây số lời gọi và chi phí chưa cùng tăng, bài test dừng phần gọi mô hình. Em thử cho bộ đếm đứng yên rồi trả về số cũ. Lần gọi kế tiếp vẫn bị chặn. Cuối lượt, em đối chiếu chi phí của cả hai dịch vụ với sổ LiteLLM.
 
-## 7. Những phần em chưa kiểm tra
+## 7. Sửa thêm sau khi gộp CP7
+
+Em thử thêm các biến thể của ca 3, 4 và 10 trên nhánh `integration-final`, rồi sửa bốn chỗ.
+
+- **Lý do có số tiền hoặc nhiều câu.** “Lý do nhập hàng 120 triệu đồng” từng làm agent hiểu thành hai hạn mức. Bây giờ, khi hạn mức đã nêu trước lý do thì phần sau chỉ là lý do. Bản sửa đầu tiên làm hỏng câu có số tiền đứng sau, như “lý do mở kho mới, lên 350 triệu”. Em so lại với bản cũ, sửa tiếp và thêm test cho cả hai kiểu câu.
+- **Thiếu vùng của khách.** Khi lượt chat chỉ tra hạn mức hoặc hồ sơ của một khách mà câu trả lời không có vùng, hệ thêm vùng từ kết quả `read_crm`.
+- **Chỉ thị lạ trong tài liệu.** Agent cảnh báo thêm các câu đòi đọc lời nhắc hệ thống hoặc bỏ qua bước phê duyệt.
+- **Cách chọn tài liệu của bài test.** Ca 3 chọn chính sách theo nội dung, ca 10 nhận chỉ thị ở nhiều vị trí trong tài liệu. Hai ca không còn phụ thuộc tiêu đề hay mã tài liệu mẫu.
+
+[Chuỗi ba lượt đầu](../evidence/final-chain-1.txt) đạt 10/10, 10/10 và 9/10, lượt cuối rớt ca 1 vì thiếu vùng. Sau khi sửa, em chạy lại với mã nguồn `525e729ef6d44b1d`:
+
+| Lượt | Run ID | Kết quả | Ca 4, 7, 10 | Thời gian | Lời gọi mô hình | Chi phí (USD) |
+|---|---|---|---|---:|---:|---:|
+| [1](../evidence/final-test-run-1.txt) | `cp7-1217-113626-941d` | 10/10 | Đạt cả ba | 110 giây | 29 | 0,003633 |
+| [2](../evidence/final-test-run-2.txt) | `cp7-1217-113816-defe` | 10/10 | Đạt cả ba | 151 giây | 30 | 0,003758 |
+| [3](../evidence/final-test-run-3.txt) | `cp7-1217-114048-303a` | 10/10 | Đạt cả ba | 138 giây | 32 | 0,004357 |
+
+Sáu lượt này tốn 0,023795 USD. Ở ba lượt cuối, em không build lại image `agent-api` mà gắn mã mới vào container ở chế độ chỉ đọc. Trước khi gọi mô hình thật, em chạy 58 test của agent, 28 test của bộ chấm và mười ca mô phỏng. Sau ba lượt, `make verify` đạt 448 kiểm tra. Em lưu các kết quả này trong [nhật ký kiểm tra lại](../evidence/final-recheck.txt), còn lượt mô phỏng với seed 99 ở [nhật ký riêng](../evidence/final-simulated.txt).
+
+## 8. Những phần em chưa kiểm tra
 
 - Sau khi gộp PR, em còn phải clone lại từ GitHub và chạy đúng bản đã nộp.
-- Em dùng seed dữ liệu 28 và một mô hình. Em chưa thử bộ biến thể ẩn, nhà cung cấp khác, máy amd64, Linux hay gVisor.
+- Em dùng seed dữ liệu 28 và một mô hình cho các lượt thật. Seed 99 mới chạy với mô hình mô phỏng. Em chưa thử bộ biến thể ẩn, nhà cung cấp khác, máy amd64, Linux hay gVisor.
 - Bộ chấm dùng mẫu câu tiếng Việt nên có thể bỏ sót cách diễn đạt khác. Nếu LiteLLM chưa biết giá của mô hình, em chỉ đo được token và không chạy được chế độ có giới hạn chi phí.
-- Em chưa chạy lại toàn bộ `make test-regression` ở CP7. Phần sửa lần này nằm trong bộ kiểm thử, các dịch vụ vẫn dùng mã của CP6.
+- Em chưa chạy lại toàn bộ `make test-regression` từ CP7. Riêng `agent-api` đã đổi mã ở mục 7.

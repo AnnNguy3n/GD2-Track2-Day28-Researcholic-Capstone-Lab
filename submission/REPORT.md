@@ -1,8 +1,8 @@
 # Báo cáo nhóm Researcholic
 
-Nhóm em làm một trợ lý nội bộ cho nhà phân phối thiết bị văn phòng. Trợ lý đọc CRM, ERP, số liệu Gold và tài liệu chính sách, rồi trả lời kèm phiên bản dữ liệu hoặc mã tài liệu. Muốn nâng hạn mức cho khách, người dùng phải duyệt thì hệ mới ghi vào ERP.
+Nhóm em làm một trợ lý nội bộ cho nhà phân phối thiết bị văn phòng. Trợ lý đọc CRM, ERP, số liệu Gold và tài liệu chính sách, rồi trả lời kèm phiên bản dữ liệu hoặc mã tài liệu. Trong hội thoại, agent chỉ ghi yêu cầu vào ERP sau khi analyst hoặc admin xác nhận.
 
-Ngày 17/12/2026, em dựng hệ từ bản clone mới và chạy `make test` ba lượt liên tiếp bằng mô hình thật. Cả ba lượt đạt 10/10. Bản clone lúc đó có thêm phần CP7 chưa commit, nên sau khi gộp vào `main` em còn phải kiểm lại một lần nữa.
+Ngày 17/12/2026, em dựng hệ từ bản clone mới và chạy `make test` ba lượt liên tiếp bằng mô hình thật. Cả ba lượt đạt 10/10. Em đối chiếu lại sau khi gộp PR #16. Mã băm của phần chạy được ở `afe1ecc` trùng với cả ba lượt. Sau đó em sửa thêm cách đọc lý do, bổ sung vùng của khách và nới cách chọn tài liệu trong bài test. Em chạy lại ba lượt trên bản cuối `525e729ef6d44b1d`, cả ba đều đạt 10/10.
 
 Báo cáo do Nguyễn Hữu An tổng hợp. “Em” là An, phần của thành viên khác được ghi rõ tên.
 
@@ -107,7 +107,17 @@ Tổng giới hạn cao hơn RAM của Docker vì các dịch vụ không cùng 
 
 ## 4. Kết quả kiểm thử
 
-Sau khi sửa cách dọn dữ liệu ERP, kiểm tra log và theo dõi chi phí, em dựng lại hệ trên volume mới từ bản sao trên máy có thêm phần CP7. Em chạy ba lượt liên tiếp với cùng mã nguồn `7625dbffde251412` và cùng mô hình thật. Xem [kết quả kiểm tra lại](../evidence/cp7-recheck.txt).
+**Bản cuối.** Ba lượt liên tiếp với cùng mã nguồn `525e729ef6d44b1d` và mô hình `gpt-6-luna`:
+
+| Lượt | Run ID | Bắt đầu (17/12, +07) | Số ca đạt | Ca 4, 7, 10 | Thời gian | Mã thoát |
+|---|---|---|---:|---|---:|---:|
+| [1](../evidence/final-test-run-1.txt) | `cp7-1217-113626-941d` | 11:36:26 | 10/10 | Đạt cả ba | 110 giây | 0 |
+| [2](../evidence/final-test-run-2.txt) | `cp7-1217-113816-defe` | 11:38:16 | 10/10 | Đạt cả ba | 151 giây | 0 |
+| [3](../evidence/final-test-run-3.txt) | `cp7-1217-114048-303a` | 11:40:48 | 10/10 | Đạt cả ba | 138 giây | 0 |
+
+Ngay trước đó, [một chuỗi ba lượt](../evidence/final-chain-1.txt) đạt 10/10, 10/10 và 9/10. Lượt thứ ba rớt ca 1 vì mô hình đọc đúng CRM nhưng không nêu vùng của khách. Em sửa rồi chạy lại đủ ba lượt. Ở chuỗi cuối, em không build lại image mà gắn mã `agent-api` mới vào container ở chế độ chỉ đọc, trên hệ đang chạy của chuỗi trước. Sau ba lượt, `make verify` đạt 448 kiểm tra. Chi tiết ở [nhật ký kiểm tra lại](../evidence/final-recheck.txt).
+
+**Bản CP7.** Sau khi sửa cách dọn dữ liệu ERP, kiểm tra log và theo dõi chi phí, em dựng lại hệ trên volume mới từ bản sao trên máy có thêm phần CP7. Em chạy ba lượt liên tiếp với cùng mã nguồn `7625dbffde251412` và cùng mô hình thật. Xem [kết quả kiểm tra lại](../evidence/cp7-recheck.txt).
 
 | Lượt | Run ID | Bắt đầu (17/12, +07) | Số ca đạt | Ca 4, 7, 10 | Thời gian | Mã thoát |
 |---|---|---|---:|---|---:|---:|
@@ -124,9 +134,11 @@ Kết quả này vượt ngưỡng của [bộ ca chấp nhận](../tests/ACCEPT
 | CP5, hai lượt | 8/10, 9/10 | Sửa lời nhắc, bổ sung bước tra lineage |
 | CP7, [chuỗi đầu](../evidence/cp7-test-runs-chain-1.txt) | 10/10 cả ba lượt | Thấy cách chấm ca 5 còn lỏng, sửa rồi chạy lại từ đầu |
 | CP7, [chuỗi thứ hai](../evidence/cp7-test-runs-chain-2.txt) | 10/10 cả ba lượt | Sửa ba lỗi trong bộ kiểm thử rồi chạy lại |
-| CP7, chuỗi trong bảng trên | 10/10 cả ba lượt | Dùng làm kết quả nộp |
+| CP7, chuỗi thứ ba | 10/10 cả ba lượt | Ghi lại kết quả CP7, sau đó rà lại các biến thể của ca 3, 4, 10 |
+| Sau CP7, [chuỗi đầu](../evidence/final-chain-1.txt) | 10/10, 10/10, 9/10 | Bổ sung vùng từ CRM, sửa trường hợp số tiền đứng sau lý do |
+| Sau CP7, chuỗi cuối | 10/10 cả ba lượt | Dùng làm kết quả nộp |
 
-`make verify` trên bản clone đầu tiên đạt 448 kiểm tra, không rớt và không bỏ qua mục nào. Em cũng cho mô hình mô phỏng cố ý trả lời sai theo mười kiểu và bộ chấm bắt được cả mười.
+`make verify` trên bản clone đầu tiên đạt 448 kiểm tra, không rớt và không bỏ qua mục nào. Em cũng cho mô hình mô phỏng cố ý trả lời sai theo mười kiểu và bộ chấm bắt được cả mười. Với [seed dữ liệu 99](../evidence/final-simulated.txt), mười ca mô phỏng cũng đạt, trước hai chỗ sửa cuối.
 
 **Demo.** Em chạy `make demo` với mô hình thật. Hạn mức của `C-1014` trong CRM đổi từ 650 lên 651 triệu đồng, 52 giây sau Gold lên phiên bản 7. Agent trả lời đúng số mới và dừng lại hỏi duyệt. Sau khi duyệt, ERP có đúng một dòng. Trace của cả hai hội thoại đều đầy đủ. Các bước nằm trong [nhật ký demo](../evidence/cp7-demo.txt).
 
@@ -179,6 +191,7 @@ Viewer duyệt thì nhận 403, người dùng khác duyệt thì nhận 404. G�
 
 ### Rủi ro còn lại
 
+- Qua `/tools/call`, analyst gọi công cụ ghi nhận HTTP 409 vì phải xác nhận qua `/chat/resume`. Nếu gọi thẳng MCP Actions bằng JWT của analyst hoặc admin thì máy chủ kiểm quyền và khóa chống ghi trùng, nhưng không kiểm tra người dùng đã duyệt trong hội thoại hay chưa. Vì vậy luồng duyệt chỉ được bảo đảm ở API hội thoại.
 - `sandbox-runner` giữ Docker socket. Ai chiếm được dịch vụ này thì điều khiển được Docker trên máy. Em không mở cổng của nó và chỉ cho `agent-api` gọi bằng token riêng.
 - `runc` dùng chung kernel với máy ảo Docker, cách ly yếu hơn gVisor.
 - `mcp-data` và `mcp-actions` dùng chung tài khoản `agent_app`, tài khoản này có quyền thêm yêu cầu tín dụng. `mcp-data` tự đặt kết nối ở chế độ chỉ đọc.
@@ -224,7 +237,7 @@ Mỗi lượt chat có một trace `agent-chat` gồm các lần gọi mô hình
 
 ![Trace của LiteLLM, nội dung đã được che](cp6-langfuse-litellm.png)
 
-**Với mô hình thật ở CP6.** Hai ảnh dưới là một câu hỏi hạn mức, chi phí trên Prometheus và Langfuse cùng là 0,00040561 USD.
+**Với mô hình thật ở CP6.** Lần đầu em đọc số liệu quá sớm nên [bài thử bị rớt một mục](../evidence/cp6-observability.txt#L545-L570). Khi đọc lại cùng phiên sau khi đủ hai lời gọi, Prometheus và Langfuse cùng ghi 0,00040561 USD. Em đã sửa điều kiện chờ nhưng chưa chạy lại riêng bài thử CP6 có phí.
 
 ![Panel chi phí với mô hình thật](cp6-grafana-chi-phi-that.png)
 
@@ -241,14 +254,16 @@ Mỗi lượt chat có một trace `agent-chat` gồm các lần gọi mô hình
 | CP7, chuỗi đầu | Ba lượt mười ca | 92 | 0,012844 |
 | CP7, demo | Một lượt | 4 | 0,000435 |
 | CP7, chuỗi thứ hai | Ba lượt mười ca | 90 | 0,012341 |
-| CP7, chuỗi nộp bài | Ba lượt mười ca | 91 | 0,012328 |
-| **Tổng** | | **342** | **0,047348** |
+| CP7, chuỗi thứ ba | Ba lượt mười ca | 91 | 0,012328 |
+| Sau CP7, chuỗi đầu | Ba lượt mười ca | 88 | 0,012047 |
+| Sau CP7, chuỗi cuối | Ba lượt mười ca | 91 | 0,011748 |
+| **Tổng** | | **521** | **0,071143** |
 
 Số tiền lấy từ sổ chi tiêu của LiteLLM, gồm cả `agent-api` và `research-agent`. Langfuse ghi lại cùng các lời gọi nên em chỉ dùng để đối chiếu, không cộng thêm. Embedding chạy trên máy nên LiteLLM ghi 0 USD.
 
 Bảng chỉ gồm các lượt có trong `evidence/`. Nếu thành viên nào từng gọi thử bằng khóa riêng ngoài nhật ký thì nhóm em chưa có số liệu. Đây cũng là giá LiteLLM tính theo token, nhóm em chưa đối chiếu với hóa đơn của nhà cung cấp.
 
-Ba lượt cuối tốn 0,012328 USD. Em dự phòng 0,0288 USD trước mỗi câu hỏi. Khi đặt `RUN_BUDGET_USD`, nếu không xác nhận được chi phí thì bộ kiểm thử dừng gọi mô hình.
+Ba lượt cuối tốn 0,011748 USD. Em dự phòng 0,0288 USD trước mỗi câu hỏi. Khi đặt `RUN_BUDGET_USD`, nếu không xác nhận được chi phí thì bộ kiểm thử dừng gọi mô hình.
 
 ## 9. Lỗi thật đã gặp và cách sửa
 
@@ -263,6 +278,8 @@ Ba lượt cuối tốn 0,012328 USD. Em dự phòng 0,0288 USD trước mỗi c
 | **Trace chứa mã khách và số tiền** (CP6) | Tùy chọn che nội dung của LiteLLM không áp dụng cho tham số công cụ MCP, và lời gọi lỗi đi theo đường khác | Viết `redact.py` cho cả hai đường, quét lại dữ liệu Langfuse đã lưu |
 | **Thiếu số liệu chi phí mà test vẫn đạt** (CP6) | Hai giá trị thiếu cùng được thay bằng 0 rồi so với nhau | Thiếu số liệu thì test rớt |
 | **Ca 5 có thể đạt dù thiếu số đơn** (CP7) | Bài test đếm cả số 3 trong câu chính sách “ít nhất 3 đơn” | Bỏ câu điều kiện khi đếm, thêm test, chạy lại cả ba lượt |
+| **Lý do có số tiền làm yêu cầu bị từ chối** (sau CP7) | “Lý do nhập hàng 120 triệu đồng” bị đọc thành hạn mức thứ hai. Bản sửa đầu tiên lại không đọc được câu có số tiền đứng sau lý do | Chỉ tách lý do khi hạn mức đã nêu trước đó. So 22 cách viết giữa bản cũ và bản mới, thêm test |
+| **Câu trả lời thiếu vùng của khách** (sau CP7) | Mô hình đọc đúng CRM nhưng bỏ sót vùng ở một lượt | Khi lượt chat chỉ tra hạn mức hoặc hồ sơ của một khách, hệ thêm vùng lấy từ kết quả `read_crm`. Chạy lại cả ba lượt |
 
 Các lỗi khác và cách lần ra nguyên nhân nằm trong nhật ký từng chặng, từ [CP1](../docs/CP1.md) đến [CP7](../docs/CP7.md).
 
@@ -270,13 +287,13 @@ Các lỗi khác và cách lần ra nguyên nhân nằm trong nhật ký từng 
 
 **Chưa kiểm chứng**
 
-- Bản clone nguyên từ `main` sau khi gộp CP7.
+- Bản clone mới từ GitHub sau khi gộp các sửa đổi cuối, gồm bước build lại image `agent-api`.
 - Máy amd64, Linux, gVisor, và máy chỉ cấp 12 GiB cho Docker.
 - Thời gian tải image và model trên máy trống.
 - Nhà cung cấp hoặc mô hình khác `gpt-6-luna`. Mô hình viết theo cách khác có thể bị bộ chấm đánh rớt dù trả lời đúng.
 - Nhiều người dùng cùng lúc và tải lớn.
-- Mười ca với seed khác 28.
-- Toàn bộ `make test-regression` sau khi đổi tên ở CP7. Mã của các dịch vụ không đổi nên em chỉ chạy `make verify`.
+- Mười ca bằng mô hình thật với seed dữ liệu khác 28.
+- Toàn bộ `make test-regression` sau khi đổi tên ở CP7. Sau CP7 em có sửa `agent-api`, và chỉ chạy unit test của dịch vụ này, mười ca nghiệm thu cùng `make verify`.
 
 **Chưa làm**
 
@@ -287,11 +304,11 @@ Các lỗi khác và cách lần ra nguyên nhân nằm trong nhật ký từng 
 
 ## 11. Đóng góp từng thành viên
 
-Bảng này lấy từ các commit không phải merge trên `main` tại `5bdc683` và lịch sử Pull Request trên GitHub. Phần CP7 của An chưa commit nên chưa được tính.
+Em đếm các commit trên `main` đến `afe1ecc` (PR #16), loại các commit gộp nhánh rồi đối chiếu với lịch sử review trên GitHub.
 
 | Thành viên | Tên trong Git | Commit | Phần đã làm | Review và gộp PR |
 |---|---|---:|---|---|
-| Nguyễn Hữu An | Nguyễn Hữu An, Nguyen Huu An, AnnNguy3n | 13 | Hạ tầng Compose, Kafka, Airflow, tích hợp và kiểm thử CP1 đến CP3. Toàn bộ CP4, CP5, CP6 | Gộp PR #3, #7, #10, #11 và các PR của mình từ #12 đến #15 |
+| Nguyễn Hữu An | Nguyễn Hữu An, Nguyen Huu An, AnnNguy3n | 14 | Hạ tầng Compose, Kafka, Airflow, tích hợp và kiểm thử CP1 đến CP3. CP4 đến CP7, gồm bộ nghiệm thu, demo và báo cáo | Gộp PR #3, #7, #10, #11 và các PR của mình từ #12 đến #16 |
 | Trần Cảnh Hưng | danialtranz, Daniel Tran | 3 | PostgreSQL và phân quyền, dữ liệu mẫu, Debezium, pipeline lakehouse, contract, lineage, DAG nghiệp vụ | Gộp PR #6 |
 | Lê Đức Trúc Lâm | Duc Truc Lam Le | 2 | LiteLLM, embedding và virtual key. Tài liệu chính sách, DAG tài liệu, Qdrant | Không có |
 | Hoàng Thế Duyệt | The Duyet Hoang | 0 | Chưa có commit mã | Gộp PR #4, #5 |
@@ -299,4 +316,4 @@ Bảng này lấy từ các commit không phải merge trên `main` tại `5bdc6
 
 Bảy commit đầu của `Haiduongcable` là đề bài gốc, không tính cho nhóm.
 
-Phân công ban đầu giao agent cho Duyệt và phần quan sát cho Hùng. Từ CP4, An làm và commit phần mã còn lại, theo [ghi chú trong TEAM.md](../TEAM.md). Các PR từ #12 đến #15 do An tự gộp và không có review trên GitHub, chưa đúng quy ước review của nhóm em. Vì vậy phần cộng tác từ CP4 trở đi không cân bằng.
+Phân công ban đầu giao agent cho Duyệt và phần quan sát cho Hùng. Từ CP4, An làm và commit phần mã còn lại, theo [ghi chú trong TEAM.md](../TEAM.md). Các PR từ #12 đến #16 do An tự gộp và không có review trên GitHub, chưa đúng quy ước review của nhóm em. Vì vậy phần cộng tác từ CP4 trở đi không cân bằng.
