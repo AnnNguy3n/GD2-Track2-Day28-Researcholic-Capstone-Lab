@@ -1,0 +1,61 @@
+2026-12-17 10:44:17 +0700
+integration-cp7 · git HEAD + mã băm nguồn theo tests/acceptance/world.py
+('5bdc683', '7625dbffde251412')
+$ make test-checks
+..........................
+----------------------------------------------------------------------
+Ran 26 tests in 0.181s
+
+OK
+exit=0
+$ .venv/bin/python -B tests/acceptance/test_acceptance.py -v Safeguards
+test_budget_must_be_finite (__main__.Safeguards.test_budget_must_be_finite) ... ok
+test_concurrent_row_does_not_belong_to_test (__main__.Safeguards.test_concurrent_row_does_not_belong_to_test) ... ok
+test_log_errors_are_not_clean (__main__.Safeguards.test_log_errors_are_not_clean) ... ok
+test_meter_timeout_blocks_next_call (__main__.Safeguards.test_meter_timeout_blocks_next_call) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK
+exit=0
+Project cp7-fix-1042 · clone local 5bdc683 + CP7, volume mới, cache model, make up trước khi đồng bộ bản sửa tests/acceptance
+[1/6] .env: sinh mới 36 biến
+[2/6] Dữ liệu mẫu: tệp của seed 28 (mặc định), chỉ nạp khi database còn trống
+[3/6] Model embedding: đã đủ 10 tệp, không tải lại
+[4/6] Khởi động 29 container, profile: core data agents observability
+[5/6] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ agent-api: healthy (44s)
+  ✓ airflow-init: exited, mã thoát 0 (44s)
+  ✓ clickhouse: healthy (44s)
+  ✓ connect: healthy (44s)
+  ✓ grafana: healthy (44s)
+  ✓ kafka: healthy (44s)
+  ✓ langfuse-web: healthy (44s)
+  ✓ langfuse-worker: healthy (44s)
+  ✓ litellm: healthy (44s)
+  ✓ litellm-init: exited, mã thoát 0 (44s)
+  ✓ mcp-actions: healthy (44s)
+  ✓ mcp-data: healthy (44s)
+  ✓ mcp-knowledge: healthy (44s)
+  ✓ minio: healthy (44s)
+  ✓ minio-init: exited, mã thoát 0 (44s)
+  ✓ pipeline: healthy (44s)
+  ✓ postgres: healthy (44s)
+  ✓ postgres-init: exited, mã thoát 0 (44s)
+  ✓ prometheus: healthy (44s)
+  ✓ qdrant: healthy (44s)
+  ✓ redis: healthy (44s)
+  ✓ register-cdc: exited, mã thoát 0 (44s)
+  ✓ research-agent: healthy (44s)
+  ✓ sandbox-image: exited, mã thoát 0 (44s)
+  ✓ sandbox-runner: healthy (44s)
+  ✓ seed-load: exited, mã thoát 0 (44s)
+  ✓ vllm-embedding: healthy (53s)
+  ✓ airflow: healthy (63s)
+  ✓ scheduler: healthy (65s)
+[6/6] Chờ Airflow chạy DAG (tối đa 300 giây)
+  ✓ business_lakehouse: gold_version 0, công bố lúc 2026-12-17T03:43:39.138898+00:00 (3s)
+  ✓ policy_documents: 46/46 tài liệu đúng phiên bản trong collection docs (3s)
+  ✓ Prometheus đọc được 10/10 target (0s)
+SẴN SÀNG: 29 container sau 69 giây

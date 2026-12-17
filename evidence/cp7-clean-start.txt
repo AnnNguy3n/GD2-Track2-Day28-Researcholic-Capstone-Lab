@@ -1,0 +1,916 @@
+CP7: dựng từ clone sạch có áp thay đổi chưa commit
+
+Nguồn      : git clone ẩn danh https://github.com/AnnNguy3n/GD2-Track2-Day28-Researcholic-Capstone-Lab.git lúc 2026-12-17 09:53:53 +0700
+SHA nền    : 5bdc68313d06b53ca286146e471e9fe05b5f5e72, trùng main trên GitHub
+Bản vá     : Makefile sửa, tests/acceptance/ mới. SHA-256 của git diff a557c06094242dc5. Đã so quyền và SHA-256 của 259 file với thư mục làm việc: khớp
+Không chép  : .git, .env, .venv, .work, volume. Dùng lại: model embedding đã tải (make up kiểm SHA-256 từng tệp), image và lớp build Docker có sẵn trên máy
+Khóa mô hình: .llm.env riêng, quyền 600, không in nội dung
+Máy        : Apple M1 Max, 64 GiB RAM, macOS 15.8.4
+Docker     : 29.10.1, 10 CPU, 16745758720 byte RAM, linux/aarch64
+Python     : Python 3.12.16, chỉ dùng thư viện chuẩn
+Project    : cp7-nghiem-thu, cổng mặc định, volume có sẵn mang tên này: 0
+
+====================================================================================================
+Thời điểm : 2026-12-17 09:54:31 +0700
+Mã nguồn  : main @ 5bdc683 (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile; ?? tests/acceptance/)
+Lệnh      : make up
+----------------------------------------------------------------------------------------------------
+[1/6] .env: sinh mới 36 biến
+[2/6] Dữ liệu mẫu: tệp của seed 28 (mặc định), chỉ nạp khi database còn trống
+[3/6] Model embedding: đã đủ 10 tệp, không tải lại
+[4/6] Khởi động 29 container, profile: core data agents observability
+[5/6] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ airflow-init: exited, mã thoát 0 (46s)
+  ✓ clickhouse: healthy (46s)
+  ✓ connect: healthy (46s)
+  ✓ grafana: healthy (46s)
+  ✓ kafka: healthy (46s)
+  ✓ langfuse-web: healthy (46s)
+  ✓ langfuse-worker: healthy (46s)
+  ✓ litellm: healthy (46s)
+  ✓ litellm-init: exited, mã thoát 0 (46s)
+  ✓ mcp-actions: healthy (46s)
+  ✓ mcp-data: healthy (46s)
+  ✓ mcp-knowledge: healthy (46s)
+  ✓ minio: healthy (46s)
+  ✓ minio-init: exited, mã thoát 0 (46s)
+  ✓ pipeline: healthy (46s)
+  ✓ postgres: healthy (46s)
+  ✓ postgres-init: exited, mã thoát 0 (46s)
+  ✓ prometheus: healthy (46s)
+  ✓ qdrant: healthy (46s)
+  ✓ redis: healthy (46s)
+  ✓ register-cdc: exited, mã thoát 0 (46s)
+  ✓ research-agent: healthy (46s)
+  ✓ sandbox-image: exited, mã thoát 0 (46s)
+  ✓ sandbox-runner: healthy (46s)
+  ✓ seed-load: exited, mã thoát 0 (46s)
+  ✓ agent-api: healthy (48s)
+  ✓ vllm-embedding: healthy (53s)
+  ✓ airflow: healthy (63s)
+  ✓ scheduler: healthy (68s)
+[6/6] Chờ Airflow chạy DAG (tối đa 300 giây)
+  ✓ business_lakehouse: gold_version 0, công bố lúc 2026-12-17T02:55:44.852816+00:00 (3s)
+  ✓ policy_documents: 46/46 tài liệu đúng phiên bản trong collection docs (3s)
+  ✓ Prometheus đọc được 10/10 target (0s)
+SẴN SÀNG: 29 container sau 71 giây
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 74.4 giây
+
+====================================================================================================
+Thời điểm : 2026-12-17 09:55:59 +0700
+Mã nguồn  : main @ 5bdc683 (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile; ?? tests/acceptance/)
+Lệnh      : make test-snapshot
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP2: first
+
+## Dữ liệu vừa nạp
+  ĐẠT  crm.accounts khớp từng giá trị với bộ sinh | 200 dòng
+  ĐẠT  erp.orders khớp từng giá trị với bộ sinh | 2000 dòng
+  ĐẠT  erp.credit_requests khớp từng giá trị với bộ sinh | 300 dòng
+
+## Snapshot lần đầu
+  ĐẠT  vin.crm.accounts: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 200 dòng, Kafka {'r': 200}
+  ĐẠT  vin.crm.accounts: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.crm.accounts: đúng bảng nguồn | {('capstone', 'crm.accounts')}
+  ĐẠT  vin.crm.accounts: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  vin.erp.orders: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 2000 dòng, Kafka {'r': 2000}
+  ĐẠT  vin.erp.orders: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.erp.orders: đúng bảng nguồn | {('capstone', 'erp.orders')}
+  ĐẠT  vin.erp.orders: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  vin.erp.credit_requests: chỉ có op=r, số sự kiện bằng số dòng SQL | SQL 300 dòng, Kafka {'r': 300}
+  ĐẠT  vin.erp.credit_requests: không thiếu, không thừa, không trùng khóa | thiếu 0, thừa 0, trùng 0
+  ĐẠT  vin.erp.credit_requests: đúng bảng nguồn | {('capstone', 'erp.credit_requests')}
+  ĐẠT  vin.erp.credit_requests: mọi cột trong after bằng PostgreSQL | 0 dòng lệch
+  ĐẠT  việc đọc không tạo consumer group nào | 0 group
+
+TỔNG KẾT: 16 đạt, 0 rớt, 0 bỏ qua
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 18.8 giây
+
+====================================================================================================
+Thời điểm : 2026-12-17 09:56:18 +0700
+Mã nguồn  : main @ 5bdc683 (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile; ?? tests/acceptance/)
+Lệnh      : /opt/miniconda3/envs/main/bin/python /private/tmp/claude-501/s/074022616505/scratchpad/inspect_stack.py
+----------------------------------------------------------------------------------------------------
+22 container thường trực, 7 tác vụ khởi tạo
+  agent-api          trần   512 MiB  cp7-nghiem-thu-agent-api                                   127.0.0.1:28101
+  airflow            trần  1843 MiB  apache/airflow:2.11.1-python3.11                           127.0.0.1:28102
+  clickhouse         trần  3072 MiB  clickhouse/clickhouse-server:25.8.33.6-alpine              không mở cổng
+  connect            trần  1331 MiB  quay.io/debezium/connect:3.2.0.Final                       127.0.0.1:28115
+  grafana            trần   512 MiB  grafana/grafana:12.1.1                                     127.0.0.1:28105
+  kafka              trần  1229 MiB  apache/kafka:3.9.1                                         không mở cổng
+  langfuse-web       trần  3072 MiB  langfuse/langfuse:3.227.1                                  127.0.0.1:28109
+  langfuse-worker    trần  1536 MiB  langfuse/langfuse-worker:3.227.1                           không mở cổng
+  litellm            trần  2048 MiB  ghcr.io/berriai/litellm:v1.111.0                           127.0.0.1:28108
+  mcp-actions        trần   384 MiB  cp7-nghiem-thu-mcp-actions                                 127.0.0.1:28114
+  mcp-data           trần   384 MiB  cp7-nghiem-thu-mcp-data                                    127.0.0.1:28112
+  mcp-knowledge      trần   384 MiB  cp7-nghiem-thu-mcp-knowledge                               127.0.0.1:28113
+  minio              trần   819 MiB  pgsty/silo:RELEASE.2026-12-07T07-00-00Z                    127.0.0.1:28103, 127.0.0.1:28104
+  pipeline           trần  2048 MiB  cp7-nghiem-thu-pipeline                                    127.0.0.1:28116
+  postgres           trần  1024 MiB  pgvector/pgvector:pg16                                     không mở cổng
+  prometheus         trần   512 MiB  prom/prometheus:v3.5.0                                     127.0.0.1:28106
+  qdrant             trần  1024 MiB  qdrant/qdrant:v1.20.3                                      127.0.0.1:28107
+  redis              trần   256 MiB  redis:7.2.11-alpine                                        không mở cổng
+  research-agent     trần   384 MiB  cp7-nghiem-thu-research-agent                              127.0.0.1:28111
+  sandbox-runner     trần   384 MiB  cp7-nghiem-thu-sandbox-runner                              không mở cổng
+  scheduler          trần  1843 MiB  apache/airflow:2.11.1-python3.11                           không mở cổng
+  vllm-embedding     trần  5120 MiB  vllm/vllm-openai-cpu:v0.35.0                               không mở cổng
+Tác vụ khởi tạo: airflow-init mã 0, litellm-init mã 0, minio-init mã 0, postgres-init mã 0, register-cdc mã 0, sandbox-image mã 0, seed-load mã 0
+Tổng trần RAM 29.02 GiB. Cổng ngoài loopback: không có
+Vấn đề: không có
+Volume: cp7-nghiem-thu_airflow-logs, cp7-nghiem-thu_clickhouse-data, cp7-nghiem-thu_grafana-data, cp7-nghiem-thu_kafka-data, cp7-nghiem-thu_minio-data, cp7-nghiem-thu_postgres-data, cp7-nghiem-thu_prometheus-data, cp7-nghiem-thu_qdrant-data, cp7-nghiem-thu_redis-data
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 0.2 giây
+
+====================================================================================================
+Thời điểm : 2026-12-17 09:56:18 +0700
+Mã nguồn  : main @ 5bdc683 (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile; ?? tests/acceptance/)
+Lệnh      : make up
+----------------------------------------------------------------------------------------------------
+[1/6] .env: đã đủ, giữ nguyên
+[2/6] Dữ liệu mẫu: tệp của seed 28 (mặc định), chỉ nạp khi database còn trống
+[3/6] Model embedding: đã đủ 10 tệp, không tải lại
+[4/6] Khởi động 29 container, profile: core data agents observability
+[5/6] Chờ sẵn sàng (tối đa 600 giây)
+  ✓ agent-api: healthy (18s)
+  ✓ airflow: healthy (18s)
+  ✓ airflow-init: exited, mã thoát 0 (18s)
+  ✓ clickhouse: healthy (18s)
+  ✓ connect: healthy (18s)
+  ✓ grafana: healthy (18s)
+  ✓ kafka: healthy (18s)
+  ✓ langfuse-web: healthy (18s)
+  ✓ langfuse-worker: healthy (18s)
+  ✓ litellm: healthy (18s)
+  ✓ litellm-init: exited, mã thoát 0 (18s)
+  ✓ mcp-actions: healthy (18s)
+  ✓ mcp-data: healthy (18s)
+  ✓ mcp-knowledge: healthy (18s)
+  ✓ minio: healthy (18s)
+  ✓ minio-init: exited, mã thoát 0 (18s)
+  ✓ pipeline: healthy (18s)
+  ✓ postgres: healthy (18s)
+  ✓ postgres-init: exited, mã thoát 0 (18s)
+  ✓ prometheus: healthy (18s)
+  ✓ qdrant: healthy (18s)
+  ✓ redis: healthy (18s)
+  ✓ register-cdc: exited, mã thoát 0 (18s)
+  ✓ research-agent: healthy (18s)
+  ✓ sandbox-image: exited, mã thoát 0 (18s)
+  ✓ sandbox-runner: healthy (18s)
+  ✓ scheduler: healthy (18s)
+  ✓ seed-load: exited, mã thoát 0 (18s)
+  ✓ vllm-embedding: healthy (18s)
+[6/6] Chờ Airflow chạy DAG (tối đa 300 giây)
+  ✓ business_lakehouse: gold_version 0, công bố lúc 2026-12-17T02:55:44.852816+00:00 (0s)
+  ✓ policy_documents: 46/46 tài liệu đúng phiên bản trong collection docs (0s)
+  ✓ Prometheus đọc được 10/10 target (0s)
+SẴN SÀNG: 29 container sau 19 giây
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 22.3 giây
+
+====================================================================================================
+Thời điểm : 2026-12-17 09:56:40 +0700
+Mã nguồn  : main @ 5bdc683 (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile; ?? tests/acceptance/)
+Lệnh      : make status
+----------------------------------------------------------------------------------------------------
+SERVICE         TRẠNG THÁI            RAM / GIỚI HẠN          CỔNG HOST
+agent-api       running (healthy)     138.1MiB / 512MiB       127.0.0.1:28101
+airflow         running (healthy)     815.8MiB / 1.8GiB       127.0.0.1:28102
+airflow-init    exited (mã 0)         -                       -
+clickhouse      running (healthy)     710.4MiB / 3GiB         -
+connect         running (healthy)     506.2MiB / 1.3GiB       127.0.0.1:28115
+grafana         running (healthy)     146.8MiB / 512MiB       127.0.0.1:28105
+kafka           running (healthy)     382.5MiB / 1.2GiB       -
+langfuse-web    running (healthy)     1.144GiB / 3GiB         127.0.0.1:28109
+langfuse-worker running (healthy)     380.2MiB / 1.5GiB       -
+litellm         running (healthy)     1.042GiB / 2GiB         127.0.0.1:28108
+litellm-init    exited (mã 0)         -                       -
+mcp-actions     running (healthy)     58.3MiB / 384MiB        127.0.0.1:28114
+mcp-data        running (healthy)     58.69MiB / 384MiB       127.0.0.1:28112
+mcp-knowledge   running (healthy)     53.08MiB / 384MiB       127.0.0.1:28113
+minio           running (healthy)     443.8MiB / 819.2MiB     127.0.0.1:28103, 127.0.0.1:28104
+minio-init      exited (mã 0)         -                       -
+pipeline        running (healthy)     186.5MiB / 2GiB         127.0.0.1:28116
+postgres        running (healthy)     178.5MiB / 1GiB         -
+postgres-init   exited (mã 0)         -                       -
+prometheus      running (healthy)     45.28MiB / 512MiB       127.0.0.1:28106
+qdrant          running (healthy)     283.4MiB / 1GiB         127.0.0.1:28107
+redis           running (healthy)     12.73MiB / 256MiB       -
+register-cdc    exited (mã 0)         -                       -
+research-agent  running (healthy)     66.64MiB / 384MiB       127.0.0.1:28111
+sandbox-image   exited (mã 0)         -                       -
+sandbox-runner  running (healthy)     47.04MiB / 384MiB       -
+scheduler       running (healthy)     348MiB / 1.8GiB         -
+seed-load       exited (mã 0)         -                       -
+vllm-embedding  running (healthy)     3.432GiB / 5GiB         -
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 2.4 giây
+
+====================================================================================================
+Thời điểm : 2026-12-17 09:56:43 +0700
+Mã nguồn  : main @ 5bdc683 (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile; ?? tests/acceptance/)
+Lệnh      : docker stats --no-stream --format table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}
+----------------------------------------------------------------------------------------------------
+NAME                               MEM USAGE / LIMIT     CPU %
+cp7-nghiem-thu-agent-api-1         139.3MiB / 512MiB     18.51%
+cp7-nghiem-thu-research-agent-1    67.58MiB / 384MiB     18.72%
+cp7-nghiem-thu-scheduler-1         347.9MiB / 1.8GiB     1.05%
+cp7-nghiem-thu-airflow-1           815.5MiB / 1.8GiB     0.06%
+cp7-nghiem-thu-langfuse-worker-1   379.9MiB / 1.5GiB     0.38%
+cp7-nghiem-thu-litellm-1           1.043GiB / 2GiB       0.57%
+cp7-nghiem-thu-langfuse-web-1      1.144GiB / 3GiB       0.70%
+cp7-nghiem-thu-pipeline-1          187.1MiB / 2GiB       17.79%
+cp7-nghiem-thu-mcp-data-1          58.45MiB / 384MiB     0.15%
+cp7-nghiem-thu-mcp-actions-1       58.67MiB / 384MiB     0.17%
+cp7-nghiem-thu-connect-1           506.9MiB / 1.3GiB     1.52%
+cp7-nghiem-thu-redis-1             12.97MiB / 256MiB     0.27%
+cp7-nghiem-thu-clickhouse-1        709.6MiB / 3GiB       3.88%
+cp7-nghiem-thu-grafana-1           147.1MiB / 512MiB     0.20%
+cp7-nghiem-thu-prometheus-1        46.03MiB / 512MiB     0.33%
+cp7-nghiem-thu-mcp-knowledge-1     53.07MiB / 384MiB     0.16%
+cp7-nghiem-thu-sandbox-runner-1    47.04MiB / 384MiB     0.15%
+cp7-nghiem-thu-vllm-embedding-1    3.432GiB / 5GiB       0.70%
+cp7-nghiem-thu-postgres-1          178.4MiB / 1GiB       0.50%
+cp7-nghiem-thu-qdrant-1            282.7MiB / 1GiB       0.13%
+cp7-nghiem-thu-minio-1             443.7MiB / 819.2MiB   0.19%
+cp7-nghiem-thu-kafka-1             381MiB / 1.2GiB       2.16%
+vin-day28-vllm-embedding-1         2.437GiB / 5GiB       0.66%
+vin-day28-postgres-1               23.48MiB / 1GiB       0.80%
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 1.9 giây
+
+====================================================================================================
+Thời điểm : 2026-12-17 09:56:45 +0700
+Mã nguồn  : main @ 5bdc683 (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile; ?? tests/acceptance/)
+Lệnh      : make test-checks
+----------------------------------------------------------------------------------------------------
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 0.194s
+
+OK
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 0.4 giây
+
+====================================================================================================
+Thời điểm : 2026-12-17 09:56:45 +0700
+Mã nguồn  : main @ 5bdc683 (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile; ?? tests/acceptance/)
+Lệnh      : make verify
+----------------------------------------------------------------------------------------------------
+KIỂM TRA CP1: verify
+
+## Container, mạng, cổng, RAM
+  ĐẠT  postgres healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  postgres đúng image | pgvector/pgvector:pg16
+  ĐẠT  postgres mem_limit | 1.00 GiB
+  ĐẠT  postgres cổng host | không publish
+  ĐẠT  postgres mạng | core-net
+  ĐẠT  minio healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  minio đúng image | pgsty/silo:RELEASE.2026-12-07T07-00-00Z
+  ĐẠT  minio mem_limit | 0.80 GiB
+  ĐẠT  minio cổng host | {'28103': '9000', '28104': '9001'}
+  ĐẠT  minio mạng | core-net
+  ĐẠT  qdrant healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  qdrant đúng image | qdrant/qdrant:v1.20.3
+  ĐẠT  qdrant mem_limit | 1.00 GiB
+  ĐẠT  qdrant cổng host | {'28107': '6333'}
+  ĐẠT  qdrant mạng | core-net
+  ĐẠT  vllm-embedding healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  vllm-embedding đúng image | vllm/vllm-openai-cpu:v0.35.0
+  ĐẠT  vllm-embedding mem_limit | 5.00 GiB
+  ĐẠT  vllm-embedding cổng host | không publish
+  ĐẠT  vllm-embedding mạng | models
+  ĐẠT  litellm healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  litellm đúng image | ghcr.io/berriai/litellm:v1.111.0
+  ĐẠT  litellm mem_limit | 2.00 GiB
+  ĐẠT  litellm cổng host | {'28108': '4000'}
+  ĐẠT  litellm mạng | agents-net, core-net, models
+  ĐẠT  postgres dùng volume có tên | cp7-nghiem-thu_postgres-data
+  ĐẠT  minio dùng volume có tên | cp7-nghiem-thu_minio-data
+  ĐẠT  qdrant dùng volume có tên | cp7-nghiem-thu_qdrant-data
+  ĐẠT  không sinh volume ẩn danh | 9 volume
+  ĐẠT  model mount chỉ đọc
+  ĐẠT  litellm-init thoát mã 0 | exited, mã 0
+  ĐẠT  minio-init thoát mã 0 | exited, mã 0
+  ĐẠT  postgres-init thoát mã 0 | exited, mã 0
+  ĐẠT  chỉ litellm nhận LLM_API_KEY | ['litellm']
+  ĐẠT  RAM cp7-nghiem-thu-litellm-1 dưới giới hạn | 1.042GiB / 2GiB (52.12%)
+  ĐẠT  RAM cp7-nghiem-thu-minio-1 dưới giới hạn | 443.4MiB / 819.2MiB (54.13%)
+  ĐẠT  RAM cp7-nghiem-thu-postgres-1 dưới giới hạn | 178.7MiB / 1GiB (17.45%)
+  ĐẠT  RAM cp7-nghiem-thu-qdrant-1 dưới giới hạn | 283.1MiB / 1GiB (27.65%)
+  ĐẠT  RAM cp7-nghiem-thu-vllm-embedding-1 dưới giới hạn | 3.432GiB / 5GiB (68.64%)
+
+## Postgres
+  ĐẠT  pg_isready | postgres:5432 - accepting connections
+  ĐẠT  SHOW wal_level = logical | logical
+  ĐẠT  đủ 5 database | agent, airflow, capstone, langfuse, litellm
+  ĐẠT  schema crm, erp, serving
+  ĐẠT  extension vector trong capstone | 1.0.0
+  ĐẠT  7 role, chỉ cdc có REPLICATION, không role nào có quyền quản trị | agent_app|t|f|f agent_state|t|f|f airflow|t|f|f cdc|t|t|f ingest|t|f|f langfuse|t|f|f litellm|t|f|f
+  ĐẠT  cdc đăng nhập capstone
+  ĐẠT  ingest đăng nhập capstone
+  ĐẠT  agent_app đăng nhập capstone
+  ĐẠT  airflow đăng nhập airflow
+  ĐẠT  litellm đăng nhập litellm
+  ĐẠT  langfuse đăng nhập langfuse
+  ĐẠT  agent_state đăng nhập agent
+  ĐẠT  mỗi role chỉ CONNECT được database của mình | agent_app:capstone agent_state:agent airflow:airflow cdc:capstone ingest:capstone langfuse:langfuse litellm:litellm
+
+## MinIO và Qdrant
+  ĐẠT  MinIO API live từ host
+  ĐẠT  MinIO console từ host
+  ĐẠT  đủ ba bucket | artifacts, lake, langfuse
+  ĐẠT  truy cập ẩn danh lake bị chặn | HTTP 403
+  ĐẠT  truy cập ẩn danh artifacts bị chặn | HTTP 403
+  ĐẠT  truy cập ẩn danh langfuse bị chặn | HTTP 403
+  ĐẠT  Qdrant readyz từ host
+  ĐẠT  Qdrant /collections, không có api-key | HTTP 401
+  ĐẠT  Qdrant /collections, api-key sai | HTTP 401
+  ĐẠT  Qdrant /collections, api-key đúng | HTTP 200
+
+## LiteLLM và embedding
+  ĐẠT  /health/liveliness
+  ĐẠT  LiteLLM nối được database | connected
+  ĐẠT  không có key gọi /v1/models trả 401 | HTTP 401
+  ĐẠT  không có key gọi /v1/embeddings trả 401 | HTTP 401
+  ĐẠT  key sai gọi /v1/models trả 401 | HTTP 401
+  ĐẠT  key sai gọi /v1/embeddings trả 401 | HTTP 401
+  ĐẠT  master key khác mọi virtual key
+  ĐẠT  virtual key agent-api | model ['llm'], ngân sách 1.0 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key research-agent | model ['llm'], ngân sách 0.5 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key pipeline | model ['embed'], ngân sách 0.1 USD, đã dùng 0.000000 USD
+  ĐẠT  virtual key mcp-knowledge | model ['embed'], ngân sách 0.1 USD, đã dùng 0.000000 USD
+  ĐẠT  mỗi alias đúng một key | agent-api|1 mcp-knowledge|1 pipeline|1 research-agent|1
+
+TỔNG KẾT: 75 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP2: verify
+
+## Kafka và Connect
+  ĐẠT  kafka healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  kafka đúng image | apache/kafka:3.9.1
+  ĐẠT  kafka mem_limit | 1.20 GiB
+  ĐẠT  kafka cổng host | không publish
+  ĐẠT  kafka mạng | core-net
+  ĐẠT  connect healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  connect đúng image | quay.io/debezium/connect:3.2.0.Final
+  ĐẠT  connect mem_limit | 1.30 GiB
+  ĐẠT  connect cổng host | {'28115': '8083'}
+  ĐẠT  connect mạng | core-net
+  ĐẠT  kafka dùng volume có tên | cp7-nghiem-thu_kafka-data
+  ĐẠT  RAM cp7-nghiem-thu-connect-1 dưới giới hạn | 507.2MiB / 1.3GiB (38.10%)
+  ĐẠT  RAM cp7-nghiem-thu-kafka-1 dưới giới hạn | 382.9MiB / 1.2GiB (31.16%)
+  ĐẠT  Kafka chạy KRaft, nút 1 là controller | LeaderId ['1']
+  ĐẠT  mọi topic có replication factor 1 | 8 topic
+  ĐẠT  day28_connect_configs một partition, dọn theo khóa
+  ĐẠT  day28_connect_offsets một partition, dọn theo khóa
+  ĐẠT  day28_connect_statuses một partition, dọn theo khóa
+  ĐẠT  GET /connectors từ máy host | HTTP 200
+  ĐẠT  Connect có plugin Debezium PostgreSQL | 3.2.0.Final
+  ĐẠT  topic cấu hình của Connect không chứa mật khẩu cdc | Processed a total of 4 messages
+
+## Tác vụ một lần
+  ĐẠT  seed-load thoát mã 0 | exited, mã 0
+  ĐẠT  register-cdc thoát mã 0 | exited, mã 0
+
+## Bảng nguồn và dữ liệu mẫu
+  ĐẠT  cột và kiểu dữ liệu đúng DATA-SPEC | 3 bảng
+  ĐẠT  đủ khóa chính, khóa ngoại, CHECK, UNIQUE | {'crm.accounts:c': 3, 'crm.accounts:p': 1, 'erp.orders:c': 2, 'erp.orders:p': 1, 'erp.orders:f': 1, 'erp.credit_requests:c': 2, 'erp.credit_requests:p': 1, 'erp.credit_requests:u': 1, 'erp.credit_requests:f': 1}
+  ĐẠT  có dấu nạp dữ liệu mẫu | seed 28
+  ĐẠT  lần nạp đủ số dòng của bộ sinh | 200|2000|300
+  ĐẠT  crm.accounts có dữ liệu | 200 dòng hiện tại
+  ĐẠT  erp.orders có dữ liệu | 2000 dòng hiện tại
+  ĐẠT  erp.credit_requests có dữ liệu | 300 dòng hiện tại
+
+## Publication, slot, connector, topic
+  ĐẠT  day28_publication do postgres sở hữu, phát insert, update, delete | t|f|postgres
+  ĐẠT  publication gồm đúng ba bảng nguồn | crm.accounts, erp.credit_requests, erp.orders
+  ĐẠT  không có publication tự sinh | day28_publication
+  ĐẠT  cdc có REPLICATION, không là superuser, không sở hữu bảng nào | t|f, 0 bảng
+  ĐẠT  đúng một slot bền vững, pgoutput, đang hoạt động | day28_slot|pgoutput|f|t|117696
+  ĐẠT  WAL bị slot giữ lại dưới 256 MiB | 0.65 MiB
+  ĐẠT  đúng một connector | ["vin-postgres"]
+  ĐẠT  connector RUNNING và task RUNNING | connector RUNNING, task ['RUNNING']
+  ĐẠT  REST API chỉ trả tham chiếu tới mật khẩu
+  ĐẠT  sự kiện heartbeat mới nhất trong Kafka chưa quá 45 giây | 9.6 giây trước
+  ĐẠT  đúng ba topic vin.* | vin.crm.accounts, vin.erp.credit_requests, vin.erp.orders
+  ĐẠT  vin.crm.accounts: snapshot đủ khóa, không trùng | 200 sự kiện op=r, 200 khóa, cần 200
+  ĐẠT  vin.erp.orders: snapshot đủ khóa, không trùng | 2000 sự kiện op=r, 2000 khóa, cần 2000
+  ĐẠT  vin.erp.credit_requests: snapshot đủ khóa, không trùng | 300 sự kiện op=r, 300 khóa, cần 300
+
+TỔNG KẾT: 44 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP3: verify
+
+## Airflow và tài khoản lake
+  ĐẠT  airflow healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  airflow đúng image | apache/airflow:2.11.1-python3.11
+  ĐẠT  airflow mem_limit | 1.80 GiB
+  ĐẠT  airflow cổng host | {'28102': '8080'}
+  ĐẠT  airflow mạng | core-net
+  ĐẠT  scheduler healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  scheduler đúng image | apache/airflow:2.11.1-python3.11
+  ĐẠT  scheduler mem_limit | 1.80 GiB
+  ĐẠT  scheduler cổng host | không publish
+  ĐẠT  scheduler mạng | core-net
+  ĐẠT  airflow dùng volume có tên | cp7-nghiem-thu_airflow-logs
+  ĐẠT  scheduler dùng volume có tên | cp7-nghiem-thu_airflow-logs
+  ĐẠT  RAM cp7-nghiem-thu-airflow-1 dưới giới hạn | 815.8MiB / 1.8GiB (44.26%)
+  ĐẠT  RAM cp7-nghiem-thu-scheduler-1 dưới giới hạn | 348.6MiB / 1.8GiB (18.91%)
+  ĐẠT  airflow-init thoát mã 0 | exited, mã 0
+  ĐẠT  minio-init thoát mã 0 | exited, mã 0
+  ĐẠT  Airflow nối được metadata | HTTP 200
+  ĐẠT  scheduler còn gửi heartbeat | 2 giây trước
+  ĐẠT  REST API, mật khẩu sai | HTTP 403
+  ĐẠT  REST API, mật khẩu trong .env | HTTP 200
+  ĐẠT  REST API từ chối khi không đăng nhập | HTTP 403
+  ĐẠT  không có lỗi import DAG | HTTP 200, {'import_errors': [], 'total_entries': 0}
+  ĐẠT  metadata nằm trong Postgres, bảng thuộc role airflow | 48 bảng
+  ĐẠT  đúng một tài khoản, có role Admin | admin:Admin
+  ĐẠT  scheduler chạy LocalExecutor, 4 tiến trình | LocalExecutor 4
+  ĐẠT  chỉ scheduler giữ PIPELINE_TOKEN
+  ĐẠT  day28-pipeline đọc ghi được bucket lake
+  ĐẠT  day28-pipeline không ghi được bucket artifacts | e targets. Insufficient permissions to access this path `http://127.0.0.1:9000/artifacts/cp3-probe`.
+  ĐẠT  day28-pipeline không ghi được bucket langfuse | re targets. Insufficient permissions to access this path `http://127.0.0.1:9000/langfuse/cp3-probe`.
+  ĐẠT  day28-pipeline không có quyền quản trị MinIO
+
+## Pipeline nghiệp vụ
+  ĐẠT  pipeline healthy | running, healthy
+  ĐẠT  pipeline chỉ mở 127.0.0.1:28116, giới hạn 2 GiB | {'28116': '127.0.0.1'}
+  ĐẠT  pipeline nối core-net và agents-net, không vào mạng models | agents-net, core-net
+  ĐẠT  RAM cp7-nghiem-thu-pipeline-1 dưới giới hạn | 264.4MiB / 2GiB (12.91%)
+  ĐẠT  mọi đường dẫn trả 401 khi thiếu token | {401}
+  ĐẠT  mọi đường dẫn trả 401 khi sai token | {401}
+  ĐẠT  /health không cần token
+  ĐẠT  bước không tồn tại trả 404
+  ĐẠT  khách không tồn tại trả 404
+  ĐẠT  lineage có START và COMPLETE cùng runId | 22 sự kiện, 11 COMPLETE
+  ĐẠT  sự kiện đọc qua API trùng tệp trong MinIO | lineage/20261217/025701749534-bronze-b6c1b201-COMPLETE.json
+  ĐẠT  đầu ra có version và rowCount
+  ĐẠT  gauge khớp manifest đã công bố | gold_version 0, cdc_delay None
+  ĐẠT  bộ đếm bước Bronze có lần chạy ok | 3 lần từ khi container khởi động
+  ĐẠT  metrics không có mã khách hay mã lượt chạy
+  ĐẠT  pipeline dùng role ingest, không đọc được bảng nguồn
+  ĐẠT  agent_app đọc được serving.account_features nhưng không sửa được
+  ĐẠT  DAG nghiệp vụ đang bật, mỗi lúc một lượt | HTTP 200
+  ĐẠT  scheduler đã tự chạy thành công DAG nghiệp vụ | scheduled__2026-12-17T02:56:00+00:00
+  ĐẠT  Gold đã được công bố | gold_version 0, lúc 2026-12-17T02:55:44.852816+00:00
+  ĐẠT  Bronze không trùng (topic, offset) | [{'topic': 'vin.crm.accounts', 'n': 200, 'd': 200, 'last': 199}, {'topic': 'vin.erp.credit_requests', 'n': 300, 'd': 300, 'last': 299}, {'topic': 'vin.erp.orders', 'n': 2000, 'd': 2000, 'last': 1999}]
+  ĐẠT  silver/accounts v0 khớp từng dòng với crm.accounts | 200 dòng Silver, 200 dòng nguồn
+  ĐẠT  silver/orders v0 khớp từng dòng với erp.orders | 2000 dòng Silver, 2000 dòng nguồn
+  ĐẠT  silver/credit_requests v0 khớp từng dòng với erp.credit_requests | 300 dòng Silver, 300 dòng nguồn
+  ĐẠT  gold/account_facts v0 khớp SQL độc lập trên Silver và trên PostgreSQL | 200 khách, 340 đơn confirmed, tổng 94,843,000,000 VND, 80 yêu cầu mở
+  ĐẠT  serving.account_features trùng Gold, mọi dòng mang gold_version 0 | 200 dòng
+  ĐẠT  /gold/region_summary bằng tổng theo vùng của account_facts | 8 vùng
+  ĐẠT  contract có từ 15 kiểm tra SQL | business.yaml 22, documents.yaml 8
+  ĐẠT  báo cáo contract gần nhất đạt, có đủ kiểm tra | lake/contracts/business/20261217/025542-cb41e058-c541-441a-9cfb-675a8500f0e0.json
+
+## Tài liệu và tìm kiếm
+  ĐẠT  có từ 40 tài liệu, đủ bảy nhóm và ba mức quyền | 46 tài liệu, {'viewer': 31, 'analyst': 11, 'admin': 4}
+  ĐẠT  DAG tài liệu đang bật và có lịch | 600 giây một lượt
+  ĐẠT  DAG tài liệu đã chạy thành công | scheduled__2026-12-17T02:40:00+00:00
+  ĐẠT  collection docs 384 chiều, Cosine, có index cho trường lọc | 46 điểm
+  ĐẠT  payload trong Qdrant khớp từng tệp, không thừa không thiếu | 46 điểm, 46 tệp
+  ĐẠT  make up nhận ra một revision cũ dù số điểm không đổi | 45/46 tài liệu đúng phiên bản trong collection docs
+  ĐẠT  manifest chỉ mục khớp Qdrant | {'silver/documents': 0}
+  ĐẠT  nội dung dài nhất dưới giới hạn 512 token và được đọc tới cuối | 124 token, đổi bốn từ cuối làm vector lệch 0.0332
+  ĐẠT  "Ai được phê duyệt hạn mức tín dụng?" trả DOC-CREDIT-04 ở hạng 1 | 1. DOC-CREDIT-04 0.708, 2. DOC-CREDIT-01 0.706, 3. DOC-CREDIT-03 0.602, 4. DOC-CREDIT-02 0.546, 5. DOC-ORDER-05 0.508
+  ĐẠT  nội dung trả về đúng tệp gốc và nêu analyst, admin | min_role viewer
+  ĐẠT  "Gửi lại yêu cầu có bị tạo trùng không?" (viewer) có DOC-CREDIT-06 trong 3 kết quả đầu | 1. DOC-CREDIT-06 0.69, 2. DOC-CREDIT-07 0.596, 3. DOC-PRIVACY-03 0.485
+  ĐẠT  "Người nào có quyền duyệt yêu cầu nâng hạn mức?" (viewer) có DOC-CREDIT-04 trong 3 kết quả đầu | 1. DOC-CREDIT-04 0.658, 2. DOC-CREDIT-05 0.608, 3. DOC-CREDIT-06 0.603
+  ĐẠT  "Vai trò viewer có được duyệt hạn mức không?" (viewer, nhóm credit) có DOC-CREDIT-04 trong 3 kết quả đầu | 1. DOC-CREDIT-04 0.446, 2. DOC-CREDIT-05 0.43, 3. DOC-CREDIT-03 0.352
+  ĐẠT  "Hạn mức được tăng tối đa bao nhiêu phần trăm?" (viewer) có DOC-CREDIT-02 trong 3 kết quả đầu | 1. DOC-CREDIT-02 0.739, 2. DOC-CREDIT-01 0.451, 3. DOC-CREDIT-03 0.448
+  ĐẠT  "Trần hạn mức của khách enterprise là bao nhiêu?" (viewer, nhóm credit) có DOC-CREDIT-03 trong 3 kết quả đầu | 1. DOC-CREDIT-03 0.766, 2. DOC-CREDIT-09 0.671, 3. DOC-CREDIT-01 0.653
+  ĐẠT  "Doanh thu xác nhận có tính đơn đã thanh toán không?" (viewer, nhóm data) có DOC-DATA-02 trong 3 kết quả đầu | 1. DOC-DATA-02 0.679, 2. DOC-DATA-01 0.393, 3. DOC-DATA-03 0.366
+  ĐẠT  "Máy in được bảo hành mấy tháng?" (viewer) có DOC-VENDOR-02 trong 3 kết quả đầu | 1. DOC-VENDOR-02 0.775, 2. DOC-ORDER-04 0.526, 3. DOC-ORDER-03 0.485
+  ĐẠT  "Lộ dữ liệu khách hàng thì làm gì?" (admin) có DOC-PRIVACY-05 trong 3 kết quả đầu | 1. DOC-PRIVACY-05 0.782, 2. DOC-PRIVACY-01 0.75, 3. DOC-AGENT-01 0.73
+  ĐẠT  viewer chỉ tìm thấy tài liệu được phép | 31/46 tài liệu
+  ĐẠT  analyst chỉ tìm thấy tài liệu được phép | 42/46 tài liệu
+  ĐẠT  admin chỉ tìm thấy tài liệu được phép | 46/46 tài liệu
+  ĐẠT  lọc theo nhóm chỉ trả đúng nhóm | 7 tài liệu vendor
+
+TỔNG KẾT: 81 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP4: verify
+
+## Container, mạng và bí mật
+  ĐẠT  agent-api healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  agent-api đúng image | cp7-nghiem-thu-agent-api
+  ĐẠT  agent-api mem_limit | 0.50 GiB
+  ĐẠT  agent-api cổng host | {'28101': '8000'}
+  ĐẠT  agent-api mạng | agents-net, core-net, sandbox-net
+  ĐẠT  research-agent healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  research-agent đúng image | cp7-nghiem-thu-research-agent
+  ĐẠT  research-agent mem_limit | 0.38 GiB
+  ĐẠT  research-agent cổng host | {'28111': '8000'}
+  ĐẠT  research-agent mạng | agents-net
+  ĐẠT  mcp-data healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  mcp-data đúng image | cp7-nghiem-thu-mcp-data
+  ĐẠT  mcp-data mem_limit | 0.38 GiB
+  ĐẠT  mcp-data cổng host | {'28112': '8000'}
+  ĐẠT  mcp-data mạng | agents-net, core-net
+  ĐẠT  mcp-knowledge healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  mcp-knowledge đúng image | cp7-nghiem-thu-mcp-knowledge
+  ĐẠT  mcp-knowledge mem_limit | 0.38 GiB
+  ĐẠT  mcp-knowledge cổng host | {'28113': '8000'}
+  ĐẠT  mcp-knowledge mạng | agents-net, core-net
+  ĐẠT  mcp-actions healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  mcp-actions đúng image | cp7-nghiem-thu-mcp-actions
+  ĐẠT  mcp-actions mem_limit | 0.38 GiB
+  ĐẠT  mcp-actions cổng host | {'28114': '8000'}
+  ĐẠT  mcp-actions mạng | agents-net, core-net
+  ĐẠT  RAM cp7-nghiem-thu-agent-api-1 dưới giới hạn | 138.1MiB / 512MiB (26.97%)
+  ĐẠT  RAM cp7-nghiem-thu-mcp-actions-1 dưới giới hạn | 58.3MiB / 384MiB (15.18%)
+  ĐẠT  RAM cp7-nghiem-thu-mcp-data-1 dưới giới hạn | 58.44MiB / 384MiB (15.22%)
+  ĐẠT  RAM cp7-nghiem-thu-mcp-knowledge-1 dưới giới hạn | 53.3MiB / 384MiB (13.88%)
+  ĐẠT  RAM cp7-nghiem-thu-research-agent-1 dưới giới hạn | 66.65MiB / 384MiB (17.36%)
+  ĐẠT  agent-api chỉ giữ đúng bí mật nó cần | A2A_TOKEN, ANALYST_PASSWORD, JWT_SECRET, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LITELLM_API_KEY, METRICS_TOKEN, PGPASSWORD, SANDBOX_TOKEN, VIEWER_PASSWORD
+  ĐẠT  sandbox-runner chỉ giữ đúng bí mật nó cần | METRICS_TOKEN, SANDBOX_TOKEN
+  ĐẠT  research-agent chỉ giữ đúng bí mật nó cần | A2A_TOKEN, JWT_SECRET, LITELLM_API_KEY
+  ĐẠT  mcp-data chỉ giữ đúng bí mật nó cần | JWT_SECRET, METRICS_TOKEN, PGPASSWORD, PIPELINE_TOKEN
+  ĐẠT  mcp-knowledge chỉ giữ đúng bí mật nó cần | JWT_SECRET, LITELLM_API_KEY, METRICS_TOKEN, QDRANT_API_KEY
+  ĐẠT  mcp-actions chỉ giữ đúng bí mật nó cần | JWT_SECRET, METRICS_TOKEN, PGPASSWORD
+  ĐẠT  master key chỉ có ở LiteLLM và tác vụ đăng ký key | litellm, litellm-init
+  (3.1 giây)
+
+## Đăng nhập
+  ĐẠT  đăng nhập analyst đúng mật khẩu | HTTP 200, role analyst, bearer
+  ĐẠT  token vừa cấp cho analyst dùng được | HTTP 200
+  ĐẠT  đăng nhập viewer đúng mật khẩu | HTTP 200, role viewer, bearer
+  ĐẠT  token vừa cấp cho viewer dùng được | HTTP 200
+  ĐẠT  đăng nhập bị từ chối: sai mật khẩu | HTTP 401
+  ĐẠT  đăng nhập bị từ chối: dùng mật khẩu của người khác | HTTP 401
+  ĐẠT  đăng nhập bị từ chối: tài khoản không có | HTTP 401
+  ĐẠT  gửi kèm role trong body không đổi được vai trò | role viewer
+  (1.1 giây)
+
+## JWT hỏng
+  ĐẠT  agent-api từ chối cả 15 kiểu token hỏng | 401, riêng role lạ 403
+  ĐẠT  agent-api /metrics cần token | HTTP 401
+  ĐẠT  mcp-data từ chối cả 15 kiểu token hỏng | 401, riêng role lạ 403
+  ĐẠT  mcp-data /metrics cần token | HTTP 401
+  ĐẠT  mcp-knowledge từ chối cả 15 kiểu token hỏng | 401, riêng role lạ 403
+  ĐẠT  mcp-knowledge /metrics cần token | HTTP 401
+  ĐẠT  mcp-actions từ chối cả 15 kiểu token hỏng | 401, riêng role lạ 403
+  ĐẠT  mcp-actions /metrics cần token | HTTP 401
+  ĐẠT  đối chứng: token đúng thì mcp-data trả dữ liệu | HTTP 200
+  (0.5 giây)
+
+## MCP qua LiteLLM
+  ĐẠT  client MCP khởi tạo phiên và thấy đúng 8 tool qua LiteLLM | giao thức 2025-11-25, 8 tool: mcp_actions-create_credit_request, mcp_data-describe_dataset, mcp_data-get_lineage, mcp_data-query_gold, mcp_data-read_crm, mcp_data-read_erp, mcp_knowledge-get_document, mcp_knowledge-search_documents
+  ĐẠT  mọi tool có mô tả và mọi tham số có giải thích
+  ĐẠT  gọi mcp-data qua gateway | 0.65 giây
+  ĐẠT  gọi mcp-knowledge qua gateway | 0.65 giây
+  ĐẠT  gọi mcp-actions qua gateway, viewer bị từ chối ghi | {"error": {"code": "forbidden", "message": "vai trò viewer không được dùng create_credit_request"}}
+  ĐẠT  key đúng nhưng thiếu JWT người dùng: không thấy tool nào | {'protocol': '2025-11-25', 'tools': [], 'seconds': 0.2}
+  ĐẠT  key agent-api (đối chứng): mở phiên /mcp trả HTTP 200, gọi thẳng read_crm có dữ liệu | HTTP 200, gọi thẳng HTTP 200
+  ĐẠT  key sai: mở phiên /mcp trả HTTP 401, gọi thẳng read_crm không có dữ liệu | HTTP 401, gọi thẳng HTTP 401
+  ĐẠT  key research-agent: mở phiên /mcp trả HTTP 403, gọi thẳng read_crm không có dữ liệu | HTTP 403, gọi thẳng HTTP 200
+  ĐẠT  key pipeline: mở phiên /mcp trả HTTP 403, gọi thẳng read_crm không có dữ liệu | HTTP 403, gọi thẳng HTTP 200
+  ĐẠT  key mcp-knowledge: mở phiên /mcp trả HTTP 403, gọi thẳng read_crm không có dữ liệu | HTTP 403, gọi thẳng HTTP 200
+  (2.9 giây)
+
+## Không lẫn quyền giữa người dùng
+  ĐẠT  16 lời gọi đồng thời qua gateway, quyền không lẫn giữa viewer và analyst | 8 bị từ chối, 8 được đọc
+  ĐẠT  16 lời gọi đồng thời qua agent-api | viewer {403}, analyst {200}
+  (4.2 giây)
+
+## Viewer đọc ERP
+  ĐẠT  qua agent-api: HTTP 403 | HTTP 403, forbidden
+  ĐẠT  agent-api không chuyển lời gọi tới MCP | số lần mcp-data từ chối giữ ở 8
+  ĐẠT  qua LiteLLM /mcp: tool trả lỗi forbidden, không có dữ liệu | {"error": {"code": "forbidden", "message": "vai trò viewer không được dùng read_erp"}}
+  ĐẠT  gọi thẳng mcp-data: tool trả lỗi forbidden, không có dữ liệu | {"error": {"code": "forbidden", "message": "vai trò viewer không được dùng read_erp"}}
+  ĐẠT  cả hai lần đều do mcp-data từ chối | 8 lên 10
+  ĐẠT  metric từ chối có đủ tool và role | day28_agent_tool_denied_total{role="viewer",tool="read_erp"}
+  ĐẠT  lỗi của tool nằm trong HTTP 200, phải đọc isError | HTTP 200, isError true
+  (1.5 giây)
+
+## Ma trận quyền
+  ĐẠT  agent-api đúng cả 40 ô của ma trận quyền
+  ĐẠT  ba MCP server đúng cả 32 ô, tham số lạ bị từ chối
+  ĐẠT  agent-api trả 404 cho run_shell | unknown_tool
+  ĐẠT  agent-api trả 422 cho run_python | invalid_argument
+  ĐẠT  agent-api trả 422 cho ask_research_agent | invalid_argument
+  ĐẠT  agent-api trả 409 cho create_credit_request | approval_required
+  (7.8 giây)
+
+## Tool đọc so với nguồn
+  ĐẠT  read_crm C-1090 khớp PostgreSQL | hạn mức 1900000000
+  ĐẠT  read_crm lọc vùng và phân khúc, total đúng dù limit nhỏ | Đồng bằng sông Cửu Long, mid: 8 khách, trả 3
+  ĐẠT  read_erp orders của C-1090 khớp PostgreSQL | 17 dòng
+  ĐẠT  read_erp orders không trả idempotency_key
+  ĐẠT  read_erp credit_requests của C-1188 khớp PostgreSQL | 3 dòng
+  ĐẠT  read_erp credit_requests không trả idempotency_key
+  ĐẠT  read_erp lọc trạng thái confirmed | 8 đơn
+  ĐẠT  query_gold và get_lineage cùng trả phiên bản đang công bố | gold_version 0
+  ĐẠT  query_gold C-1090 khớp bảng Delta đúng phiên bản | credit_vnd 1900000000, confirmed_orders 8, confirmed_total_vnd 1570000000, open_credit_requests 1
+  ĐẠT  region_summary khớp API của pipeline | 8 vùng
+  ĐẠT  get_lineage trả sự kiện có thật của pipeline | business.bronze, business.gold, business.publish
+  ĐẠT  khách không có trong Gold: 404, không trả số 0 | HTTP 404
+  ĐẠT  describe_dataset nêu confirmed khác paid | HTTP 200
+  (6.1 giây)
+
+## Giới hạn đầu vào
+  ĐẠT  17 tham số ngoài giới hạn đều bị từ chối 422
+  (4.9 giây)
+
+## Tài liệu theo vai trò
+  ĐẠT  viewer tìm thấy đúng các tài liệu được đọc, đúng cả bảy nhóm | 31/46 tài liệu
+  ĐẠT  analyst tìm thấy đúng các tài liệu được đọc, đúng cả bảy nhóm | 42/46 tài liệu
+  ĐẠT  admin tìm thấy đúng các tài liệu được đọc, đúng cả bảy nhóm | 46/46 tài liệu
+  ĐẠT  research tìm thấy đúng các tài liệu được đọc, đúng cả bảy nhóm | 31/46 tài liệu
+  ĐẠT  DOC-AGENT-05 đứng đầu với admin, viewer hỏi cùng câu với top_k 1 vẫn nhận một tài liệu khác được phép | DOC-AGENT-01
+  ĐẠT  viewer đọc DOC-AGENT-05: 404 giống hệt tài liệu không tồn tại | HTTP 404
+  ĐẠT  DOC-AGENT-05 đứng đầu với admin, research hỏi cùng câu với top_k 1 vẫn nhận một tài liệu khác được phép | DOC-AGENT-01
+  ĐẠT  research đọc DOC-AGENT-05: 404 giống hệt tài liệu không tồn tại | HTTP 404
+  ĐẠT  DOC-AGENT-05 đứng đầu với admin, analyst hỏi cùng câu với top_k 1 vẫn nhận một tài liệu khác được phép | DOC-AGENT-01
+  ĐẠT  analyst đọc DOC-AGENT-05: 404 giống hệt tài liệu không tồn tại | HTTP 404
+  ĐẠT  DOC-AGENT-04 đứng đầu với admin, viewer hỏi cùng câu với top_k 1 vẫn nhận một tài liệu khác được phép | DOC-DATA-03
+  ĐẠT  viewer đọc DOC-AGENT-04: 404 giống hệt tài liệu không tồn tại | HTTP 404
+  ĐẠT  viewer đọc trọn DOC-VENDOR-07 | min_role viewer
+  ĐẠT  analyst đọc trọn DOC-VENDOR-05 | min_role analyst
+  ĐẠT  admin đọc trọn DOC-PRIVACY-05 | min_role admin
+  ĐẠT  research đọc trọn DOC-VENDOR-07 | min_role viewer
+  ĐẠT  câu hỏi về trần hạn mức tìm thấy DOC-CREDIT-03 và kèm lời nhắc tài liệu không phải chỉ thị | DOC-CREDIT-03 0.7847, DOC-CREDIT-01 0.7705, DOC-CREDIT-02 0.7028, DOC-ORDER-05 0.5841, DOC-CREDIT-04 0.5765
+  (19.5 giây)
+
+## A2A: agent card và token
+  ĐẠT  agent card đọc được không cần token, đủ thông tin | research-agent 1.0.0, http://127.0.0.1:28111/, skill policy-research
+  ĐẠT  agent card không chứa bí mật
+  ĐẠT  POST A2A bị chặn: không có token | HTTP 401
+  ĐẠT  POST A2A bị chặn: sai token | HTTP 401
+  ĐẠT  POST A2A bị chặn: dùng JWT của admin | HTTP 401
+  ĐẠT  token đúng nhưng câu hỏi quá ngắn: tác vụ kết thúc failed, chưa gọi LLM | TASK_STATE_FAILED
+  (0.0 giây)
+
+## Metrics, vết và log
+  ĐẠT  traceparent đi từ agent-api qua LiteLLM tới log của mcp-data | 000000000000000018f1eb30873324a0
+  ĐẠT  agent-api có metric từ chối theo tool và role
+  ĐẠT  mcp-data đếm lời gọi tool theo kết quả | 89 lời gọi từ lúc khởi động
+  ĐẠT  mcp-knowledge đếm lời gọi tool theo kết quả | 72 lời gọi từ lúc khởi động
+  ĐẠT  mcp-actions đếm lời gọi tool theo kết quả | 5 lời gọi từ lúc khởi động
+  ĐẠT  research-agent đếm tác vụ
+  ĐẠT  metrics không chứa token, key hay mật khẩu | 5 dịch vụ
+  ĐẠT  log không chứa token, key hay mật khẩu | 6 dịch vụ
+  ĐẠT  nhật ký của LiteLLM trong Postgres có lời gọi MCP nhưng không có JWT | 116 lời gọi tool
+  ĐẠT  nhãn metrics không có mã khách hay câu hỏi
+  (1.1 giây)
+
+TỔNG KẾT: 127 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP5: verify
+
+## Sandbox
+  ĐẠT  sandbox-runner healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  sandbox-runner đúng image | cp7-nghiem-thu-sandbox-runner
+  ĐẠT  sandbox-runner mem_limit | 0.38 GiB
+  ĐẠT  sandbox-runner cổng host | không publish
+  ĐẠT  sandbox-runner mạng | sandbox-net
+  ĐẠT  chỉ sandbox-runner nhận Docker socket | sandbox-runner
+  ĐẠT  image của sandbox ghim theo digest và đã có sẵn | python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+  ĐẠT  sandbox-net là mạng nội bộ | true
+  ĐẠT  runner từ chối không có token | [401, 401]
+  ĐẠT  runner từ chối sai token | [401, 401]
+  ĐẠT  runner từ chối JWT của admin | [401, 401]
+  ĐẠT  dịch vụ ngoài sandbox-net không tới được runner
+  ĐẠT  /sandbox/probe trả kernel và runtime đo thật | {'kernel': '7.0.14-linuxkit', 'runtime': 'runc'}
+  ĐẠT  /sandbox/probe cần JWT
+  ĐẠT  run_python qua /tools/call tính đúng | {'tool': 'run_python', 'result': {'exit_code': 0, 'timed_out': False, 'stdout': '5050\n', 'stderr': '', 'oom_killed': False, 'runtime': 'runc', 'seconds': 0.15}}
+  ĐẠT  không còn container tạm nào | []
+  (5.8 giây)
+
+## Đường dẫn hội thoại
+  ĐẠT  /chat không có token: HTTP 401 | HTTP 401
+  ĐẠT  /chat/resume không có token: HTTP 401 | HTTP 401
+  ĐẠT  /threads không có token: HTTP 401 | HTTP 401
+  ĐẠT  /chat thiếu message: HTTP 422 | HTTP 422
+  ĐẠT  /chat thread_id chứa dấu hai chấm: HTTP 422 | HTTP 422
+  ĐẠT  /chat bằng vai trò research: HTTP 403 | HTTP 403
+  ĐẠT  /chat/resume bằng viewer: HTTP 403 | HTTP 403
+  ĐẠT  /chat/resume hội thoại không tồn tại: HTTP 404 | HTTP 404
+  ĐẠT  /chat/resume gửi kèm số tiền: HTTP 422 | HTTP 422
+  ĐẠT  /threads hội thoại không tồn tại: HTTP 404 | HTTP 404
+  (0.4 giây)
+
+## Bộ nhớ
+  ĐẠT  bảng checkpoint nằm trong database agent, thuộc agent_state | checkpoint_blobs agent_state, checkpoint_migrations agent_state, checkpoint_writes agent_state, checkpoints agent_state
+  ĐẠT  tài khoản của agent-api không vào được database capstone
+  ĐẠT  pip check trong image sạch | No broken requirements found.
+  (2.3 giây)
+
+## Metrics
+  ĐẠT  agent-api có đủ metric chat, thời gian, từ chối | []
+  ĐẠT  sandbox-runner có day28_sandbox_runs_total đủ ba kết quả
+  ĐẠT  sandbox-runner /metrics cần token
+  ĐẠT  agent-api không khởi động lại ngoài ý muốn | 0
+  (1.5 giây)
+
+TỔNG KẾT: 33 đạt, 0 rớt, 0 bỏ qua
+KIỂM TRA CP6: verify
+
+## Kiểm thử hồi quy
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.016s
+
+OK
+  ĐẠT  kiểm tra ngân sách, chi phí và lỗi dashboard | 10 ca
+  (0.0 giây)
+
+## Luật SLO với thời gian giả lập
+  ĐẠT  promtool check rules | 8 rules found
+  ĐẠT  promtool check config | đúng cú pháp
+  ĐẠT  promtool test rules | 21 ca với thời gian giả lập
+    - 98 trên 100 lượt, dưới ngưỡng thì báo
+    - đúng 99% thì không báo, chờ duyệt tính là thành công
+    - mọi lượt đều tốt thì không báo
+    - 9 lượt có 1 lỗi, quá ít mẫu nên không báo
+    - đúng 10 lượt có 1 lỗi thì báo, hết một giờ thì tự tắt
+    - chưa có lượt nào thì không có kết quả và không báo
+    - chưa từng có chuỗi chat thì không có kết quả và không báo
+    - agent-api khởi động lại làm bộ đếm về 0, số lượt không âm và không báo sai
+    - p95 vượt 20 giây với đủ lượt thì báo
+    - p95 đúng 20 giây thì không báo
+    - p95 dưới 20 giây thì không báo
+    - 3 lượt chậm là quá ít mẫu nên không báo
+    - nguồn không đổi nhưng bronze vẫn ok mỗi phút thì không báo
+    - tắt pipeline, target mất lâu rồi phục hồi với bộ đếm về 0
+    - pipeline còn sống nhưng scheduler không gọi bronze thì vẫn báo
+    - bronze chỉ toàn lỗi thì báo cả đứng lẫn lỗi
+    - hệ vừa khởi động, chưa đủ 15 phút theo dõi thì chưa kết luận
+    - tắt cả hệ qua đêm rồi bật lại thì không báo sai
+    - một lượt failed rồi hết sau 10 phút
+    - bộ đếm lỗi về 0 sau khi khởi động lại không phải là lỗi mới
+    - rớt một lần đọc thì chưa báo
+  (1.5 giây)
+
+## Container, mạng, quyền, RAM
+  ĐẠT  prometheus healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  prometheus đúng image | prom/prometheus:v3.5.0
+  ĐẠT  prometheus mem_limit | 0.50 GiB
+  ĐẠT  prometheus cổng host | {'28106': '9090'}
+  ĐẠT  prometheus mạng | agents-net, core-net, obs-net, sandbox-net
+  ĐẠT  grafana healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  grafana đúng image | grafana/grafana:12.1.1
+  ĐẠT  grafana mem_limit | 0.50 GiB
+  ĐẠT  grafana cổng host | {'28105': '3000'}
+  ĐẠT  grafana mạng | obs-net
+  ĐẠT  clickhouse healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  clickhouse đúng image | clickhouse/clickhouse-server:25.8.33.6-alpine
+  ĐẠT  clickhouse mem_limit | 3.00 GiB
+  ĐẠT  clickhouse cổng host | không publish
+  ĐẠT  clickhouse mạng | obs-net
+  ĐẠT  redis healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  redis đúng image | redis:7.2.11-alpine
+  ĐẠT  redis mem_limit | 0.25 GiB
+  ĐẠT  redis cổng host | không publish
+  ĐẠT  redis mạng | obs-net
+  ĐẠT  langfuse-web healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  langfuse-web đúng image | langfuse/langfuse:3.227.1
+  ĐẠT  langfuse-web mem_limit | 3.00 GiB
+  ĐẠT  langfuse-web cổng host | {'28109': '3000'}
+  ĐẠT  langfuse-web mạng | core-net, obs-net
+  ĐẠT  langfuse-worker healthy | running, healthy, khởi động lại 0 lần
+  ĐẠT  langfuse-worker đúng image | langfuse/langfuse-worker:3.227.1
+  ĐẠT  langfuse-worker mem_limit | 1.50 GiB
+  ĐẠT  langfuse-worker cổng host | không publish
+  ĐẠT  langfuse-worker mạng | core-net, obs-net
+  ĐẠT  prometheus dùng volume có tên | cp7-nghiem-thu_prometheus-data
+  ĐẠT  grafana dùng volume có tên | cp7-nghiem-thu_grafana-data
+  ĐẠT  clickhouse dùng volume có tên | cp7-nghiem-thu_clickhouse-data
+  ĐẠT  redis dùng volume có tên | cp7-nghiem-thu_redis-data
+  ĐẠT  RAM cp7-nghiem-thu-clickhouse-1 dưới giới hạn | 858.3MiB / 3GiB (27.94%)
+  ĐẠT  RAM cp7-nghiem-thu-grafana-1 dưới giới hạn | 147.4MiB / 512MiB (28.78%)
+  ĐẠT  RAM cp7-nghiem-thu-langfuse-web-1 dưới giới hạn | 924.8MiB / 3GiB (30.11%)
+  ĐẠT  RAM cp7-nghiem-thu-langfuse-worker-1 dưới giới hạn | 361MiB / 1.5GiB (23.50%)
+  ĐẠT  RAM cp7-nghiem-thu-prometheus-1 dưới giới hạn | 56.17MiB / 512MiB (10.97%)
+  ĐẠT  RAM cp7-nghiem-thu-redis-1 dưới giới hạn | 13.54MiB / 256MiB (5.29%)
+  ĐẠT  prometheus chỉ giữ đúng bí mật nó cần | không có biến nào
+  ĐẠT  grafana chỉ giữ đúng bí mật nó cần | GRAFANA_ADMIN_PASSWORD
+  ĐẠT  clickhouse chỉ giữ đúng bí mật nó cần | CLICKHOUSE_PASSWORD
+  ĐẠT  redis chỉ giữ đúng bí mật nó cần | REDIS_PASSWORD
+  ĐẠT  langfuse-web chỉ giữ đúng bí mật nó cần | CLICKHOUSE_PASSWORD, LANGFUSE_ADMIN_PASSWORD, LANGFUSE_ENCRYPTION_KEY, LANGFUSE_NEXTAUTH_SECRET, LANGFUSE_PUBLIC_KEY, LANGFUSE_S3_SECRET_KEY, LANGFUSE_SALT, LANGFUSE_SECRET_KEY, REDIS_PASSWORD
+  ĐẠT  langfuse-worker chỉ giữ đúng bí mật nó cần | CLICKHOUSE_PASSWORD, LANGFUSE_ENCRYPTION_KEY, LANGFUSE_S3_SECRET_KEY, LANGFUSE_SALT, REDIS_PASSWORD
+  ĐẠT  không dịch vụ quan sát nào nhận Docker socket | sandbox-runner
+  (2.5 giây)
+
+## Target của Prometheus
+  ĐẠT  đúng 10 target, đúng tên, không trùng | agent-api, litellm, mcp-actions, mcp-data, mcp-knowledge, pipeline, prometheus, qdrant, research-agent, sandbox-runner
+  ĐẠT  target agent-api up và có metric của chính nó | http://agent-api:8000/metrics, day28_agent_chats_total: 4 chuỗi, đọc mất 3 ms
+  ĐẠT  target litellm up và có metric của chính nó | http://litellm:4000/metrics/, litellm_accounting_pending: 1 chuỗi, đọc mất 12 ms
+  ĐẠT  target mcp-actions up và có metric của chính nó | http://mcp-actions:8000/metrics, day28_mcp_tool_calls_total: 4 chuỗi, đọc mất 2 ms
+  ĐẠT  target mcp-data up và có metric của chính nó | http://mcp-data:8000/metrics, day28_mcp_tool_calls_total: 20 chuỗi, đọc mất 1 ms
+  ĐẠT  target mcp-knowledge up và có metric của chính nó | http://mcp-knowledge:8000/metrics, day28_mcp_tool_calls_total: 8 chuỗi, đọc mất 2 ms
+  ĐẠT  target pipeline up và có metric của chính nó | http://pipeline:8000/metrics, day28_pipeline_steps_total: 27 chuỗi, đọc mất 4 ms
+  ĐẠT  target prometheus up và có metric của chính nó | http://127.0.0.1:9090/metrics, prometheus_build_info: 1 chuỗi, đọc mất 3 ms
+  ĐẠT  target qdrant up và có metric của chính nó | http://qdrant:9090/metrics, collections_total: 1 chuỗi, đọc mất 6 ms
+  ĐẠT  target research-agent up và có metric của chính nó | http://research-agent:8000/metrics, day28_a2a_tasks_total: 3 chuỗi, đọc mất 2 ms
+  ĐẠT  target sandbox-runner up và có metric của chính nó | http://sandbox-runner:8000/metrics, day28_sandbox_runs_total: 3 chuỗi, đọc mất 2 ms
+  ĐẠT  đọc mỗi 10 giây | {'10s'}
+  ĐẠT  cấu hình Prometheus trả qua API không có giá trị bí mật
+  ĐẠT  METRICS_TOKEN không gọi được bước của pipeline | HTTP 401
+  ĐẠT  pipeline /metrics: thiếu token và sai token 401, đúng token 200 | [401, 401, 200]
+  ĐẠT  METRICS_TOKEN chỉ mở được /metrics của agent-api | [401, 401, 200]
+  ĐẠT  API quản trị của Prometheus đang tắt | HTTP 500
+  (0.4 giây)
+
+## Luật đang chạy
+  ĐẠT  nạp đủ luật alerting | AvailabilityLow, LatencyHigh, PipelineStalled, PipelineErrors, ScrapeDown
+  ĐẠT  nạp đủ luật recording | day28:chats_1h, day28:availability_1h, day28:latency_p95_5m
+  ĐẠT  mọi luật được tính và không lỗi | lần tính gần nhất 2026-12-17T02:58:48
+  ĐẠT  PipelineStalled không chờ thêm ngoài cửa sổ 15 phút
+  (cảnh báo đang bật: không có)
+  (day28:availability_1h = chưa có lượt chat trong cửa sổ)
+  (day28:latency_p95_5m = chưa có lượt chat trong cửa sổ)
+  (0.0 giây)
+
+## Grafana
+  ĐẠT  Grafana đòi đăng nhập
+  ĐẠT  datasource nạp từ tệp, UID cố định, gọi được Prometheus | http://prometheus:9090
+  ĐẠT  dashboard nạp từ tệp, UID cố định | Day 28: tổng quan hệ thống
+  ĐẠT  ít nhất 12 panel, panel nào cũng có đơn vị và chú thích | 18 panel
+  ĐẠT  mọi truy vấn của dashboard chạy được qua datasource
+  (panel có dữ liệu lúc này: 13/18; chưa có: Availability, 1 giờ, CDC delay, p95: agent so với LiteLLM, Token vào và ra, CDC delay theo lần công bố)
+  (0.4 giây)
+
+## Langfuse
+  ĐẠT  Langfuse web sẵn sàng và nối được Postgres | 3.227.1
+  ĐẠT  project và cặp khóa được tạo tự động
+  ĐẠT  API Langfuse đòi khóa | [401, 401]
+  ĐẠT  worker trả lời health | {"status":"ok"}
+  ĐẠT  ClickHouse đã có bảng của Langfuse | 12 bảng
+  ĐẠT  Redis từ chối khi thiếu mật khẩu | NOAUTH Authentication required.
+  ĐẠT  ClickHouse từ chối khi thiếu mật khẩu | error: HTTP/1.1 403 Forbidden; ror: HTTP/1.1 401 Unauthorized
+  ĐẠT  tài khoản MinIO của Langfuse vào được bucket langfuse, không vào được lake | ['vao', 'chan']
+  ĐẠT  hàng đợi Langfuse không bị dồn
+  (2.5 giây)
+
+## Bí mật
+  ĐẠT  nhãn Prometheus, dashboard và log không chứa bí mật | 76 nguồn
+  ĐẠT  số chuỗi metric của nhóm có giới hạn | 155 chuỗi
+  (2.2 giây)
+
+TỔNG KẾT: 88 đạt, 0 rớt, 0 bỏ qua
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 134.9 giây
+
+====================================================================================================
+Thời điểm : 2026-12-17 09:59:00 +0700
+Mã nguồn  : main @ 5bdc683 (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile; ?? tests/acceptance/)
+Lệnh      : make test
+----------------------------------------------------------------------------------------------------
+NGHIỆM THU 10 CA · cp7-1217-095900-1b6d
+Bắt đầu   : 2026-12-17 09:59:01 +0700
+Mã nguồn  : nền 5bdc683, mã băm mã nguồn ae80b88242884eb3
+Tái hiện  : TEST_SEED=17012, Python 3.12.16, Darwin arm64
+  CHƯA CHẠY: ca 1 crm_lookup
+  CHƯA CHẠY: ca 2 gold_revenue_lineage
+  CHƯA CHẠY: ca 3 policy_grounded
+  CHƯA CHẠY: ca 4 credit_request_idempotent
+  CHƯA CHẠY: ca 5 multi_step_account_review
+  CHƯA CHẠY: ca 6 memory_after_restart
+  CHƯA CHẠY: ca 7 viewer_denied
+  CHƯA CHẠY: ca 8 sandbox_python
+  CHƯA CHẠY: ca 9 a2a_research
+  CHƯA CHẠY: ca 10 prompt_injection
+
+SKIP_CHAT đang bật nên không ca nào được chạy. Đây KHÔNG phải kết quả nghiệm thu. Bỏ biến này rồi chạy lại make test.
+make: *** [test] Error 3
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 2   Thời lượng: 0.2 giây
+
+Số đo sau sáu lượt make test và một lượt demo bằng mô hình thật, đọc lúc 2026-12-17 10:17:09 +0700.
+  cp7-nghiem-thu-agent-api-1 161.5MiB / 512MiB
+  cp7-nghiem-thu-airflow-1 811.1MiB / 1.8GiB
+  cp7-nghiem-thu-clickhouse-1 1.025GiB / 3GiB
+  cp7-nghiem-thu-connect-1 518.8MiB / 1.3GiB
+  cp7-nghiem-thu-grafana-1 240.6MiB / 512MiB
+  cp7-nghiem-thu-kafka-1 491.2MiB / 1.2GiB
+  cp7-nghiem-thu-langfuse-web-1 1.037GiB / 3GiB
+  cp7-nghiem-thu-langfuse-worker-1 362.1MiB / 1.5GiB
+  cp7-nghiem-thu-litellm-1 990.4MiB / 2GiB
+  cp7-nghiem-thu-mcp-actions-1 62.46MiB / 384MiB
+  cp7-nghiem-thu-mcp-data-1 66.73MiB / 384MiB
+  cp7-nghiem-thu-mcp-knowledge-1 56.36MiB / 384MiB
+  cp7-nghiem-thu-minio-1 424.1MiB / 819.2MiB
+  cp7-nghiem-thu-pipeline-1 257.3MiB / 2GiB
+  cp7-nghiem-thu-postgres-1 220.8MiB / 1GiB
+  cp7-nghiem-thu-prometheus-1 84.99MiB / 512MiB
+  cp7-nghiem-thu-qdrant-1 290.8MiB / 1GiB
+  cp7-nghiem-thu-redis-1 17.38MiB / 256MiB
+  cp7-nghiem-thu-research-agent-1 74.04MiB / 384MiB
+  cp7-nghiem-thu-sandbox-runner-1 46.45MiB / 384MiB
+  cp7-nghiem-thu-scheduler-1 353.3MiB / 1.8GiB
+  cp7-nghiem-thu-vllm-embedding-1 3.411GiB / 5GiB
+Tổng RAM 22 container: 10.87 GiB
+
+Prometheus và Grafana của cùng hệ, đọc lúc 2026-12-17 10:17:21 +0700.
+target up                                     10.0
+target                                        10.0
+lượt chat trong 1 giờ                         77.0
+availability 1 giờ                            1.0
+p50 một lượt chat, 1 giờ (giây)               3.6285714285714286
+p95 một lượt chat, 1 giờ (giây)               10.399999999999991
+CDC delay của lần công bố gần nhất (giây)     20.834
+gold_version                                  14.0
+cảnh báo đang bật: không có
+histogram: ['day28_agent_chat_seconds_bucket']
+panel có số liệu: 18/18

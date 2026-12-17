@@ -6,7 +6,7 @@ DATA_SEED ?=
 export PROFILES DATA_SEED
 
 .DEFAULT_GOAL := help
-.PHONY: help init-env models up verify test test-restart db-init status stop \
+.PHONY: help init-env models up verify test demo test-checks test-simulated test-regression test-restart db-init status stop \
         seed-data seed-load register-cdc test-cdc test-snapshot test-lakehouse test-recovery \
         verify-gateway test-gateway test-a2a-live verify-agent test-agent agent-case agent-cost \
         test-slo verify-observability test-observability test-observability-recovery test-observability-live
@@ -27,7 +27,22 @@ up: ## Dựng hệ thống và chờ sẵn sàng. Không cần LLM: make up PROF
 verify: ## Kiểm tra từng chặng đã làm (CP1 đến CP6), không gọi API tính phí
 	@status=0; for cp in cp1 cp2 cp3 cp4 cp5 cp6; do $(PYTHON) tests/$$cp/run.py verify || status=1; done; exit $$status
 
-test: ## Test tích hợp CP1 đến CP6, gọi LLM một lần (SKIP_CHAT=1 để bỏ). Chưa phải 10 case của CP7
+test: ## Nghiệm thu: 10 case của tests/ACCEPTANCE.md bằng LLM thật, CÓ TÍNH PHÍ. Đạt đủ 10 mới trả mã 0
+	@$(PYTHON) tests/acceptance/run.py
+
+demo: ## Từ CRM tới Gold, hỏi agent, duyệt, ERP, trace. Dùng LLM thật nên CÓ TÍNH PHÍ (SKIP_CHAT=1 thì dừng ở Gold)
+	@$(PYTHON) tests/acceptance/demo.py
+
+test-checks: ## Test nhanh của bộ nghiệm thu: cách chấm, trace, chi phí, mã thoát. Vài giây, không gọi LLM
+	@$(PYTHON) tests/acceptance/test_acceptance.py
+
+# Hệ phải được dựng với tests/cp6/compose.simulated.yaml, nếu không thì dừng trước khi gọi mô hình. Xem docs/CP7.md.
+test-simulated: ## Thử bộ 10 case với mô hình mô phỏng, rồi mười kiểu trả lời sai. Miễn phí, KHÔNG phải nghiệm thu
+	@status=0; SIMULATED_OK=1 $(PYTHON) tests/acceptance/run.py || status=1; $(PYTHON) tests/acceptance/negative.py || status=1; exit $$status
+
+# SKIP_CHAT mặc định là 1 để bộ hồi quy không tính phí. Đặt SKIP_CHAT=0 thì CP1 gọi LLM thật một lần.
+test-regression: export SKIP_CHAT ?= 1
+test-regression: ## Test tích hợp của từng chặng CP1 đến CP6, khoảng 20 phút, không gọi LLM tính phí
 	@status=0; for cp in cp1 cp2 cp3 cp4 cp5 cp6; do $(PYTHON) tests/$$cp/run.py test || status=1; done; exit $$status
 
 test-restart: ## Kiểm tra dữ liệu, key, model, CDC, Gold và chỉ mục còn nguyên sau stop rồi up

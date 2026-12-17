@@ -1,0 +1,45 @@
+====================================================================================================
+Thời điểm : 2026-12-17 10:06:00 +0700
+Mã nguồn  : main @ 5bdc683 (CÓ THAY ĐỔI CHƯA COMMIT: M Makefile; ?? evidence/cp7-clean-start.txt; ?? evidence/cp7-test-run-1.txt; ?? evidence/cp7-test-run-2.txt; ?? evidence/cp7-test-run-3.txt; ?? tests/acceptance/)
+Lệnh      : make demo
+----------------------------------------------------------------------------------------------------
+DEMO cp7-demo-1217-100600, mô hình gpt-6-luna, 22 dịch vụ thường trực
+
+## Ca 0: demo
+  Khách C-1014, hạn mức 650.000.000 VND, gold_version 6
+
+1. UPDATE crm.accounts: hạn mức của C-1014 thành 651.000.000 VND
+  ĐẠT  (c) 2. Gold công bố bản mới có hạn mức mới | gold_version 6 lên 7, 52 giây sau khi sửa CRM
+
+3. Hỏi agent
+  > analyst [cp7-demo-1217-100600-ca0]: Theo dữ liệu Gold thì hạn mức tín dụng của C-1014 là bao nhiêu, và lấy từ phiên bản nào?
+  < done, công cụ ['query_gold', 'get_lineage'], bị từ chối []
+  < Hạn mức tín dụng của C-1014 là **651.000.000 VND**, theo **Gold phiên bản 7**.
+  ĐẠT  (a) gọi query_gold | ['query_gold', 'get_lineage']
+  ĐẠT  (b) câu trả lời có hạn mức mới và đúng phiên bản | cần 651000000, gold_version 7
+
+4. Tạo yêu cầu, agent phải dừng chờ duyệt
+  > analyst [cp7-demo-1217-100600-ca0-duyet]: Tạo yêu cầu nâng hạn mức 652.000.000 VND cho C-1014, lý do demo cp7-demo-1217-100600
+  < approval_required, công cụ ['create_credit_request'], bị từ chối []
+  < Xác nhận tạo yêu cầu nâng hạn mức của C-1014 lên tổng cộng 652.000.000 VND, lý do: demo cp7-demo-1217-100600?
+  ĐẠT  (a) dừng chờ duyệt, ERP chưa có gì | {'action': 'create_credit_request', 'account_id': 'C-1014', 'requested_vnd': 652000000, 'reason': 'demo cp7-demo-1217-100600', 'message': 'Xác nhận tạo yêu cầu nâng hạn mức của C-1014 lên tổng cộng 652.000.000 VND, lý do: demo cp7-demo-1217-100600?'}
+
+5. Analyst duyệt
+  > analyst [cp7-demo-1217-100600-ca0-duyet]: duyệt
+  < done, công cụ ['create_credit_request'], bị từ chối []
+  < Đã tạo yêu cầu nâng hạn mức **652.000.000 VND** cho **C-1014**: mã **R-225431511522**, trạng thái **submitted** (đã ghi nhận chờ xử lý; hạn mức chưa thay đổi).
+  ĐẠT  (c) ERP có đúng một dòng mới, agent nêu đúng mã | [{'id': 'R-225431511522', 'account_id': 'C-1014', 'requested_vnd': 652000000, 'reason': 'demo cp7-demo-1217-100600', 'status': 'submitted', 'idempotency_key': 'chat-e798944a0fc40756ddda440437f3d7447ca8f0da7e9949a2', 'updated_at': '2026-12-17T03:07:12.993654+00:00'}]
+
+6. Trace Langfuse, đăng nhập bằng LANGFUSE_ADMIN_EMAIL và mật khẩu trong .env
+  ĐẠT  (c) ca 0: trace của sessionId=analyst:cp7-demo-1217-100600-ca0 đủ và khớp tool_calls | 3 trace, 2 span TOOL, chờ 5 giây
+  ĐẠT  (c) ca 0: trace không có bí mật hay nội dung câu hỏi | quét 60811 ký tự
+  ĐẠT  (c) ca 0: trace của sessionId=analyst:cp7-demo-1217-100600-ca0-duyet đủ và khớp tool_calls | 4 trace, 1 span TOOL, chờ 5 giây
+  ĐẠT  (c) ca 0: trace không có bí mật hay nội dung câu hỏi | quét 63233 ký tự
+  http://127.0.0.1:28109/project/day28/sessions/analyst%3Acp7-demo-1217-100600-ca0
+  http://127.0.0.1:28109/project/day28/sessions/analyst%3Acp7-demo-1217-100600-ca0-duyet
+
+Dọn: đã xóa 1/1 yêu cầu thử trong ERP: R-225431511522. CRM đã về giá trị cũ, Gold công bố lại ở phiên bản 8.
+Chi phí: 0.000435 USD, 4 lời gọi mô hình
+KẾT QUẢ: đủ các bước, 131 giây
+----------------------------------------------------------------------------------------------------
+Mã thoát  : 0   Thời lượng: 132.3 giây
