@@ -47,15 +47,31 @@ def read(result):
     raise ToolCallError("gateway", "không gọi được công cụ qua gateway")
 
 
-async def call_tool(url, headers, name, arguments, timeout):
+async def session(url, headers, timeout, name, steps):
+    """Mở một phiên, chạy steps(client) rồi đóng. name chỉ dùng để ghi log."""
     try:
         async with asyncio.timeout(timeout):
             async with httpx2.AsyncClient(headers=headers, timeout=timeout) as http:
                 async with Client(streamable_http_client(url, http_client=http), mode="legacy", read_timeout_seconds=timeout) as client:
-                    result = await client.call_tool(name, arguments)
+                    return await steps(client)
     except TimeoutError:
         raise ToolCallError("timeout", "công cụ không trả lời kịp") from None
     except (MCPError, httpx2.HTTPError, OSError, ExceptionGroup) as error:
         log.error("không gọi được %s: %s", name, type(error).__name__)
         raise ToolCallError("gateway", "không kết nối được tới máy chủ công cụ") from None
-    return read(result)
+
+
+async def call_tool(url, headers, name, arguments, timeout):
+    return read(await session(url, headers, timeout, name, lambda client: client.call_tool(name, arguments)))
+
+
+async def list_tools(url, headers, timeout):
+    """{tên tool: (mô tả, JSON schema của tham số)}."""
+    async def steps(client):
+        found, cursor = {}, None
+        while True:
+            page = await client.list_tools(cursor=cursor)
+            found.update({tool.name: (tool.description or "", tool.input_schema) for tool in page.tools})
+            if not (cursor := page.next_cursor):
+                return found
+    return await session(url, headers, timeout, "tools/list", steps)

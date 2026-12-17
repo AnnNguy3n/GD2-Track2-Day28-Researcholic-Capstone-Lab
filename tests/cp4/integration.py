@@ -85,14 +85,17 @@ def writes(t):
 
 
 @contextlib.contextmanager
-def temporary(service, *command, env=None, name=None):
-    """Container tạm cùng image với dịch vụ, nối agents-net, không mở cổng. Bí mật đi qua môi trường của tiến trình docker."""
+def temporary(service, *command, env=None, name=None, networks=("agents-net",), memory="384m", flags=()):
+    """Container tạm cùng image với dịch vụ, không mở cổng trừ khi flags yêu cầu. Bí mật đi qua môi trường của tiến trình docker."""
     info, name = containers()[service], name or unique("cp4-test")
-    network = next(n for n in info["networks"] if n.endswith("_agents-net"))
-    flags = [flag for key in (env or {}) for flag in ("-e", key)]
-    subprocess.run(["docker", "run", "-d", "--name", name, "--network", network, "--read-only", "--memory", "384m", *flags, info["image"], *command],
+    found = {n.rsplit("_", 1)[1]: n for item in containers().values() for n in item["networks"] if "_" in n}
+    variables = [flag for key in (env or {}) for flag in ("-e", key)]
+    subprocess.run(["docker", "create", "--name", name, "--network", found[networks[0]], "--read-only", "--memory", memory, *variables, *flags, info["image"], *command],
                    env={**os.environ, **(env or {})}, capture_output=True, text=True, check=True)
     try:
+        for network in networks[1:]:
+            subprocess.run(["docker", "network", "connect", found[network], name], capture_output=True, check=True)
+        subprocess.run(["docker", "start", name], capture_output=True, check=True)
         yield name
     finally:
         subprocess.run(["docker", "rm", "-f", name], capture_output=True)
@@ -143,12 +146,14 @@ def research(t):
 
 def gateway_down(t):
     """agent-api tạm trỏ tới một gateway không tồn tại. Nếu có đường gọi thẳng MCP server thì lời gọi này sẽ thành công."""
-    env = {name: SECRETS[name] for name in ("JWT_SECRET", "ANALYST_PASSWORD", "VIEWER_PASSWORD")} | {"LITELLM_API_KEY": "khong-dung", "LITELLM_URL": "http://khong-co-gateway:4000"}
+    env = {name: SECRETS[name] for name in ("JWT_SECRET", "ANALYST_PASSWORD", "VIEWER_PASSWORD", "A2A_TOKEN", "SANDBOX_TOKEN")} | {
+        "PGHOST": "postgres", "PGDATABASE": "agent", "PGUSER": "agent_state", "PGPASSWORD": SECRETS["AGENT_DB_PASSWORD"],
+        "LITELLM_API_KEY": "khong-dung", "LITELLM_URL": "http://khong-co-gateway:4000"}
     script = ("import json, os, sys, urllib.request as u, urllib.error as e\n"
               "r = u.Request(sys.argv[1], json.dumps({'tool': 'read_crm', 'args': {'limit': 1}}).encode(), {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sys.stdin.read()})\n"
               "try: a = u.urlopen(r, timeout=40); print(a.status, a.read().decode())\n"
               "except e.HTTPError as x: print(x.code, x.read().decode())")
-    with temporary("agent-api", env=env) as name:
+    with temporary("agent-api", env=env, networks=("agents-net", "core-net"), memory="512m") as name:
         if not t.check("agent-api tạm đã sẵn sàng", reachable(f"http://{name}:8000/health")):
             return
         answer = docker_exec("agent-api", "python", "-c", script, f"http://{name}:8000/tools/call", stdin=token("analyst")).stdout.strip()

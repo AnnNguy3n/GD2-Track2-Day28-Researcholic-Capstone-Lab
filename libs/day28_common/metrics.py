@@ -1,5 +1,5 @@
 """Metrics chung. Nhãn chỉ nhận tên tool, vai trò và kết quả nằm trong danh sách cố định, không có mã khách hay token."""
-from prometheus_client import CollectorRegistry, Counter, disable_created_metrics, generate_latest
+from prometheus_client import CollectorRegistry, Counter, Histogram, disable_created_metrics, generate_latest  # noqa: F401
 
 from .auth import ROLES, TOOL_ROLES
 

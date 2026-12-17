@@ -15,7 +15,7 @@ from a2a.types.a2a_pb2 import Role, SendMessageRequest, TaskState
 from day28_common.mcp_client import ToolCallError
 from research_agent import main
 
-DOCUMENTS = [{"doc_id": "DOC-THU-01", "title": "Trần", "content": "sme 400 triệu"}, {"doc_id": "DOC-THU-02", "title": "Khác", "content": "..."}]
+DOCUMENTS = [{"doc_id": "DOC-THU-01", "title": "Trần", "content": "Phân khúc sme có trần 400 triệu đồng"}, {"doc_id": "DOC-THU-02", "title": "Khác", "content": "..."}]
 GOOD = {"Authorization": f"Bearer {main.TOKEN}"}
 
 
@@ -88,6 +88,14 @@ class Research(unittest.TestCase):
             main.cited("Theo DOC-THU-01.", DOCUMENTS)
         answer = "Xem DOC-THU-01. [DOC-THU-02] [DOC-THU-01] [DOC-THU-02]"
         self.assertEqual(main.cited(answer, DOCUMENTS), ["DOC-THU-02", "DOC-THU-01"])
+
+    def test_amounts_must_come_from_cited_documents(self):
+        documents = [{"doc_id": "DOC-A-1", "content": "sme có trần 400 triệu đồng"}, {"doc_id": "DOC-A-2", "content": "mid có trần 2 tỷ đồng"}]
+        self.assertEqual(main.cited("Trần sme là 400.000.000 VND [DOC-A-1].", documents), ["DOC-A-1"])
+        self.assertEqual(main.cited("Với 50 triệu, trần là 400 triệu [DOC-A-1].", documents, "Tôi có 50 triệu"), ["DOC-A-1"])
+        for answer in ("Trần sme là 500 triệu [DOC-A-1].", "Trần mid là 2 tỷ [DOC-A-1]."):
+            with self.assertRaisesRegex(main.TaskFailure, "số tiền"):
+                main.cited(answer, documents)
 
     def test_sentence_limit(self):
         sentence = "Trần là 400.000.000 đồng. "
